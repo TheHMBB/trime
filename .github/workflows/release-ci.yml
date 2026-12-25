@@ -9,7 +9,7 @@ on:
     tags:
       - 'v*'
 env:
-  CI_NAME: Release CI
+  CI_NAME: TheHMBB
 jobs:
   check:
     uses: ./.github/workflows/check-ci.yml
