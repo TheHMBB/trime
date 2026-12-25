@@ -26,6 +26,7 @@ open class GestureFrame(context: Context) : FrameLayout(context) {
     private var startX = 0f
     private var startY = 0f
     private var lastX = 0f
+    private var lastY = 0f
     private var startTime = 0L
 
     private var isLongPressed = false
@@ -53,7 +54,7 @@ open class GestureFrame(context: Context) : FrameLayout(context) {
     var onSwipeUp: (() -> Unit)? = null
     var onSwipeDown: (() -> Unit)? = null
 
-    var onSlide: ((delta: Int, x: Float, y: Float) -> Unit)? = null
+    var onSlide: ((delta: Int, x: Float, y: Float, vertical: Boolean) -> Unit)? = null
 
     var onPress: (() -> Unit)? = null
     var onRelease: ((behavior: KeyBehavior, longPress: Boolean) -> Unit)? = null
@@ -91,6 +92,7 @@ open class GestureFrame(context: Context) : FrameLayout(context) {
                 startX = x
                 startY = y
                 lastX = startX
+                lastY = startY
                 startTime = SystemClock.elapsedRealtime()
 
                 isLongPressed = false
@@ -121,17 +123,34 @@ open class GestureFrame(context: Context) : FrameLayout(context) {
 
                 if ((isSlideCursor || isSlideDelete) && onSlide != null && !isLongPressed && swipeTravel > 0) {
                     if (!slideActivated) {
-                        if (abs(dx) >= swipeTravel) {
+                        // Either axis crossing the travel threshold starts
+                        // the slide; both axes then track together, so one
+                        // touch can move across characters and lines in any
+                        // order without lifting. Starting the drag before
+                        // the long-press timeout keeps the long-press action
+                        // (e.g. schema switch on space) from firing.
+                        if (abs(dx) >= swipeTravel || (isSlideCursor && abs(dy) >= swipeTravel)) {
                             slideActivated = true
                             lastX = startX
+                            lastY = startY
                         }
                     }
 
                     if (slideActivated) {
-                        val step = getNStep(lastX, x, slideStepSize.toFloat())
-                        if (step != 0) {
-                            onSlide?.invoke(step, x, y)
-                            lastX = x
+                        val stepX = getNStep(lastX, x, slideStepSize.toFloat())
+                        if (stepX != 0) {
+                            onSlide?.invoke(stepX, x, y, false)
+                            lastX += stepX * slideStepSize
+                        }
+                        if (isSlideCursor) {
+                            // Lines are taller than characters are wide, so
+                            // a vertical step takes twice the travel.
+                            val stepSizeY = slideStepSize * 2f
+                            val stepY = getNStep(lastY, y, stepSizeY)
+                            if (stepY != 0) {
+                                onSlide?.invoke(stepY, x, y, true)
+                                lastY += stepY * stepSizeY
+                            }
                         }
                     }
                 }
@@ -158,7 +177,7 @@ open class GestureFrame(context: Context) : FrameLayout(context) {
                 cancelJobs()
 
                 if (slideActivated) {
-                    onSlide?.invoke(0, x, y)
+                    onSlide?.invoke(0, x, y, false)
                     onCancel?.invoke()
                     return true
                 }

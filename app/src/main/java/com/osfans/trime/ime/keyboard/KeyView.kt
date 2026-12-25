@@ -132,11 +132,29 @@ class KeyView(
             showPopupPreview(direction)
         }
 
-        onSlide = { delta, _, _ ->
+        onSlide = { delta, _, _, vertical ->
             if (isSlideCursor) {
-                when {
-                    delta > 0 -> keyboardActionListener.onAction(theme.resolveAction("Right"), keyboard)
-                    delta < 0 -> keyboardActionListener.onAction(theme.resolveAction("Left"), keyboard)
+                val action = when {
+                    vertical && delta > 0 -> "Down"
+                    vertical && delta < 0 -> "Up"
+                    delta > 0 -> "Right"
+                    delta < 0 -> "Left"
+                    else -> null
+                }
+                if (action != null) {
+                    // Arrow follows the latest step direction, so switching
+                    // from horizontal to vertical mid-touch updates it.
+                    showPopupPreview(
+                        when (action) {
+                            "Left" -> KeyBehavior.SWIPE_LEFT
+                            "Right" -> KeyBehavior.SWIPE_RIGHT
+                            "Up" -> KeyBehavior.SWIPE_UP
+                            else -> KeyBehavior.SWIPE_DOWN
+                        },
+                    )
+                    repeat(kotlin.math.abs(delta).coerceAtMost(20)) {
+                        keyboardActionListener.onAction(theme.resolveAction(action), keyboard)
+                    }
                 }
             } else if (isSlideDelete) {
                 val ic = service.currentInputConnection
@@ -241,7 +259,26 @@ class KeyView(
 
     private fun showPopupPreview(behavior: KeyBehavior = KeyBehavior.CLICK) {
         if (!keyboardView.popupOnKeyPress) return
-        key.getPreviewText(behavior).takeIf { it.isNotEmpty() }?.let { previewText ->
+        // On a slide-cursor key the drag moves the cursor, so preview the
+        // arrow for the drag direction instead of the swipe action bound
+        // in the theme (which the slide suppresses anyway).
+        val slideArrow = if (isSlideCursor) {
+            when (behavior) {
+                KeyBehavior.SWIPE_LEFT -> "Left"
+                KeyBehavior.SWIPE_RIGHT -> "Right"
+                KeyBehavior.SWIPE_UP -> "Up"
+                KeyBehavior.SWIPE_DOWN -> "Down"
+                else -> null
+            }
+        } else {
+            null
+        }
+        val preview = if (slideArrow != null) {
+            theme.resolveAction(slideArrow).getPreview(keyboard)
+        } else {
+            key.getPreviewText(behavior)
+        }
+        preview.takeIf { it.isNotEmpty() }?.let { previewText ->
             val context = if (previewText.isIconFont) {
                 previewText
             } else {
