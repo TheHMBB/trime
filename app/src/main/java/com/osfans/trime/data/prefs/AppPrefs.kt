@@ -395,6 +395,9 @@ class AppPrefs(
             const val LAST_WUBI_DICT_SHA = "last_wubi_dict_sha"
             const val LAST_WUBI_DICT_UPDATE_STATUS = "last_wubi_dict_update_status"
             const val LAST_WUBI_DICT_UPDATE_TIME = "last_wubi_dict_update_time"
+            const val DICT_UPDATE_INTERVAL_DAYS = "dict_update_interval_days"
+            const val CUSTOM_DICT_URL = "custom_dict_url"
+            const val LAST_CUSTOM_DICT_HASH = "last_custom_dict_hash"
         }
 
         val dataStorageMode = enum(R.string.data_storage_mode, DATA_STORAGE_MODE, DataStorageMode.EXTERNAL_SYNC)
@@ -407,6 +410,9 @@ class AppPrefs(
         val lastWubiDictSha = string(LAST_WUBI_DICT_SHA, "")
         val lastWubiDictUpdateStatus = bool(LAST_WUBI_DICT_UPDATE_STATUS, false)
         val lastWubiDictUpdateTime = long(LAST_WUBI_DICT_UPDATE_TIME, 0L)
+        val dictUpdateIntervalDays = string(DICT_UPDATE_INTERVAL_DAYS, "3")
+        val customDictUrl = string(CUSTOM_DICT_URL, "https://raw.githubusercontent.com/TheHMBB/Wubi-Dictionary/main/wubi86_frost.dict.yaml")
+        val lastCustomDictHash = string(LAST_CUSTOM_DICT_HASH, "")
     }
 
     class Clipboard(

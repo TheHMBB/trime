@@ -317,6 +317,7 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                         isEnabled = backgroundSyncEnable.getValue()
                     },
                 )
+                val dictUpdateDependents = mutableListOf<Preference>()
                 addPreference(
                     SwitchPreferenceCompat(ctx).apply {
                         key = AppPrefs.Profile.WUBI_DICT_AUTO_UPDATE
@@ -334,7 +335,9 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                                 getString(R.string.wubi_dict_auto_update_summary)
                             }
                         }
-                        setOnPreferenceChangeListener { _, _ ->
+                        setOnPreferenceChangeListener { _, newValue ->
+                            val enabled = newValue as Boolean
+                            dictUpdateDependents.forEach { it.isEnabled = enabled }
                             // Preference value is written after this returns; post to
                             // reschedule with the new value.
                             android.os.Handler(android.os.Looper.getMainLooper()).post {
@@ -344,10 +347,60 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                         }
                     },
                 )
-                addPreference(R.string.wubi_dict_check_now) {
-                    com.osfans.trime.worker.WubiDictUpdateWork.runOnce(ctx)
-                    ctx.toast(R.string.wubi_dict_checking)
-                }
+                addPreference(
+                    ListPreference(ctx).apply {
+                        key = AppPrefs.Profile.DICT_UPDATE_INTERVAL_DAYS
+                        isEnabled = wubiDictAutoUpdateEnable.getValue()
+                        dictUpdateDependents += this
+                        isIconSpaceReserved = false
+                        setTitle(R.string.dict_update_interval)
+                        entries = arrayOf(
+                            getString(R.string.dict_update_interval_daily),
+                            getString(R.string.dict_update_interval_3_days),
+                            getString(R.string.dict_update_interval_weekly),
+                            getString(R.string.dict_update_interval_monthly),
+                        )
+                        entryValues = arrayOf("1", "3", "7", "30")
+                        setDefaultValue("3")
+                        summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+                        setOnPreferenceChangeListener { _, _ ->
+                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                com.osfans.trime.worker.WubiDictUpdateWork.start(ctx)
+                            }
+                            true
+                        }
+                    },
+                )
+                addPreference(
+                    androidx.preference.EditTextPreference(ctx).apply {
+                        key = AppPrefs.Profile.CUSTOM_DICT_URL
+                        isEnabled = wubiDictAutoUpdateEnable.getValue()
+                        dictUpdateDependents += this
+                        isIconSpaceReserved = false
+                        setTitle(R.string.custom_dict_url)
+                        setSummary(R.string.custom_dict_url_summary)
+                        setDefaultValue("https://raw.githubusercontent.com/TheHMBB/Wubi-Dictionary/main/wubi86_frost.dict.yaml")
+                        setOnPreferenceChangeListener { _, _ ->
+                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                com.osfans.trime.worker.WubiDictUpdateWork.start(ctx)
+                            }
+                            true
+                        }
+                    },
+                )
+                addPreference(
+                    Preference(ctx).apply {
+                        isEnabled = wubiDictAutoUpdateEnable.getValue()
+                        dictUpdateDependents += this
+                        isIconSpaceReserved = false
+                        setTitle(R.string.wubi_dict_check_now)
+                        setOnPreferenceClickListener {
+                            com.osfans.trime.worker.WubiDictUpdateWork.runOnce(ctx)
+                            ctx.toast(R.string.wubi_dict_checking)
+                            true
+                        }
+                    },
+                )
             }
             addCategory(R.string.maintenance) {
                 isIconSpaceReserved = false

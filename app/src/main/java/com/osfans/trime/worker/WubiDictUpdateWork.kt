@@ -6,6 +6,9 @@
 package com.osfans.trime.worker
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.widget.Toast
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -14,6 +17,8 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import androidx.work.workDataOf
+import com.osfans.trime.R
 import com.osfans.trime.core.data.UserDataManager
 import com.osfans.trime.daemon.RimeDaemon
 import com.osfans.trime.data.prefs.AppPrefs
@@ -23,76 +28,156 @@ import timber.log.Timber
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 /**
- * Periodically updates the Wubi phrase supplement dictionary
- * (wubi86_frost.dict.yaml) from the TheHMBB/Wubi-Dictionary GitHub repository.
+ * Periodically updates Rime dictionary files over HTTPS, then redeploys.
  *
- * Opt-in via AppPrefs.Profile.wubiDictAutoUpdate (default off). When the remote
- * file changed, the new dictionary is downloaded, validated, backed up and
- * replaced, then Rime is redeployed. Any failure keeps the old dictionary.
- * This is the only network access in the app, and it only talks to GitHub.
+ * Two sources share the same download/validate/replace/deploy pipeline:
+ *  - the preset Wubi phrase supplement (wubi86_frost.dict.yaml) from the
+ *    TheHMBB/Wubi-Dictionary GitHub repository, opt-in via
+ *    AppPrefs.Profile.wubiDictAutoUpdate (default off);
+ *  - one user-supplied dictionary URL (AppPrefs.Profile.customDictUrl),
+ *    for users of other input methods. Only https URLs ending in
+ *    .dict.yaml are accepted, and the file is written under that name in
+ *    the user data directory, so a URL can never overwrite config files.
+ *
+ * Change detection is by content hash. Any failure keeps the old file.
+ * Manual runs (settings button) toast the outcome; periodic runs are silent.
+ * This is the only network access in the app.
  */
 class WubiDictUpdateWork(
     context: Context,
     workerParams: WorkerParameters,
 ) : CoroutineWorker(context, workerParams) {
+    private val manual: Boolean
+        get() = inputData.getBoolean(KEY_MANUAL, false)
+
+    private fun toast(resId: Int) {
+        if (!manual) return
+        Handler(Looper.getMainLooper()).post {
+            Toast.makeText(applicationContext, resId, Toast.LENGTH_LONG).show()
+        }
+    }
+
     override suspend fun doWork(): Result {
-        if (!enable && !inputData.getBoolean(KEY_MANUAL, false)) return Result.failure()
+        val prefs = AppPrefs.defaultInstance().profile
+        val enabled = prefs.wubiDictAutoUpdate.getValue()
+        val customUrl = prefs.customDictUrl.getValue().trim()
+        if (!enabled) return Result.failure()
         if (!UserDataManager.isStorageAvailable()) {
-            Timber.w("Wubi dictionary update skipped: storage not available")
+            Timber.w("Dictionary update skipped: storage not available")
             return Result.retry()
         }
         return try {
-            update()
-            lastStatus = true
-            lastTime = System.currentTimeMillis()
+            val outcomes = mutableListOf<Outcome>()
+            if (customUrl.isNotEmpty()) {
+                outcomes += updateCustom(customUrl)
+            } else {
+                outcomes += updateWubiPreset()
+            }
+            if (Outcome.UPDATED in outcomes) deploy()
+            toast(
+                when {
+                    Outcome.UPDATED in outcomes -> R.string.wubi_dict_updated
+                    outcomes.all { it == Outcome.NOT_INSTALLED } ->
+                        R.string.wubi_dict_not_installed
+                    else -> R.string.wubi_dict_up_to_date
+                },
+            )
+            prefs.lastWubiDictUpdateStatus.setValue(true)
+            prefs.lastWubiDictUpdateTime.setValue(System.currentTimeMillis())
             Result.success()
         } catch (e: Exception) {
-            Timber.e(e, "Wubi dictionary update failed")
-            lastStatus = false
-            lastTime = System.currentTimeMillis()
+            Timber.e(e, "Dictionary update failed")
+            toast(R.string.wubi_dict_update_failed)
+            prefs.lastWubiDictUpdateStatus.setValue(false)
+            prefs.lastWubiDictUpdateTime.setValue(System.currentTimeMillis())
             Result.retry()
         }
     }
 
-    private suspend fun update() {
+    private enum class Outcome { UP_TO_DATE, UPDATED, NOT_INSTALLED }
+
+    /** Preset: Wubi phrase supplement, only when installed and imported. */
+    private suspend fun updateWubiPreset(): Outcome {
         val userDir = UserDataManager.userDataDir
-        val dictFile = File(userDir, DICT_NAME)
+        val dictFile = File(userDir, WUBI_DICT_NAME)
         val mainDict = File(userDir, "wubi86.dict.yaml")
-        // Only update when the supplement is installed and imported.
-        if (!dictFile.exists() || !mainDict.exists()) return
+        if (!dictFile.exists() || !mainDict.exists()) return Outcome.NOT_INSTALLED
         val imported = withContext(Dispatchers.IO) {
             mainDict.bufferedReader().useLines { lines ->
                 lines.take(40).any { it.contains("wubi86_frost") }
             }
         }
-        if (!imported) return
+        if (!imported) return Outcome.NOT_INSTALLED
+        val prefs = AppPrefs.defaultInstance().profile
+        return downloadAndReplace(
+            url = WUBI_RAW_URL,
+            target = dictFile,
+            lastHash = prefs.lastWubiDictSha.getValue(),
+            saveHash = { prefs.lastWubiDictSha.setValue(it) },
+            validate = { text ->
+                text.contains("name: wubi86_frost") &&
+                    text.count { it == '\t' } / 2 >= MIN_WUBI_ENTRIES
+            },
+        )
+    }
 
-        val remoteSha = fetchRemoteSha()
-        if (remoteSha == lastSha) {
-            Timber.i("Wubi dictionary already up to date ($remoteSha)")
-            return
+    /** User-supplied dictionary URL, https + .dict.yaml only. */
+    private suspend fun updateCustom(url: String): Outcome {
+        val fileName = url.substringBefore('?').substringAfterLast('/')
+        require(url.startsWith("https://") && fileName.endsWith(".dict.yaml")) {
+            "Custom dictionary URL must be https and end with .dict.yaml"
         }
+        require(!fileName.startsWith(".")) { "Invalid dictionary file name: $fileName" }
+        val prefs = AppPrefs.defaultInstance().profile
+        return downloadAndReplace(
+            url = url,
+            target = File(UserDataManager.userDataDir, fileName),
+            lastHash = prefs.lastCustomDictHash.getValue(),
+            saveHash = { prefs.lastCustomDictHash.setValue(it) },
+            validate = { text ->
+                // A Rime dictionary has a YAML header with name: and a
+                // ... terminator before the entries.
+                val header = text.substringBefore("\n...", "")
+                header.lineSequence().any { it.trimStart().startsWith("name:") }
+            },
+        )
+    }
 
-        val bytes = download(RAW_URL)
+    private suspend fun downloadAndReplace(
+        url: String,
+        target: File,
+        lastHash: String,
+        saveHash: (String) -> Unit,
+        validate: (String) -> Boolean,
+    ): Outcome {
+        val bytes = download(url)
+        val hash = MessageDigest.getInstance("SHA-256")
+            .digest(bytes)
+            .joinToString("") { "%02x".format(it) }
+        if (hash == lastHash) {
+            Timber.i("${target.name} already up to date")
+            return Outcome.UP_TO_DATE
+        }
         val text = bytes.toString(Charsets.UTF_8)
-        val entries = text.count { it == '\t' } / 2
-        require(text.contains("name: wubi86_frost") && entries >= MIN_ENTRIES) {
-            "Downloaded dictionary failed validation (entries=$entries)"
-        }
-
+        require(validate(text)) { "Downloaded ${target.name} failed validation" }
         withContext(Dispatchers.IO) {
-            val backup = File(userDir, "$DICT_NAME.bak")
-            dictFile.copyTo(backup, overwrite = true)
-            val tmp = File(userDir, "$DICT_NAME.tmp")
+            if (target.exists()) {
+                target.copyTo(File(target.parentFile, "${target.name}.bak"), overwrite = true)
+            }
+            val tmp = File(target.parentFile, "${target.name}.tmp")
             tmp.writeBytes(bytes)
-            check(tmp.renameTo(dictFile)) { "Failed to replace dictionary file" }
+            check(tmp.renameTo(target)) { "Failed to replace ${target.name}" }
         }
-        lastSha = remoteSha
-        Timber.i("Wubi dictionary updated to $remoteSha ($entries entries), redeploying")
+        saveHash(hash)
+        Timber.i("${target.name} updated ($hash)")
+        return Outcome.UPDATED
+    }
 
+    private suspend fun deploy() {
         val rime = RimeDaemon.connect(javaClass.name)
         try {
             rime.runOnReady { deploy() }
@@ -101,44 +186,33 @@ class WubiDictUpdateWork(
         }
     }
 
-    private suspend fun fetchRemoteSha(): String {
-        val json = download(API_URL).toString(Charsets.UTF_8)
-        val match = Regex(""""sha"\s*:\s*"([0-9a-f]{40})"""").find(json)
-            ?: error("No sha in GitHub API response")
-        return match.groupValues[1]
-    }
-
     private suspend fun download(url: String): ByteArray = withContext(Dispatchers.IO) {
         val connection = URL(url).openConnection() as HttpURLConnection
         connection.connectTimeout = 15_000
         connection.readTimeout = 60_000
-        connection.setRequestProperty("User-Agent", "Trime-WubiDictUpdater")
-        connection.setRequestProperty("Accept", "application/vnd.github+json")
+        connection.setRequestProperty("User-Agent", "Trime-DictUpdater")
         try {
             check(connection.responseCode == HttpURLConnection.HTTP_OK) {
                 "HTTP ${connection.responseCode} from $url"
             }
-            connection.inputStream.use { it.readBytes() }
+            val bytes = connection.inputStream.use { it.readBytes() }
+            require(bytes.size <= MAX_DICT_BYTES) {
+                "Dictionary too large: ${bytes.size} bytes"
+            }
+            bytes
         } finally {
             connection.disconnect()
         }
     }
 
     companion object {
-        private const val PERIODIC_WUBI_DICT_UPDATE_KEY = "periodic_wubi_dict_update"
+        private const val PERIODIC_KEY = "periodic_wubi_dict_update"
         private const val KEY_MANUAL = "manual"
-        private const val DICT_NAME = "wubi86_frost.dict.yaml"
-        private const val MIN_ENTRIES = 20_000
-        private const val API_URL =
-            "https://api.github.com/repos/TheHMBB/Wubi-Dictionary/contents/wubi86_frost.dict.yaml"
-        private const val RAW_URL =
+        private const val WUBI_DICT_NAME = "wubi86_frost.dict.yaml"
+        private const val WUBI_RAW_URL =
             "https://raw.githubusercontent.com/TheHMBB/Wubi-Dictionary/main/wubi86_frost.dict.yaml"
-
-        private val prefs = AppPrefs.defaultInstance().profile
-        private val enable by prefs.wubiDictAutoUpdate
-        private var lastSha by prefs.lastWubiDictSha
-        private var lastStatus by prefs.lastWubiDictUpdateStatus
-        private var lastTime by prefs.lastWubiDictUpdateTime
+        private const val MIN_WUBI_ENTRIES = 20_000
+        private const val MAX_DICT_BYTES = 20 * 1024 * 1024
 
         /** Enqueue a one-off check, e.g. from the settings screen. */
         fun runOnce(context: Context) {
@@ -148,39 +222,41 @@ class WubiDictUpdateWork(
                 .build()
             val workRequest = OneTimeWorkRequestBuilder<WubiDictUpdateWork>()
                 .setConstraints(constraints)
-                .setInputData(
-                    androidx.work.workDataOf(KEY_MANUAL to true),
-                )
+                .setInputData(workDataOf(KEY_MANUAL to true))
                 .build()
             WorkManager.getInstance(context).enqueue(workRequest)
             Timber.i("WubiDictUpdateWork one-off check enqueued!")
         }
 
+        /** (Re)schedule periodic checks from current preferences. */
         fun start(context: Context) {
-            val instance = WorkManager.getInstance(context)
-            if (!enable) {
-                instance.cancelUniqueWork(PERIODIC_WUBI_DICT_UPDATE_KEY)
-                Timber.i("WubiDictUpdateWork canceled!")
+            val prefs = AppPrefs.defaultInstance().profile
+            val enabled = prefs.wubiDictAutoUpdate.getValue()
+            if (!enabled) {
+                WorkManager.getInstance(context).cancelUniqueWork(PERIODIC_KEY)
+                Timber.i("WubiDictUpdateWork cancelled!")
                 return
             }
+            val days = (prefs.dictUpdateIntervalDays.getValue().toIntOrNull() ?: 3).coerceAtLeast(1).toLong()
             val constraints = Constraints
                 .Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .setRequiresBatteryNotLow(true)
                 .build()
             val workRequest = PeriodicWorkRequestBuilder<WubiDictUpdateWork>(
-                3,
+                days,
                 TimeUnit.DAYS,
                 12,
                 TimeUnit.HOURS,
-            ).setConstraints(constraints)
+            )
+                .setConstraints(constraints)
                 .build()
-            instance.enqueueUniquePeriodicWork(
-                PERIODIC_WUBI_DICT_UPDATE_KEY,
+            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+                PERIODIC_KEY,
                 ExistingPeriodicWorkPolicy.UPDATE,
                 workRequest,
             )
-            Timber.i("WubiDictUpdateWork scheduled!")
+            Timber.i("WubiDictUpdateWork started (every $days days)!")
         }
     }
 }
