@@ -120,7 +120,16 @@ class WubiDictUpdateWork(
             toast(R.string.wubi_dict_update_failed)
             prefs.lastWubiDictUpdateStatus.setValue(false)
             prefs.lastWubiDictUpdateTime.setValue(System.currentTimeMillis())
-            Result.retry()
+            // Manual runs report once and stop; retrying would re-toast
+            // the failure on every backoff attempt. Periodic runs retry
+            // silently a few times so a transient network error
+            // self-heals, then give up until the next period instead of
+            // retrying forever against a broken source.
+            if (manual || runAttemptCount >= MAX_RETRIES) {
+                Result.failure()
+            } else {
+                Result.retry()
+            }
         }
     }
 
@@ -301,6 +310,7 @@ class WubiDictUpdateWork(
         private const val MIN_WUBI_ENTRIES = 20_000
         private const val MAX_DICT_BYTES = 20 * 1024 * 1024
         private const val MAX_SIGNATURE_BYTES = 4 * 1024
+        private const val MAX_RETRIES = 3
 
         // ECDSA P-256 public key (X.509 SubjectPublicKeyInfo) of the
         // maintainer signing key for the preset dictionary. The private
