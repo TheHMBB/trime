@@ -61,6 +61,9 @@ interface ClipboardDao {
     @Query("SELECT * FROM ${ClipboardEntity.TABLE_NAME} WHERE pinned=0")
     suspend fun getAllUnpinned(): List<ClipboardEntity>
 
+    @Query("SELECT * FROM ${ClipboardEntity.TABLE_NAME} WHERE pinned=1")
+    suspend fun getAllPinned(): List<ClipboardEntity>
+
     @Query("SELECT * FROM ${ClipboardEntity.TABLE_NAME} WHERE text=:text AND sensitive=:sensitive LIMIT 1")
     suspend fun find(text: String, sensitive: Boolean = false): ClipboardEntity?
 

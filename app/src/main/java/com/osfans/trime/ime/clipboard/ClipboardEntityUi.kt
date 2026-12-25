@@ -6,8 +6,10 @@
 package com.osfans.trime.ime.clipboard
 
 import android.content.Context
+import android.net.Uri
 import android.text.TextUtils
 import android.view.View
+import android.widget.ImageView
 import com.osfans.trime.R
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
@@ -19,6 +21,8 @@ import splitties.views.dsl.constraintlayout.centerVertically
 import splitties.views.dsl.constraintlayout.constraintLayout
 import splitties.views.dsl.constraintlayout.endOfParent
 import splitties.views.dsl.constraintlayout.lParams
+import splitties.views.dsl.constraintlayout.startOfParent
+import splitties.views.dsl.constraintlayout.topOfParent
 import splitties.views.dsl.core.Ui
 import splitties.views.dsl.core.add
 import splitties.views.dsl.core.imageView
@@ -39,11 +43,23 @@ class ClipboardEntityUi(
         textView {
             minLines = 1
             maxLines = 4
-            textSize = theme.style.keyTextSize
+            textSize = (theme.style.keyTextSize * 0.7f).coerceIn(13f, 15f)
             typeface = theme.fonts.key
             setPaddingDp(8, 4, 8, 4)
             ellipsize = TextUtils.TruncateAt.END
             setTextColor(scope.colors.keyTextColor)
+        }
+
+    val thumb =
+        imageView {
+            visibility = View.GONE
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(view: android.view.View, outline: android.graphics.Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, dp(8).toFloat())
+                }
+            }
+            clipToOutline = true
         }
 
     val pin =
@@ -60,7 +76,16 @@ class ClipboardEntityUi(
     // height, so one-line entries would sit at the top of the row.
     val layout =
         constraintLayout {
-            minHeight = dp(30)
+            minHeight = dp(72)
+            add(
+                thumb,
+                lParams(0, 0) {
+                    startOfParent()
+                    endOfParent()
+                    topOfParent()
+                    dimensionRatio = "1:1"
+                },
+            )
             add(
                 textView,
                 lParams(matchParent, wrapContent) {
@@ -87,7 +112,7 @@ class ClipboardEntityUi(
                     dp(theme.style.roundCorner),
                 )
             add(layout, lParams(matchParent, wrapContent))
-            layoutParams = lParams(matchParent, wrapContent)
+            layoutParams = lParams(matchParent, wrapContent) { setMargins(dp(4), dp(4), dp(4), dp(4)) }
         }
 
     fun setEntity(
@@ -95,6 +120,18 @@ class ClipboardEntityUi(
         pinned: Boolean,
     ) {
         textView.text = text
+        textView.visibility = View.VISIBLE
+        thumb.visibility = View.GONE
+        pin.visibility = if (pinned) View.VISIBLE else View.GONE
+    }
+
+    fun setImageEntity(
+        uri: Uri,
+        pinned: Boolean,
+    ) {
+        textView.visibility = View.GONE
+        thumb.visibility = View.VISIBLE
+        ThumbnailLoader.load(thumb, uri, 512)
         pin.visibility = if (pinned) View.VISIBLE else View.GONE
     }
 

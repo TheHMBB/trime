@@ -17,8 +17,11 @@ data class ClipboardItem(
     val text: String,
     val pinned: Boolean,
     val mask: Boolean,
-)
+    val type: String = "text/plain",
+) {
+    val isImage: Boolean get() = type.startsWith("image/")
+}
 
-fun ClipboardEntity.toClipboardItem() = ClipboardItem(id = id, text = text, pinned = pinned, mask = sensitive)
+fun ClipboardEntity.toClipboardItem() = ClipboardItem(id = id, text = text, pinned = pinned, mask = sensitive, type = type)
 
 fun FavoriteEntity.toClipboardItem() = ClipboardItem(id = id, text = text, pinned = false, mask = false)

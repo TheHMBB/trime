@@ -42,6 +42,18 @@ class ClipboardSuggestionUi(
                 }
         }
 
+    val thumb =
+        imageView {
+            visibility = android.view.View.GONE
+            scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+            outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(view: android.view.View, outline: android.graphics.Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, dp(8).toFloat())
+                }
+            }
+            clipToOutline = true
+        }
+
     val text =
         textView {
             isSingleLine = true
@@ -70,9 +82,17 @@ class ClipboardSuggestionUi(
                 },
             )
             add(
+                thumb,
+                lParams(dp(36), dp(36)) {
+                    after(icon, spacing)
+                    before(text)
+                    centerVertically()
+                },
+            )
+            add(
                 text,
                 lParams(wrapContent, wrapContent) {
-                    after(icon, spacing)
+                    after(thumb, spacing)
                     before(dismiss)
                     centerVertically()
                     constrainedWidth = true

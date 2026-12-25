@@ -39,8 +39,13 @@ data class ClipboardEntity(
 
         fun fromClipData(clipData: ClipData): ClipboardEntity? {
             val desc = clipData.description
-            val text = clipData.getItemAt(0).text?.toString() ?: return null
             val type = desc.getMimeType(0)
+            val item = clipData.getItemAt(0)
+            val text = if (type.startsWith("image/")) {
+                item.uri?.toString() ?: return null
+            } else {
+                item.text?.toString() ?: return null
+            }
             val sensitive = desc.extras?.getBoolean(IS_SENSITIVE) ?: false
             return ClipboardEntity(text = text, type = type, sensitive = sensitive)
         }

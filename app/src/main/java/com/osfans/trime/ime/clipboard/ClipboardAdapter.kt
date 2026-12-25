@@ -88,7 +88,11 @@ abstract class ClipboardAdapter(
         val item = getItem(position) ?: return
         with(holder.ui) {
             refreshColors()
-            setEntity(excerptText(item.text, item.mask && maskSensitive), item.pinned)
+            if (item.isImage) {
+                setImageEntity(android.net.Uri.parse(item.text), item.pinned)
+            } else {
+                setEntity(excerptText(item.text, item.mask && maskSensitive), item.pinned)
+            }
             root.setOnClickListener {
                 onPaste(item)
             }

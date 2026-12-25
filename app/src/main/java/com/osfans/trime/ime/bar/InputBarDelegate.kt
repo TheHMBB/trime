@@ -93,10 +93,17 @@ class InputBarDelegate(override val di: DI) :
             if (it.text.isEmpty()) {
                 isClipboardFresh = false
             } else {
-                alwaysUi.clipboardUi.text.text = if (it.sensitive && clipboardMaskSensitive) {
-                    ClipboardEntity.BULLET.repeat(min(42, it.text.length))
+                if (it.type.startsWith("image/")) {
+                    alwaysUi.clipboardUi.thumb.visibility = android.view.View.VISIBLE
+                    com.osfans.trime.ime.clipboard.ThumbnailLoader.load(alwaysUi.clipboardUi.thumb, android.net.Uri.parse(it.text), 128)
+                    alwaysUi.clipboardUi.text.text = if (it.type.contains("screenshot")) "屏幕截图" else "图片"
                 } else {
-                    it.text.take(42)
+                    alwaysUi.clipboardUi.thumb.visibility = android.view.View.GONE
+                    alwaysUi.clipboardUi.text.text = if (it.sensitive && clipboardMaskSensitive) {
+                        ClipboardEntity.BULLET.repeat(min(42, it.text.length))
+                    } else {
+                        it.text.take(42)
+                    }
                 }
                 isClipboardFresh = true
                 launchClipboardTimeoutJob()
@@ -157,8 +164,12 @@ class InputBarDelegate(override val di: DI) :
             }
             clipboardUi.suggestionView.apply {
                 setOnClickListener {
-                    val content = ClipboardHelper.lastEntity?.text
-                    content?.let { service.commitText(it) }
+                    val entity = ClipboardHelper.lastEntity
+                    if (entity != null && entity.type.startsWith("image/")) {
+                        service.commitImage(android.net.Uri.parse(entity.text), entity.type.substringBefore(';'))
+                    } else {
+                        entity?.text?.let { service.commitText(it) }
+                    }
                     dismissClipboardSuggestion()
                 }
                 setOnLongClickListener {

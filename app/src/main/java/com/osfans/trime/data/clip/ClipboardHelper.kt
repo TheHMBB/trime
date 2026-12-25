@@ -5,9 +5,18 @@
 
 package com.osfans.trime.data.clip
 
+import android.Manifest
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.pm.PackageManager
+import android.database.ContentObserver
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.provider.MediaStore
 import androidx.annotation.Keep
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.room.withTransaction
 import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.prefs.PreferenceDelegate
@@ -22,6 +31,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import splitties.systemservices.clipboardManager
 import timber.log.Timber
+import java.io.File
 
 object ClipboardHelper :
     ClipboardManager.OnPrimaryClipChangedListener,
@@ -95,14 +105,51 @@ object ClipboardHelper :
         onUpdateListeners.forEach { it.onUpdate(entity) }
     }
 
+    private lateinit var appContext: Context
+
     fun init(context: Context) {
+        appContext = context.applicationContext
         ClipDatabaseHolder.init(context)
         clipboardManager.addPrimaryClipChangedListener(this)
         enabledListener.onChange(enabledPref.key, enabledPref.getValue())
         enabledPref.registerOnChangeListener(enabledListener)
         limitListener.onChange(limitPref.key, limitPref.getValue())
         limitPref.registerOnChangeListener(limitListener)
-        launch { updateItemCount() }
+        screenshotListener.onChange(screenshotPref.key, screenshotPref.getValue())
+        screenshotPref.registerOnChangeListener(screenshotListener)
+        launch {
+            updateItemCount()
+            sweepOrphanImages()
+        }
+    }
+
+    private fun imageDir() = File(appContext.filesDir, "clip_images")
+
+    private fun imageFileName(entity: ClipboardEntity): String? = if (entity.type.startsWith("image/")) {
+        Uri.parse(entity.text).lastPathSegment
+    } else {
+        null
+    }
+
+    private fun deleteImageFile(entity: ClipboardEntity) {
+        imageFileName(entity)?.let { File(imageDir(), it).delete() }
+    }
+
+    /**
+     * Image files whose history row is gone (pruned, deleted, or left by an
+     * older build that never cleaned up) would otherwise accumulate forever.
+     */
+    private suspend fun sweepOrphanImages() {
+        val dir = imageDir()
+        val files = dir.listFiles() ?: return
+        if (files.isEmpty()) return
+        val referenced =
+            (dao.getAllUnpinned() + dao.getAllPinned())
+                .mapNotNull { imageFileName(it) }
+                .toSet()
+        files.forEach { file ->
+            if (file.name !in referenced) file.delete()
+        }
     }
 
     suspend fun get(id: Int) = dao.get(id)
@@ -126,14 +173,17 @@ object ClipboardHelper :
     }
 
     suspend fun delete(id: Int) {
+        dao.get(id)?.let { deleteImageFile(it) }
         dao.delete(id)
         updateItemCount()
     }
 
     suspend fun deleteAll(skipUnpinned: Boolean = true) {
         if (skipUnpinned) {
+            dao.getAllUnpinned().forEach { deleteImageFile(it) }
             dao.deleteAllUnpinned()
         } else {
+            (dao.getAllUnpinned() + dao.getAllPinned()).forEach { deleteImageFile(it) }
             dao.deleteAll()
         }
         updateItemCount()
@@ -156,8 +206,11 @@ object ClipboardHelper :
         lastClipTimestamp = timestamp
         launch {
             mutex.withLock {
-                val entity = ClipboardEntity.fromClipData(clip) ?: return@withLock
+                var entity = ClipboardEntity.fromClipData(clip) ?: return@withLock
                 if (entity.text.isBlank()) return@withLock
+                if (entity.type.startsWith("image/")) {
+                    entity = persistImage(entity) ?: return@withLock
+                }
                 if (entity.text.matchesAny(outputRules) ||
                     entity.text.removeRegexSet(compareRules).isEmpty()
                 ) {
@@ -186,6 +239,113 @@ object ClipboardHelper :
         }
     }
 
+    /**
+     * Copies a clipped image into app storage and rewrites the entity to
+     * point at our FileProvider Uri, so history survives the source app
+     * clearing its cache. Returns null when the image cannot be read.
+     */
+    private fun persistImage(entity: ClipboardEntity): ClipboardEntity? {
+        return try {
+            val source = Uri.parse(entity.text)
+            val ext = entity.type.substringAfter('/').substringBefore(';').ifBlank { "png" }
+            val dir = imageDir().apply { mkdirs() }
+            val file = File(dir, "${entity.timestamp}.$ext")
+            appContext.contentResolver.openInputStream(source)?.use { input ->
+                file.outputStream().use { input.copyTo(it) }
+            } ?: return null
+            val uri = FileProvider.getUriForFile(
+                appContext,
+                "${appContext.packageName}.fileprovider",
+                file,
+            )
+            entity.copy(text = uri.toString())
+        } catch (e: Exception) {
+            Timber.w("Failed to persist clipboard image: $e")
+            null
+        }
+    }
+
+    private val screenshotPref = clipPref.screenshotToClipboard
+
+    private var lastScreenshotId = -1L
+
+    private val screenshotObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean, uri: Uri?) {
+            launch { checkLatestScreenshot() }
+        }
+    }
+
+    @Keep
+    private val screenshotListener = PreferenceDelegate.OnChangeListener<Boolean> { _, value ->
+        if (!::appContext.isInitialized) return@OnChangeListener
+        val resolver = appContext.contentResolver
+        resolver.unregisterContentObserver(screenshotObserver)
+        if (value) {
+            lastScreenshotId = queryLatestScreenshotId()
+            resolver.registerContentObserver(
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                true,
+                screenshotObserver,
+            )
+        }
+    }
+
+    private fun hasMediaPermission(): Boolean = ContextCompat.checkSelfPermission(
+        appContext,
+        Manifest.permission.READ_MEDIA_IMAGES,
+    ) == PackageManager.PERMISSION_GRANTED
+
+    private fun queryLatestScreenshotId(): Long {
+        if (!hasMediaPermission()) return -1L
+        val projection = arrayOf(MediaStore.Images.Media._ID)
+        val selection = "${MediaStore.Images.Media.RELATIVE_PATH} LIKE ?"
+        val args = arrayOf("%Screenshots%")
+        appContext.contentResolver.query(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            projection,
+            selection,
+            args,
+            "${MediaStore.Images.Media.DATE_ADDED} DESC",
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) return cursor.getLong(0)
+        }
+        return -1L
+    }
+
+    /**
+     * Re-checks clipboard and screenshots when the keyboard becomes visible.
+     * While hidden, the process may be frozen by the system, so change
+     * callbacks can be delayed until the IME is shown again.
+     */
+    fun checkNow() {
+        onPrimaryClipChanged()
+        launch { checkLatestScreenshot() }
+    }
+
+    /** Imports a newly taken screenshot into clipboard history, Gboard-style. */
+    private suspend fun checkLatestScreenshot() {
+        if (!screenshotPref.getValue() || !hasMediaPermission()) return
+        val id = queryLatestScreenshotId()
+        if (id <= 0 || id == lastScreenshotId) return
+        lastScreenshotId = id
+        val uri = Uri.withAppendedPath(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id.toString())
+        val mime = appContext.contentResolver.getType(uri) ?: "image/png"
+        val entity = persistImage(
+            ClipboardEntity(text = uri.toString(), type = "$mime;screenshot"),
+        ) ?: return
+        mutex.withLock {
+            dao.find(entity.text, entity.sensitive)?.let { return@withLock }
+            val inserted = database.withTransaction {
+                val rowId = dao.insert(entity)
+                removeOutdated()
+                updateItemCount()
+                dao.get(rowId) ?: entity
+            }
+            updateLastEntity(inserted)
+            updateItemCount()
+        }
+    }
+
     private suspend fun removeOutdated() {
         val limit = limitPref.getValue()
         val unpinned = dao.getAllUnpinned()
@@ -194,7 +354,9 @@ object ClipboardHelper :
                 unpinned
                     .sortedBy { it.id }
                     .getOrNull(unpinned.size - limit)
-            dao.deleteUnpinnedEarlierThan(outdated?.timestamp ?: System.currentTimeMillis())
+            val cutoff = outdated?.timestamp ?: System.currentTimeMillis()
+            unpinned.filter { it.timestamp < cutoff }.forEach { deleteImageFile(it) }
+            dao.deleteUnpinnedEarlierThan(cutoff)
         }
     }
 }

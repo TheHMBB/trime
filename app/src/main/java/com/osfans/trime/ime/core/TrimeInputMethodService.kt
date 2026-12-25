@@ -727,6 +727,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         restarting: Boolean,
     ) {
         Timber.d("onStartInputView: restarting=$restarting")
+        com.osfans.trime.data.clip.ClipboardHelper.checkNow()
         // A previous startup may have been refused before the storage became reachable
         // (for example right after a reboot); this is the point where trying again is
         // both cheap and most likely to succeed.
@@ -789,6 +790,30 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
             clearComposition()
         }
         InputFeedbackManager.finishInput()
+    }
+
+    /**
+     * Commits an image to the editor via commitContent, when the editor
+     * declared it accepts that MIME type. Returns false otherwise.
+     */
+    fun commitImage(uri: android.net.Uri, mimeType: String): Boolean {
+        val ic = currentInputConnection ?: return false
+        val accepted = currentInputEditorInfo?.contentMimeTypes.orEmpty()
+        val matches = accepted.any { pattern ->
+            pattern == "*/*" || pattern == mimeType ||
+                (pattern.endsWith("/*") && mimeType.startsWith(pattern.dropLast(1)))
+        }
+        if (!matches) return false
+        val info = android.view.inputmethod.InputContentInfo(
+            uri,
+            android.content.ClipDescription("image", arrayOf(mimeType)),
+            null,
+        )
+        return ic.commitContent(
+            info,
+            android.view.inputmethod.InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
+            null,
+        )
     }
 
     fun commitText(text: String) {

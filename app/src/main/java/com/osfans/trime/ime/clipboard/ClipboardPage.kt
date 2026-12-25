@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.map
+import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import com.osfans.trime.R
 import com.osfans.trime.data.clip.ClipboardHelper
 import com.osfans.trime.data.clip.FavoriteHelper
@@ -31,7 +32,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.kodein.di.DI
 import org.kodein.di.instance
-import splitties.views.recyclerview.verticalLayoutManager
 
 class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
 
@@ -63,7 +63,22 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
     private val clipboardEntitiesAdapter by lazy {
         object : ClipboardAdapter(scope, clipboardMaskSensitive) {
             override fun onPaste(item: ClipboardItem) {
-                service.commitText(item.text)
+                if (item.isImage) {
+                    val ok = service.commitImage(
+                        android.net.Uri.parse(item.text),
+                        item.type.substringBefore(';'),
+                    )
+                    if (!ok) {
+                        android.widget.Toast.makeText(
+                            context,
+                            R.string.clipboard_image_not_accepted,
+                            android.widget.Toast.LENGTH_SHORT,
+                        ).show()
+                        return
+                    }
+                } else {
+                    service.commitText(item.text)
+                }
                 if (clipboardReturnAfterPaste) {
                     navigator.resetTo(InputRoute.Keyboard)
                 }
@@ -133,7 +148,7 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
     private val clipboardPage by lazy {
         ClipboardPageUi(context).apply {
             recyclerView.apply {
-                layoutManager = verticalLayoutManager()
+                layoutManager = StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
                 adapter = clipboardEntitiesAdapter
             }
         }
@@ -142,7 +157,7 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
     private val favoritePage by lazy {
         ClipboardPageUi(context).apply {
             recyclerView.apply {
-                layoutManager = verticalLayoutManager()
+                layoutManager = StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
                 adapter = favoriteEntitiesAdapter
             }
         }

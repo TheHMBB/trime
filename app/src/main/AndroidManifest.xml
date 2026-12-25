@@ -13,6 +13,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Only used by the opt-in Wubi dictionary auto-update (GitHub) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Opt-in screenshot-to-clipboard: observe new screenshots only -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
 
     <queries>
         <intent>

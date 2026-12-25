@@ -427,6 +427,7 @@ class AppPrefs(
             const val CLIPBOARD_SUGGESTION_TIMEOUT = "clipboard_suggestion_timeout"
             const val CLIPBOARD_RETURN_AFTER_PASTE = "clipboard_return_after_paste"
             const val CLIPBOARD_MASK_SENSITIVE = "clipboard_mask_sensitive"
+            const val SCREENSHOT_TO_CLIPBOARD = "screenshot_to_clipboard"
         }
         val clipboardListening = switch(R.string.clipboard_listening, CLIPBOARD_LISTENING, true)
         val clipboardLimit = int(
@@ -468,6 +469,11 @@ class AppPrefs(
             R.string.clipboard_mask_sensitive,
             CLIPBOARD_MASK_SENSITIVE,
             true,
+        ) { clipboardListening.getValue() }
+        val screenshotToClipboard = switch(
+            R.string.screenshot_to_clipboard,
+            SCREENSHOT_TO_CLIPBOARD,
+            false,
         ) { clipboardListening.getValue() }
     }
 
