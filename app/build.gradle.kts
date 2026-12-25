@@ -24,8 +24,8 @@ android {
         applicationId = "com.osfans.trime"
         minSdk = 26
         targetSdk = 37
-        versionCode = 20270104
-        versionName = "3.3.14-bai2-beta3"
+        versionCode = 20270105
+        versionName = "3.3.14-bai2-beta4"
 
         buildConfigField("String", "BUILDER", "\"${project.builder}\"")
         buildConfigField("long", "BUILD_TIMESTAMP", project.buildTimestamp)
@@ -177,4 +177,31 @@ configurations {
         // remove Baseline Profile Installer or whatever it is...
         exclude(group = "androidx.profileinstaller", module = "profileinstaller")
     }
+}
+
+// The shared Rime data files under src/main/assets/shared are symlinks into
+// data/rime in the repository. A Windows checkout without symlink support
+// materializes them as text files containing the link target path, which
+// then get packaged verbatim and break deployment. Copy the real files over
+// them before every build so local packages are correct on any platform.
+val syncSharedRimeAssets =
+    tasks.register<Copy>("syncSharedRimeAssets") {
+        from("data/rime/prelude") {
+            include("default.yaml", "key_bindings.yaml", "punctuation.yaml", "symbols.yaml")
+        }
+        from("data/rime") {
+            include("pinyin_simp.custom.yaml")
+        }
+        from("data/rime/pinyin-simp") {
+            include("pinyin_simp.dict.yaml", "pinyin_simp.schema.yaml")
+        }
+        into("src/main/assets/shared")
+    }
+
+tasks.named("preBuild") {
+    dependsOn(syncSharedRimeAssets)
+}
+
+tasks.matching { it.name == "generateDataChecksums" }.configureEach {
+    dependsOn(syncSharedRimeAssets)
 }
