@@ -53,11 +53,11 @@ class Rime {
     }
     constexpr size_t kKeep = 30;
     if (logs.size() <= kKeep) return;
-    std::sort(logs.begin(), logs.end(), [](const fs::directory_entry& a,
-                                            const fs::directory_entry& b) {
-      std::error_code ec_a, ec_b;
-      return a.last_write_time(ec_a) > b.last_write_time(ec_b);
-    });
+    std::sort(logs.begin(), logs.end(),
+              [](const fs::directory_entry& a, const fs::directory_entry& b) {
+                std::error_code ec_a, ec_b;
+                return a.last_write_time(ec_a) > b.last_write_time(ec_b);
+              });
     for (size_t i = kKeep; i < logs.size(); ++i) {
       fs::remove(logs[i].path(), ec);
     }
