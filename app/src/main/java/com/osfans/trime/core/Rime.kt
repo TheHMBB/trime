@@ -155,7 +155,9 @@ class Rime :
                         deployFinished.await()
                     }
                 }
-            check(success) { "Rime deploy failed" }
+            // A failed deploy is reported through the deploy notification
+            // (which opens the log page); it must not crash the app.
+            if (!success) Timber.e("Rime deploy failed")
         } finally {
             if (engineRunning) withRimeContext { restoreRequestedSession() }
             unregisterRimeMessageHandler(deployHandler)

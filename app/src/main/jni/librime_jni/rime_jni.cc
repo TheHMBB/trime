@@ -4,6 +4,8 @@
 
 #include <rime_api.h>
 
+#include <algorithm>
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <vector>
@@ -36,6 +38,31 @@ class Rime {
     return instance;
   }
 
+  // librime creates a fresh timestamped log file per severity on every
+  // startup and never rotates or deletes old ones, so keep only the
+  // newest few runs worth of files.
+  static void pruneOldLogs(const std::string& dir) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    std::vector<fs::directory_entry> logs;
+    for (const auto& entry : fs::directory_iterator(dir, ec)) {
+      if (entry.is_regular_file(ec) && !entry.is_symlink(ec) &&
+          entry.path().extension() == ".log") {
+        logs.push_back(entry);
+      }
+    }
+    constexpr size_t kKeep = 30;
+    if (logs.size() <= kKeep) return;
+    std::sort(logs.begin(), logs.end(), [](const fs::directory_entry& a,
+                                            const fs::directory_entry& b) {
+      std::error_code ec_a, ec_b;
+      return a.last_write_time(ec_a) > b.last_write_time(ec_b);
+    });
+    for (size_t i = kKeep; i < logs.size(); ++i) {
+      fs::remove(logs[i].path(), ec);
+    }
+  }
+
   void startup(bool fullCheck,
                const RimeNotificationHandler& notificationHandler) {
     if (!rime) return;
@@ -46,7 +73,15 @@ class Rime {
     RIME_STRUCT(RimeTraits, trime_traits)
     trime_traits.shared_data_dir = sharedDir;
     trime_traits.user_data_dir = userDir;
-    trime_traits.log_dir = "";  // set empty log_dir to log to logcat only
+    // Log to <user_data_dir>/logs as well as logcat: some OEMs restrict
+    // logcat reads, which would hide deploy failure reasons entirely.
+    // The external sync mirrors the folder out for inspection.
+    static std::string log_dir;
+    log_dir = std::string(userDir) + "/logs";
+    std::error_code ec;
+    std::filesystem::create_directories(log_dir, ec);
+    pruneOldLogs(log_dir);
+    trime_traits.log_dir = log_dir.c_str();
     trime_traits.app_name = "rime.trime";
     trime_traits.distribution_name = "Trime";
     trime_traits.distribution_code_name = "trime";
