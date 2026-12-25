@@ -185,6 +185,9 @@
     <string name="forget_this_word">Forget this word</string>
     <string name="synchronization">Sync</string>
     <string name="periodic_background_sync_interval">Background sync interval (minutes)</string>
+    <string name="wubi_dict_auto_update">Auto-update Wubi dictionary</string>
+    <string name="wubi_dict_auto_update_summary">Check GitHub every 3 days for a newer wubi86_frost dictionary, download and redeploy silently</string>
+    <string name="wubi_dict_auto_update_status">Last check: %1$s (%2$s)</string>
     <string name="candidates_window">Candidates window</string>
     <string name="show_candidates_window">Show candidates window</string>
     <string name="general">General</string>

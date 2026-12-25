@@ -391,6 +391,10 @@ class AppPrefs(
             const val PERIODIC_BACKGROUND_SYNC_INTERVAL = "periodic_background_sync_interval"
             const val LAST_BACKGROUND_SYNC_STATUS = "last_background_sync_status"
             const val LAST_BACKGROUND_SYNC_TIME = "last_background_sync_time"
+            const val WUBI_DICT_AUTO_UPDATE = "wubi_dict_auto_update"
+            const val LAST_WUBI_DICT_SHA = "last_wubi_dict_sha"
+            const val LAST_WUBI_DICT_UPDATE_STATUS = "last_wubi_dict_update_status"
+            const val LAST_WUBI_DICT_UPDATE_TIME = "last_wubi_dict_update_time"
         }
 
         val dataStorageMode = enum(R.string.data_storage_mode, DATA_STORAGE_MODE, DataStorageMode.EXTERNAL_SYNC)
@@ -399,6 +403,10 @@ class AppPrefs(
         val periodicBackgroundSyncInterval = int(PERIODIC_BACKGROUND_SYNC_INTERVAL, 30)
         val lastBackgroundSyncStatus = bool(LAST_BACKGROUND_SYNC_STATUS, false)
         val lastBackgroundSyncTime = long(LAST_BACKGROUND_SYNC_TIME, 0L)
+        val wubiDictAutoUpdate = bool(WUBI_DICT_AUTO_UPDATE, false)
+        val lastWubiDictSha = string(LAST_WUBI_DICT_SHA, "")
+        val lastWubiDictUpdateStatus = bool(LAST_WUBI_DICT_UPDATE_STATUS, false)
+        val lastWubiDictUpdateTime = long(LAST_WUBI_DICT_UPDATE_TIME, 0L)
     }
 
     class Clipboard(

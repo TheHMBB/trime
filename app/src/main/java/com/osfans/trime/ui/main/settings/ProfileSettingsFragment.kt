@@ -43,6 +43,9 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
     private val backgroundSyncEnable = prefs.periodicBackgroundSync
     private val lastSyncTime by prefs.lastBackgroundSyncTime
     private val lastSyncStatus by prefs.lastBackgroundSyncStatus
+    private val wubiDictAutoUpdateEnable = prefs.wubiDictAutoUpdate
+    private val lastWubiDictUpdateTime by prefs.lastWubiDictUpdateTime
+    private val lastWubiDictUpdateStatus by prefs.lastWubiDictUpdateStatus
 
     /** Set while the picker runs as part of switching the storage mode to external sync. */
     private var pendingExternalSyncSetup = false
@@ -312,6 +315,33 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                         setDefaultValue(30)
                         summaryProvider = EditTextIntPreference.SimpleSummaryProvider
                         isEnabled = backgroundSyncEnable.getValue()
+                    },
+                )
+                addPreference(
+                    SwitchPreferenceCompat(ctx).apply {
+                        key = AppPrefs.Profile.WUBI_DICT_AUTO_UPDATE
+                        isIconSpaceReserved = false
+                        setTitle(R.string.wubi_dict_auto_update)
+                        setDefaultValue(false)
+                        summaryProvider = Preference.SummaryProvider<SwitchPreferenceCompat> {
+                            if (wubiDictAutoUpdateEnable.getValue() && lastWubiDictUpdateTime != 0L) {
+                                getString(
+                                    R.string.wubi_dict_auto_update_status,
+                                    customFormatTimeInDefault("yyyy-MM-dd HH:mm", lastWubiDictUpdateTime),
+                                    getString(if (lastWubiDictUpdateStatus) R.string.success else R.string.failure),
+                                )
+                            } else {
+                                getString(R.string.wubi_dict_auto_update_summary)
+                            }
+                        }
+                        setOnPreferenceChangeListener { _, _ ->
+                            // Preference value is written after this returns; post to
+                            // reschedule with the new value.
+                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                com.osfans.trime.worker.WubiDictUpdateWork.start(ctx)
+                            }
+                            true
+                        }
                     },
                 )
             }

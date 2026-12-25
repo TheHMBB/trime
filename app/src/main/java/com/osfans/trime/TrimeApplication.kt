@@ -218,6 +218,7 @@ class TrimeApplication :
         if (isDirectBootMode) return
         coroutineScope.launch {
             BackgroundSyncWork.start(directBootAwareContext)
+            com.osfans.trime.worker.WubiDictUpdateWork.start(directBootAwareContext)
         }
     }
 
