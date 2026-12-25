@@ -200,7 +200,10 @@
     <string name="dict_update_interval_3_days">每 3 天</string>
     <string name="dict_update_interval_monthly">每月</string>
     <string name="custom_dict_url">詞庫地址</string>
-    <string name="custom_dict_url_summary">以 .dict.yaml 結尾的 https 連結，按相同間隔更新；留空則禁用</string>
+    <string name="screenshot_to_clipboard">截圖存入剪貼簿歷史</string>
+    <string name="clipboard_image_not_accepted">目前應用不支援圖片輸入</string>
+    <string name="custom_dict_url_summary">以 .dict.yaml 結尾的 https 連結，按相同間隔更新；留空則使用預設五筆補充詞庫</string>
+    <string name="custom_dict_url_invalid">詞庫地址無效：請使用以 .dict.yaml 結尾的 https 連結</string>
     <string name="candidates_window">候選視窗</string>
     <string name="show_candidates_window">顯示候選詞視窗</string>
     <string name="general">一般</string>

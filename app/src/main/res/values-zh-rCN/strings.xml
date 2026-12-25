@@ -200,7 +200,10 @@
     <string name="dict_update_interval_weekly">每周</string>
     <string name="dict_update_interval_monthly">每月</string>
     <string name="custom_dict_url">词库地址</string>
-    <string name="custom_dict_url_summary">以 .dict.yaml 结尾的 https 链接，按相同间隔更新；留空则禁用</string>
+    <string name="screenshot_to_clipboard">截图存入剪贴板历史</string>
+    <string name="clipboard_image_not_accepted">当前应用不支持图片输入</string>
+    <string name="custom_dict_url_summary">以 .dict.yaml 结尾的 https 链接，按相同间隔更新；留空则使用预设五笔补充词库</string>
+    <string name="custom_dict_url_invalid">词库地址无效：请使用以 .dict.yaml 结尾的 https 链接</string>
     <string name="candidates_window">候选窗口</string>
     <string name="show_candidates_window">显示候选词窗口</string>
     <string name="general">常规</string>

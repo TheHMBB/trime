@@ -380,11 +380,19 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                         setTitle(R.string.custom_dict_url)
                         setSummary(R.string.custom_dict_url_summary)
                         setDefaultValue("https://raw.githubusercontent.com/TheHMBB/Wubi-Dictionary/main/wubi86_frost.dict.yaml")
-                        setOnPreferenceChangeListener { _, _ ->
-                            android.os.Handler(android.os.Looper.getMainLooper()).post {
-                                com.osfans.trime.worker.WubiDictUpdateWork.start(ctx)
+                        setOnPreferenceChangeListener { _, newValue ->
+                            val url = (newValue as? String)?.trim().orEmpty()
+                            if (url.isNotEmpty() &&
+                                com.osfans.trime.worker.WubiDictUpdateWork.dictFileName(url) == null
+                            ) {
+                                ctx.toast(R.string.custom_dict_url_invalid)
+                                false
+                            } else {
+                                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                    com.osfans.trime.worker.WubiDictUpdateWork.start(ctx)
+                                }
+                                true
                             }
-                            true
                         }
                     },
                 )

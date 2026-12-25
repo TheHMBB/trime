@@ -200,7 +200,10 @@
     <string name="dict_update_interval_weekly">Weekly</string>
     <string name="dict_update_interval_monthly">Monthly</string>
     <string name="custom_dict_url">Dictionary URL</string>
-    <string name="custom_dict_url_summary">https link ending in .dict.yaml; updated on the same schedule. Leave empty to disable.</string>
+    <string name="screenshot_to_clipboard">Save screenshots to clipboard history</string>
+    <string name="clipboard_image_not_accepted">This app does not accept image input</string>
+    <string name="custom_dict_url_summary">https link ending in .dict.yaml; updated on the same schedule. Leave empty to use the preset Wubi supplement dictionary.</string>
+    <string name="custom_dict_url_invalid">Invalid dictionary URL: use an https link ending in .dict.yaml</string>
     <string name="candidates_window">Candidates window</string>
     <string name="show_candidates_window">Show candidates window</string>
     <string name="general">General</string>

@@ -25,9 +25,16 @@ import com.osfans.trime.data.prefs.AppPrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.HttpURLConnection
+import java.net.Inet4Address
+import java.net.InetAddress
+import java.net.URI
 import java.net.URL
+import java.nio.ByteBuffer
+import java.nio.charset.CodingErrorAction
+import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
@@ -39,9 +46,19 @@ import java.util.concurrent.TimeUnit
  *    TheHMBB/Wubi-Dictionary GitHub repository, opt-in via
  *    AppPrefs.Profile.wubiDictAutoUpdate (default off);
  *  - one user-supplied dictionary URL (AppPrefs.Profile.customDictUrl),
- *    for users of other input methods. Only https URLs ending in
- *    .dict.yaml are accepted, and the file is written under that name in
- *    the user data directory, so a URL can never overwrite config files.
+ *    for users of other input methods. Only https URLs whose file name
+ *    matches [FILE_NAME_REGEX] are accepted, and the file is written
+ *    under that name in the user data directory, so a URL can never
+ *    overwrite config files, schemas or Lua scripts.
+ *
+ * Downloaded content is treated as untrusted: redirects are followed
+ * manually with every hop re-checked (https, public host only), the
+ * body is streamed with a hard size cap enforced while reading, and
+ * the dictionary must pass strict format validation (UTF-8, header
+ * name matching the file name, well-formed entries) before it
+ * replaces the old file. The SHA-256 hash is only change detection,
+ * not a signature: whoever controls the source can still publish a
+ * well-formed but poisoned dictionary.
  *
  * Change detection is by content hash. Any failure keeps the old file.
  * Manual runs (settings button) toast the outcome; periodic runs are silent.
@@ -120,32 +137,23 @@ class WubiDictUpdateWork(
             target = dictFile,
             lastHash = prefs.lastWubiDictSha.getValue(),
             saveHash = { prefs.lastWubiDictSha.setValue(it) },
-            validate = { text ->
-                text.contains("name: wubi86_frost") &&
-                    text.count { it == '\t' } / 2 >= MIN_WUBI_ENTRIES
-            },
+            minEntries = MIN_WUBI_ENTRIES,
         )
     }
 
-    /** User-supplied dictionary URL, https + .dict.yaml only. */
+    /** User-supplied dictionary URL, https + whitelisted file name only. */
     private suspend fun updateCustom(url: String): Outcome {
-        val fileName = url.substringBefore('?').substringAfterLast('/')
-        require(url.startsWith("https://") && fileName.endsWith(".dict.yaml")) {
-            "Custom dictionary URL must be https and end with .dict.yaml"
-        }
-        require(!fileName.startsWith(".")) { "Invalid dictionary file name: $fileName" }
+        val fileName = dictFileName(url)
+            ?: throw IllegalArgumentException("Invalid dictionary URL: $url")
         val prefs = AppPrefs.defaultInstance().profile
         return downloadAndReplace(
             url = url,
             target = File(UserDataManager.userDataDir, fileName),
             lastHash = prefs.lastCustomDictHash.getValue(),
             saveHash = { prefs.lastCustomDictHash.setValue(it) },
-            validate = { text ->
-                // A Rime dictionary has a YAML header with name: and a
-                // ... terminator before the entries.
-                val header = text.substringBefore("\n...", "")
-                header.lineSequence().any { it.trimStart().startsWith("name:") }
-            },
+            // The default URL points at the Wubi supplement; hold it to
+            // the same entry-count floor as the preset path.
+            minEntries = if (fileName == WUBI_DICT_NAME) MIN_WUBI_ENTRIES else 1,
         )
     }
 
@@ -154,9 +162,13 @@ class WubiDictUpdateWork(
         target: File,
         lastHash: String,
         saveHash: (String) -> Unit,
-        validate: (String) -> Boolean,
+        minEntries: Int,
     ): Outcome {
         val bytes = download(url)
+        val expectedName = target.name.removeSuffix(".dict.yaml")
+        require(validateDictionary(bytes, expectedName, minEntries)) {
+            "Downloaded ${target.name} failed validation"
+        }
         val hash = MessageDigest.getInstance("SHA-256")
             .digest(bytes)
             .joinToString("") { "%02x".format(it) }
@@ -164,8 +176,6 @@ class WubiDictUpdateWork(
             Timber.i("${target.name} already up to date")
             return Outcome.UP_TO_DATE
         }
-        val text = bytes.toString(Charsets.UTF_8)
-        require(validate(text)) { "Downloaded ${target.name} failed validation" }
         withContext(Dispatchers.IO) {
             if (target.exists()) {
                 target.copyTo(File(target.parentFile, "${target.name}.bak"), overwrite = true)
@@ -188,23 +198,66 @@ class WubiDictUpdateWork(
         }
     }
 
+    /**
+     * Downloads [url] following at most [MAX_REDIRECTS] redirects by hand,
+     * so every hop can be re-checked for https and a public host. The body
+     * is streamed and aborted as soon as it exceeds [MAX_DICT_BYTES],
+     * instead of being read fully into memory first.
+     */
     private suspend fun download(url: String): ByteArray = withContext(Dispatchers.IO) {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        connection.connectTimeout = 15_000
-        connection.readTimeout = 60_000
-        connection.setRequestProperty("User-Agent", "Trime-DictUpdater")
-        try {
-            check(connection.responseCode == HttpURLConnection.HTTP_OK) {
-                "HTTP ${connection.responseCode} from $url"
+        var current = url
+        repeat(MAX_REDIRECTS + 1) {
+            val uri = URI(current)
+            requirePublicHttps(uri)
+            val connection = URL(current).openConnection() as HttpURLConnection
+            connection.instanceFollowRedirects = false
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 60_000
+            connection.setRequestProperty("User-Agent", "Trime-DictUpdater")
+            // No transparent gzip: the size cap must apply to the bytes
+            // actually stored, not to a compressed stream that expands.
+            connection.setRequestProperty("Accept-Encoding", "identity")
+            try {
+                when (val code = connection.responseCode) {
+                    HttpURLConnection.HTTP_OK -> return@withContext readCapped(connection)
+
+                    301, 302, 303, 307, 308 -> {
+                        val location = connection.getHeaderField("Location")
+                            ?: error("Redirect without Location from $current")
+                        current = uri.resolve(location).toString()
+                    }
+
+                    else -> error("HTTP $code from $current")
+                }
+            } finally {
+                connection.disconnect()
             }
-            val bytes = connection.inputStream.use { it.readBytes() }
-            require(bytes.size <= MAX_DICT_BYTES) {
-                "Dictionary too large: ${bytes.size} bytes"
-            }
-            bytes
-        } finally {
-            connection.disconnect()
         }
+        error("Too many redirects from $url")
+    }
+
+    private fun readCapped(connection: HttpURLConnection): ByteArray {
+        val declared = connection.contentLengthLong
+        require(declared <= MAX_DICT_BYTES) { "Dictionary too large: $declared bytes" }
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(DOWNLOAD_DEADLINE_SECONDS)
+        val output = ByteArrayOutputStream(
+            if (declared > 0) declared.toInt() else DEFAULT_BUFFER_BYTES,
+        )
+        val buffer = ByteArray(DEFAULT_BUFFER_BYTES)
+        connection.inputStream.use { input ->
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                require(output.size() + read <= MAX_DICT_BYTES) {
+                    "Dictionary exceeds $MAX_DICT_BYTES bytes"
+                }
+                require(System.nanoTime() < deadline) { "Dictionary download timed out" }
+                output.write(buffer, 0, read)
+            }
+        }
+        val bytes = output.toByteArray()
+        require(bytes.isNotEmpty()) { "Downloaded dictionary is empty" }
+        return bytes
     }
 
     companion object {
@@ -215,6 +268,182 @@ class WubiDictUpdateWork(
             "https://raw.githubusercontent.com/TheHMBB/Wubi-Dictionary/main/wubi86_frost.dict.yaml"
         private const val MIN_WUBI_ENTRIES = 20_000
         private const val MAX_DICT_BYTES = 20 * 1024 * 1024
+        private const val MAX_REDIRECTS = 5
+        private const val DOWNLOAD_DEADLINE_SECONDS = 120L
+        private const val DEFAULT_BUFFER_BYTES = 64 * 1024
+        private const val MAX_HEADER_LINES = 200
+        private const val MAX_ENTRIES = 2_000_000
+        private const val MAX_ENTRY_LINE_LENGTH = 2_048
+        private const val MAX_TEXT_LENGTH = 256
+        private const val MAX_CODE_LENGTH = 128
+
+        private val FILE_NAME_REGEX = Regex("""[A-Za-z0-9][A-Za-z0-9_-]*\.dict\.yaml""")
+        private val CODE_REGEX = Regex("""[\p{L}\p{N}][\p{L}\p{N} _.,'/-]*""")
+        private val WEIGHT_REGEX = Regex("""-?\d+(\.\d+)?([eE][+-]?\d+)?""")
+        private val KNOWN_COLUMNS = setOf("text", "code", "weight", "stem")
+
+        /**
+         * Returns the dictionary file name for a user-supplied [url], or
+         * null when the URL is not acceptable: https only, no embedded
+         * credentials, and a whitelisted `*.dict.yaml` file name (letters,
+         * digits, `_`, `-`), so it can never escape the user data
+         * directory or overwrite a config/schema/script file. Host
+         * reachability (public vs. private) is checked at download time.
+         */
+        fun dictFileName(url: String): String? {
+            val uri = runCatching { URI(url.trim()) }.getOrNull() ?: return null
+            if (uri.scheme != "https" || uri.userInfo != null) return null
+            val host = uri.host ?: return null
+            if (host.equals("localhost", ignoreCase = true) ||
+                host.endsWith(".local", ignoreCase = true)
+            ) {
+                return null
+            }
+            val fileName = uri.path?.substringAfterLast('/') ?: return null
+            return fileName.takeIf { FILE_NAME_REGEX.matches(it) }
+        }
+
+        /** Rejects non-https URLs and hosts resolving to non-public addresses. */
+        private fun requirePublicHttps(uri: URI) {
+            require(uri.scheme == "https" && uri.userInfo == null) {
+                "Dictionary URL must be https without credentials: $uri"
+            }
+            val host = requireNotNull(uri.host) { "Dictionary URL has no host: $uri" }
+            require(
+                !host.equals("localhost", ignoreCase = true) &&
+                    !host.endsWith(".local", ignoreCase = true),
+            ) { "Dictionary URL host is not public: $host" }
+            val addresses = InetAddress.getAllByName(host)
+            require(addresses.isNotEmpty() && addresses.none { isNonPublic(it) }) {
+                "Dictionary URL host resolves to a non-public address: $host"
+            }
+        }
+
+        private fun isNonPublic(address: InetAddress): Boolean {
+            if (address.isLoopbackAddress || address.isLinkLocalAddress ||
+                address.isSiteLocalAddress || address.isMulticastAddress ||
+                address.isAnyLocalAddress
+            ) {
+                return true
+            }
+            val bytes = address.address
+            return when {
+                address is Inet4Address -> isNonPublicIpv4(bytes)
+
+                // IPv4-mapped IPv6 (::ffff:a.b.c.d): check the embedded v4.
+                bytes.size == 16 && bytes.take(10).all { it == 0.toByte() } &&
+                    bytes[10] == 0xFF.toByte() && bytes[11] == 0xFF.toByte() ->
+                    isNonPublicIpv4(bytes.copyOfRange(12, 16))
+
+                // Unique local fc00::/7 (isSiteLocalAddress only covers
+                // the deprecated fec0::/10).
+                bytes.isNotEmpty() && (bytes[0].toInt() and 0xFE) == 0xFC -> true
+
+                else -> false
+            }
+        }
+
+        private fun isNonPublicIpv4(bytes: ByteArray): Boolean {
+            val a = bytes[0].toInt() and 0xFF
+            val b = bytes[1].toInt() and 0xFF
+            return a == 0 || // 0.0.0.0/8 "this host"
+                (a == 100 && b in 64..127) || // 100.64.0.0/10 CGNAT
+                (a == 192 && b == 0) || // 192.0.0.0/24 + 192.0.2.0/24 TEST-NET-1
+                (a == 198 && (b == 18 || b == 51)) || // benchmarking + TEST-NET-2
+                (a == 203 && b == 0) || // 203.0.113.0/24 TEST-NET-3
+                a >= 240 // 240.0.0.0/4 reserved + broadcast
+        }
+
+        /**
+         * Strict format check for a downloaded Rime dictionary: valid
+         * UTF-8 without control characters, a YAML header whose `name`
+         * matches [expectedName] (the file name), known columns only,
+         * and well-formed tab-separated entries within size limits.
+         */
+        private fun validateDictionary(
+            bytes: ByteArray,
+            expectedName: String,
+            minEntries: Int,
+        ): Boolean {
+            val text = runCatching {
+                StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(bytes))
+                    .toString()
+            }.getOrNull() ?: return false
+            if (text.any { (it < ' ' && it != '\t' && it != '\n' && it != '\r') || it == '\u007F' }) {
+                return false
+            }
+            val lines = text.removePrefix("\uFEFF").split('\n')
+            val headerEnd = lines.indexOfFirst { it.trim() == "..." }
+            if (headerEnd < 0 || headerEnd > MAX_HEADER_LINES) return false
+            val header = lines.subList(0, headerEnd)
+            val name = header.firstNotNullOfOrNull { line ->
+                val trimmed = line.trim()
+                if (trimmed.startsWith("name:")) {
+                    trimmed.removePrefix("name:").trim().trim('"', '\'')
+                } else {
+                    null
+                }
+            }
+            if (name != expectedName) return false
+            val columns = parseColumns(header) ?: return false
+            val textIndex = columns.indexOf("text").takeIf { it >= 0 } ?: 0
+            val codeIndex = columns.indexOf("code")
+            val weightIndex = columns.indexOf("weight")
+            var entries = 0
+            for (rawLine in lines.subList(headerEnd + 1, lines.size)) {
+                val line = rawLine.removeSuffix("\r")
+                if (line.isBlank() || line.startsWith("#")) continue
+                if (line.length > MAX_ENTRY_LINE_LENGTH) return false
+                val fields = line.split('\t')
+                if (fields.size > columns.size) return false
+                if (columns.size > 1 && fields.size < 2) return false
+                val entryText = fields.getOrNull(textIndex) ?: return false
+                if (entryText.isBlank() || entryText.length > MAX_TEXT_LENGTH) return false
+                if (codeIndex >= 0) {
+                    val code = fields.getOrNull(codeIndex) ?: return false
+                    if (code.length > MAX_CODE_LENGTH || !CODE_REGEX.matches(code)) return false
+                }
+                if (weightIndex >= 0) {
+                    val weight = fields.getOrNull(weightIndex)
+                    if (weight != null && weight.isNotEmpty() &&
+                        !WEIGHT_REGEX.matches(weight)
+                    ) {
+                        return false
+                    }
+                }
+                entries++
+                if (entries > MAX_ENTRIES) return false
+            }
+            return entries >= minEntries
+        }
+
+        /**
+         * Reads the header `columns:` declaration (inline `[a, b]` or a
+         * block list), defaulting to text/code/weight. Returns null on
+         * unknown column names.
+         */
+        private fun parseColumns(header: List<String>): List<String>? {
+            val index = header.indexOfFirst { it.trimStart().startsWith("columns:") }
+            if (index < 0) return listOf("text", "code", "weight")
+            val inline = header[index].substringAfter("columns:").trim()
+            val columns = if (inline.startsWith("[")) {
+                inline.trim('[', ']').split(',')
+                    .map { it.trim().trim('"', '\'') }
+                    .filter { it.isNotEmpty() }
+            } else {
+                header.subList(index + 1, header.size)
+                    .takeWhile { it.startsWith(" ") || it.startsWith("\t") }
+                    .mapNotNull { line ->
+                        line.trim().takeIf { it.startsWith("-") }
+                            ?.removePrefix("-")?.trim()?.trim('"', '\'')
+                    }
+            }
+            if (columns.isEmpty() || columns.any { it !in KNOWN_COLUMNS }) return null
+            return columns
+        }
 
         /** Enqueue a one-off check, e.g. from the settings screen. */
         fun runOnce(context: Context) {
