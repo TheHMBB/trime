@@ -81,8 +81,10 @@ class WubiDictUpdateWork(
             toast(
                 when {
                     Outcome.UPDATED in outcomes -> R.string.wubi_dict_updated
+
                     outcomes.all { it == Outcome.NOT_INSTALLED } ->
                         R.string.wubi_dict_not_installed
+
                     else -> R.string.wubi_dict_up_to_date
                 },
             )
