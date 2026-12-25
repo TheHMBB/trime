@@ -70,6 +70,7 @@ jobs:
         uses: mikepenz/release-changelog-builder-action@v6
         with:
           commitMode: true
+          outputFile: "changelog.md"
           configurationJson: |
             {
               "template": "Change log from #{{FROM_TAG}} to #{{TO_TAG}}: #{{RELEASE_DIFF}}\n#{{UNCATEGORIZED}}",
@@ -82,7 +83,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           prerelease: ${{ contains(github.ref_name, 'alpha') || contains(github.ref_name, 'beta') }}
-          body: ${{ steps.build_changelog.outputs.changelog }}
+          body_path: "changelog.md"
           working_directory: "app/build/outputs/apk/release/"
           files: |
             *.apk
