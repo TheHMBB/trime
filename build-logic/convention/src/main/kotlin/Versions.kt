@@ -4,7 +4,7 @@
 
 object Versions {
     const val DEFAULT_CMAKE = "4.1.2"
-    const val DEFAULT_NDK = "28.2.13676358"
+    const val DEFAULT_NDK = "30.0.16248370"
 
     val supportedAbis = setOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
 }
