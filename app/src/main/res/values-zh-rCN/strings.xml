@@ -188,6 +188,8 @@
     <string name="wubi_dict_auto_update">自动更新五笔词库</string>
     <string name="wubi_dict_auto_update_summary">每三天向 GitHub 检查 wubi86_frost 词库更新，静默下载并重新部署</string>
     <string name="wubi_dict_auto_update_status">上次检查：%1$s（%2$s）</string>
+    <string name="wubi_dict_check_now">立即检查词库更新</string>
+    <string name="wubi_dict_checking">正在后台检查词库更新</string>
     <string name="candidates_window">候选窗口</string>
     <string name="show_candidates_window">显示候选词窗口</string>
     <string name="general">常规</string>

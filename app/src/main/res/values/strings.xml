@@ -188,6 +188,8 @@
     <string name="wubi_dict_auto_update">Auto-update Wubi dictionary</string>
     <string name="wubi_dict_auto_update_summary">Check GitHub every 3 days for a newer wubi86_frost dictionary, download and redeploy silently</string>
     <string name="wubi_dict_auto_update_status">Last check: %1$s (%2$s)</string>
+    <string name="wubi_dict_check_now">Check for dictionary updates now</string>
+    <string name="wubi_dict_checking">Checking for dictionary updates in the background</string>
     <string name="candidates_window">Candidates window</string>
     <string name="show_candidates_window">Show candidates window</string>
     <string name="general">General</string>

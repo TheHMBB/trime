@@ -344,6 +344,10 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                         }
                     },
                 )
+                addPreference(R.string.wubi_dict_check_now) {
+                    com.osfans.trime.worker.WubiDictUpdateWork.runOnce(ctx)
+                    ctx.toast(R.string.wubi_dict_checking)
+                }
             }
             addCategory(R.string.maintenance) {
                 isIconSpaceReserved = false

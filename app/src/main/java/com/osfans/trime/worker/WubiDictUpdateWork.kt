@@ -10,6 +10,7 @@ import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -38,7 +39,7 @@ class WubiDictUpdateWork(
     workerParams: WorkerParameters,
 ) : CoroutineWorker(context, workerParams) {
     override suspend fun doWork(): Result {
-        if (!enable) return Result.failure()
+        if (!enable && !inputData.getBoolean(KEY_MANUAL, false)) return Result.failure()
         if (!UserDataManager.isStorageAvailable()) {
             Timber.w("Wubi dictionary update skipped: storage not available")
             return Result.retry()
@@ -125,6 +126,7 @@ class WubiDictUpdateWork(
 
     companion object {
         private const val PERIODIC_WUBI_DICT_UPDATE_KEY = "periodic_wubi_dict_update"
+        private const val KEY_MANUAL = "manual"
         private const val DICT_NAME = "wubi86_frost.dict.yaml"
         private const val MIN_ENTRIES = 20_000
         private const val API_URL =
@@ -137,6 +139,22 @@ class WubiDictUpdateWork(
         private var lastSha by prefs.lastWubiDictSha
         private var lastStatus by prefs.lastWubiDictUpdateStatus
         private var lastTime by prefs.lastWubiDictUpdateTime
+
+        /** Enqueue a one-off check, e.g. from the settings screen. */
+        fun runOnce(context: Context) {
+            val constraints = Constraints
+                .Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+            val workRequest = OneTimeWorkRequestBuilder<WubiDictUpdateWork>()
+                .setConstraints(constraints)
+                .setInputData(
+                    androidx.work.workDataOf(KEY_MANUAL to true),
+                )
+                .build()
+            WorkManager.getInstance(context).enqueue(workRequest)
+            Timber.i("WubiDictUpdateWork one-off check enqueued!")
+        }
 
         fun start(context: Context) {
             val instance = WorkManager.getInstance(context)
