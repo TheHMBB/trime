@@ -35,7 +35,11 @@ import java.net.URL
 import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
+import java.security.KeyFactory
 import java.security.MessageDigest
+import java.security.Signature
+import java.security.spec.X509EncodedKeySpec
+import java.util.Base64
 import java.util.concurrent.TimeUnit
 
 /**
@@ -56,9 +60,12 @@ import java.util.concurrent.TimeUnit
  * body is streamed with a hard size cap enforced while reading, and
  * the dictionary must pass strict format validation (UTF-8, header
  * name matching the file name, well-formed entries) before it
- * replaces the old file. The SHA-256 hash is only change detection,
- * not a signature: whoever controls the source can still publish a
- * well-formed but poisoned dictionary.
+ * replaces the old file. The preset source must additionally carry a
+ * valid ECDSA signature (see [verifySignature]), so a compromised
+ * repository cannot publish a well-formed but poisoned dictionary.
+ * Custom URLs skip signature checks entirely: third-party dictionaries
+ * are covered by format validation only, and their own signatures
+ * would not verify against the maintainer key anyway.
  *
  * Change detection is by content hash. Any failure keeps the old file.
  * Manual runs (settings button) toast the outcome; periodic runs are silent.
@@ -176,6 +183,7 @@ class WubiDictUpdateWork(
             Timber.i("${target.name} already up to date")
             return Outcome.UP_TO_DATE
         }
+        verifySignature(url, bytes)
         withContext(Dispatchers.IO) {
             if (target.exists()) {
                 target.copyTo(File(target.parentFile, "${target.name}.bak"), overwrite = true)
@@ -187,6 +195,30 @@ class WubiDictUpdateWork(
         saveHash(hash)
         Timber.i("${target.name} updated ($hash)")
         return Outcome.UPDATED
+    }
+
+    /**
+     * The preset dictionary must carry a valid signature from the
+     * maintainer key; a missing or invalid signature rejects the update
+     * and keeps the old file. Custom URLs are not signature-checked:
+     * third-party dictionaries rely on format validation and the user's
+     * trust in the source they configured.
+     */
+    private suspend fun verifySignature(url: String, bytes: ByteArray) {
+        if (url != WUBI_RAW_URL) return
+        val signatureBytes = download("$url.sig", MAX_SIGNATURE_BYTES)
+        val signature = runCatching {
+            Base64.getMimeDecoder().decode(String(signatureBytes, StandardCharsets.US_ASCII).trim())
+        }.getOrElse { throw IllegalStateException("Malformed signature for $url", it) }
+        val publicKey = KeyFactory.getInstance("EC")
+            .generatePublic(X509EncodedKeySpec(SIGNING_PUBLIC_KEY))
+        val valid = Signature.getInstance("SHA256withECDSA").run {
+            initVerify(publicKey)
+            update(bytes)
+            verify(signature)
+        }
+        require(valid) { "Signature verification failed for $url" }
+        Timber.i("Signature verified for $url")
     }
 
     private suspend fun deploy() {
@@ -204,7 +236,7 @@ class WubiDictUpdateWork(
      * is streamed and aborted as soon as it exceeds [MAX_DICT_BYTES],
      * instead of being read fully into memory first.
      */
-    private suspend fun download(url: String): ByteArray = withContext(Dispatchers.IO) {
+    private suspend fun download(url: String, maxBytes: Int = MAX_DICT_BYTES): ByteArray = withContext(Dispatchers.IO) {
         var current = url
         repeat(MAX_REDIRECTS + 1) {
             val uri = URI(current)
@@ -219,7 +251,7 @@ class WubiDictUpdateWork(
             connection.setRequestProperty("Accept-Encoding", "identity")
             try {
                 when (val code = connection.responseCode) {
-                    HttpURLConnection.HTTP_OK -> return@withContext readCapped(connection)
+                    HttpURLConnection.HTTP_OK -> return@withContext readCapped(connection, maxBytes)
 
                     301, 302, 303, 307, 308 -> {
                         val location = connection.getHeaderField("Location")
@@ -236,9 +268,9 @@ class WubiDictUpdateWork(
         error("Too many redirects from $url")
     }
 
-    private fun readCapped(connection: HttpURLConnection): ByteArray {
+    private fun readCapped(connection: HttpURLConnection, maxBytes: Int): ByteArray {
         val declared = connection.contentLengthLong
-        require(declared <= MAX_DICT_BYTES) { "Dictionary too large: $declared bytes" }
+        require(declared <= maxBytes) { "Download too large: $declared bytes" }
         val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(DOWNLOAD_DEADLINE_SECONDS)
         val output = ByteArrayOutputStream(
             if (declared > 0) declared.toInt() else DEFAULT_BUFFER_BYTES,
@@ -248,15 +280,15 @@ class WubiDictUpdateWork(
             while (true) {
                 val read = input.read(buffer)
                 if (read < 0) break
-                require(output.size() + read <= MAX_DICT_BYTES) {
-                    "Dictionary exceeds $MAX_DICT_BYTES bytes"
+                require(output.size() + read <= maxBytes) {
+                    "Download exceeds $maxBytes bytes"
                 }
                 require(System.nanoTime() < deadline) { "Dictionary download timed out" }
                 output.write(buffer, 0, read)
             }
         }
         val bytes = output.toByteArray()
-        require(bytes.isNotEmpty()) { "Downloaded dictionary is empty" }
+        require(bytes.isNotEmpty()) { "Download is empty" }
         return bytes
     }
 
@@ -268,6 +300,21 @@ class WubiDictUpdateWork(
             "https://raw.githubusercontent.com/TheHMBB/Wubi-Dictionary/main/wubi86_frost.dict.yaml"
         private const val MIN_WUBI_ENTRIES = 20_000
         private const val MAX_DICT_BYTES = 20 * 1024 * 1024
+        private const val MAX_SIGNATURE_BYTES = 4 * 1024
+
+        // ECDSA P-256 public key (X.509 SubjectPublicKeyInfo) of the
+        // maintainer signing key for the preset dictionary. The private
+        // key lives only in the Wubi-Dictionary repository secrets and
+        // the maintainer's offline backup.
+        private val SIGNING_PUBLIC_KEY: ByteArray =
+            (
+                "3059301306072a8648ce3d020106082a8648ce3d03010703420004" +
+                    "ce7bd0df9ea5e1d22133131a12626a42ccc05c2b60da550ecbe0124bc0b521a01" +
+                    "7dacddf8fd5cfdc4bf99d03b6d6e2ad38c1cad17306e6afb3404215a1681c47"
+                )
+                .chunked(2)
+                .map { it.toInt(16).toByte() }
+                .toByteArray()
         private const val MAX_REDIRECTS = 5
         private const val DOWNLOAD_DEADLINE_SECONDS = 120L
         private const val DEFAULT_BUFFER_BYTES = 64 * 1024
