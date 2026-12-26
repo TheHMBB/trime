@@ -85,6 +85,22 @@ class TextKeyboardTest :
             }
         }
 
+        Given("a key with an ascii long click action") {
+            val key =
+                ThemeTestSupport.yaml.decodeFromYamlNode<TextKey>(
+                    yamlMapOf(
+                        "click" to yamlScalarOf(","),
+                        "long_click" to yamlScalarOf("《》{Left}"),
+                        "ascii_long_click" to yamlScalarOf("<>{Left}"),
+                    ),
+                )
+
+            Then("both long click variants are preserved") {
+                key.longClick.orAbsent shouldBe KeyActionToken.Plain("《》{Left}")
+                key.asciiLongClick.orAbsent shouldBe KeyActionToken.Plain("<>{Left}")
+            }
+        }
+
         Given("a key whose popup is written as a scalar") {
             val key = ThemeTestSupport.yaml.decodeFromYamlNode<TextKey>(
                 yamlMapOf("popup" to yamlScalarOf("!popup")),

@@ -12,6 +12,7 @@ enum class KeyBehavior {
     PAGING,
     COMBO,
     ASCII,
+    ASCII_LONG_CLICK,
     CLICK,
     DOUBLE_CLICK,
     LAZY_DOUBLE_CLICK,

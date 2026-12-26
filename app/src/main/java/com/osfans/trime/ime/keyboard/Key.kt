@@ -49,6 +49,7 @@ class Key(
         bind(KeyBehavior.PAGING, keyDef.paging)
         bind(KeyBehavior.COMBO, keyDef.combo)
         bind(KeyBehavior.ASCII, keyDef.ascii)
+        bind(KeyBehavior.ASCII_LONG_CLICK, keyDef.asciiLongClick)
     }
 
     var edgeFlags = 0
@@ -259,19 +260,37 @@ class Key(
      * @param behavior 同文按键模式（点击/长按/滑动）
      * @return
      */
-    fun sendBindings(behavior: KeyBehavior): Boolean = keyActions[behavior]?.takeIf { behavior != KeyBehavior.CLICK } != null || checkKeyAction(sendBindings) != null
+    fun sendBindings(behavior: KeyBehavior): Boolean = (if (behavior == KeyBehavior.LONG_CLICK) longClick else keyActions[behavior])
+        ?.takeIf { behavior != KeyBehavior.CLICK } != null || checkKeyAction(sendBindings) != null
 
     private val keyAction: KeyAction?
         get() = checkKeyAction() ?: click
 
     val click: KeyAction?
         get() = keyActions[KeyBehavior.CLICK]
+
+    // In ascii mode an ascii_long_click binding replaces long_click, the
+    // same way ascii replaces click. Without it, a key whose long press
+    // sends a Chinese punctuation pair (e.g. 《》) keeps sending it after
+    // Mode_switch toggles ascii_mode on the same keyboard layout.
     val longClick: KeyAction?
-        get() = keyActions[KeyBehavior.LONG_CLICK]
+        get() =
+            keyActions[KeyBehavior.ASCII_LONG_CLICK]
+                ?.takeIf { rime.run { statusCached }.isAsciiMode }
+                ?: keyActions[KeyBehavior.LONG_CLICK]
 
-    fun hasAction(behavior: KeyBehavior): Boolean = keyActions[behavior] != null
+    fun hasAction(behavior: KeyBehavior): Boolean = if (behavior == KeyBehavior.LONG_CLICK) {
+        keyActions.containsKey(KeyBehavior.LONG_CLICK) ||
+            keyActions.containsKey(KeyBehavior.ASCII_LONG_CLICK)
+    } else {
+        keyActions[behavior] != null
+    }
 
-    fun getAction(behavior: KeyBehavior): KeyAction? = keyActions[behavior]?.takeIf { behavior != KeyBehavior.CLICK } ?: checkKeyAction(sendBindings) ?: click
+    fun getAction(behavior: KeyBehavior): KeyAction? = when (behavior) {
+        KeyBehavior.LONG_CLICK -> longClick ?: checkKeyAction(sendBindings) ?: click
+        KeyBehavior.CLICK -> checkKeyAction(sendBindings) ?: click
+        else -> keyActions[behavior] ?: checkKeyAction(sendBindings) ?: click
+    }
 
     private fun checkKeyAction(): KeyAction? {
         val rime = rime
