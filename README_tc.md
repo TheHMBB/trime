@@ -6,11 +6,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # 同文 Android 輸入法平臺
 
-![build](https://github.com/osfans/trime/actions/workflows/commit-ci.yml/badge.svg?branch=develop)
+![build](https://github.com/TheHMBB/trime/actions/workflows/commit-ci.yml/badge.svg?branch=develop)
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![GitHub release](https://img.shields.io/github/release/osfans/trime.svg)](https://github.com/osfans/trime/releases)
-[![F-Droid release](https://img.shields.io/f-droid/v/com.osfans.trime.svg)](https://f-droid.org/packages/com.osfans.trime)
-[![Latest build](https://img.shields.io/github/last-commit/osfans/trime.svg)](https://github.com/osfans/trime/releases/tag/nightly)
+[![GitHub release](https://img.shields.io/github/release/TheHMBB/trime.svg)](https://github.com/TheHMBB/trime/releases)
 
 [English](README.md) | [简体中文](README_sc.md) | 繁體中文
 
@@ -20,14 +18,37 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 [查看文檔](https://github.com/osfans/trime/wiki)
 
+## 關於本 Fork（TheHMBB/trime）
+
+本倉庫是 [osfans/trime](https://github.com/osfans/trime) 的 Fork，方向是：保留 Trime 最高的自定義權限，同時一步步讓新手也能輕鬆上手。懶人做法優先、按鈕式一鍵操作，新功能默認關閉並說明清楚。包名為 `com.thehmbb.trime`，可與官方版共存安裝。
+
+### Fork 新增功能
+
+- **開箱即用**：首次啟動且用戶目錄沒有方案時，自動種入五筆86（含 z 拼音反查、增廣字符集默認開）與白霜拼音（精簡版），方案列表已排好，不用自己拷文件；已有配置的用戶不受影響，種子永不覆蓋已有文件。五筆·簡入繁出文件一併帶上，默認不啟用，可在方案頁自行添加。
+- **詞庫自動更新**（默認關）：按間隔（每天/3 天/每週/每月）下載詞庫並靜默重新部署；默認訂閱 [Wubi-Dictionary](https://github.com/TheHMBB/Wubi-Dictionary) 的五筆補充詞庫並強制簽名驗證，也可填自定義 https 詞庫地址並給詞庫起名。總閘關閉時定時任務取消、相關設置變灰，後台完全靜默。
+- **詞庫管理**：列出已安裝詞庫及狀態（主詞表/被引用/未引用），一鍵引用、取消引用、移到回收站（30 天自動清理），不用手改 YAML。
+- **圖片剪貼板與截圖暫存**（截圖暫存默認關）：複製圖片或截圖後，建議條帶縮略圖一鍵貼圖，剪貼板頁雙列瓷磚顯示。
+- **空格滑動移光標**：空格鍵上自由滑動上下左右移動光標，長按仍切換方案。
+- **健壯性**：部署失敗不崩潰、librime 日誌落用戶目錄 `logs/` 只保留最新 30 個。
+
+### 權限說明
+
+- `INTERNET`：僅供詞庫自動更新下載詞庫；功能默認關閉，關閉時不聯網。代碼完全開源，可自行審查。
+- `READ_MEDIA_IMAGES`：僅供截圖暫存監聽新截圖；默認關，打開該功能時才申請。
+
+### 內置資源致謝與授權
+
+首次啟動種子引用的第三方資源（授權說明亦隨包附於種子內 `SEED_LICENSES.txt`）：
+
+- [白霜拼音 rime-frost](https://github.com/gaboolic/rime-frost)（方案、詞庫、Lua 腳本、OpenCC 數據，精簡版）：GPL-3.0
+- 五筆86 詞庫：源自 ibus-table（LGPL），合併 [極點五筆 rime-wubi86-jidian](https://github.com/KyleBing/rime-wubi86-jidian)（MIT，KyleBing）
+- wubi86_frost 五筆補充詞庫：由白霜詞頻轉換生成（GPL-3.0），見 [Wubi-Dictionary](https://github.com/TheHMBB/Wubi-Dictionary)
+- 遍黑體 Plangothic 子集字體（`fonts/`，僅含內置詞庫出現的擴展區字）：SIL Open Font License 1.1
+- pinyin_simp 詞庫：Rime 社群（LGPL），含合併讀音擴充
+
 ## 下載
 
-- 穩定版 <br>
-  [<img alt='Get it on F-Droid' src='https://fdroid.gitlab.io/artwork/badge/get-it-on.png' height='80px'/>](https://f-droid.org/packages/com.osfans.trime)
-
-- 每夜版 [點選下載](https://github.com/osfans/trime/releases/tag/nightly)
-
-- 測試版 [點選下載](https://github.com/osfans/trime/actions)
+- 正式版與測試版：本 Fork 的 [GitHub Releases](https://github.com/TheHMBB/trime/releases)（包名 `com.thehmbb.trime`，可與官方版共存）。本 Fork 未上架 F-Droid；F-Droid 上的是上游官方版，不含上面的 Fork 功能。
 
 - 配置文件 [rimerc](https://github.com/Bambooin/rimerc)
 
@@ -73,7 +94,7 @@ TRIME 是 Tongwen RIME 或是 ThaeRv Input Method 的縮寫：
 #### 1. 克隆此專案並拉取所有子模組：
 
 ```sh
-git clone https://github.com/osfans/trime.git
+git clone https://github.com/TheHMBB/trime.git
 cd trime
 git submodule update --init --recursive
 

@@ -8,11 +8,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 Rime IME for Android
 
-![build](https://github.com/osfans/trime/actions/workflows/commit-ci.yml/badge.svg?branch=develop)
+![build](https://github.com/TheHMBB/trime/actions/workflows/commit-ci.yml/badge.svg?branch=develop)
 [![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![GitHub release](https://img.shields.io/github/release/osfans/trime.svg)](https://github.com/osfans/trime/releases)
-[![F-Droid release](https://img.shields.io/f-droid/v/com.osfans.trime.svg)](https://f-droid.org/packages/com.osfans.trime)
-[![Latest build](https://img.shields.io/github/last-commit/osfans/trime.svg)](https://github.com/osfans/trime/releases/tag/nightly)
+[![GitHub release](https://img.shields.io/github/release/TheHMBB/trime.svg)](https://github.com/TheHMBB/trime/releases)
 
 English | [简体中文](README_sc.md) | [繁體中文](README_tc.md)
 
@@ -22,14 +20,37 @@ Trime is an Android input method frontend built on the [RIME] input method engin
 
 [Documentation](https://github.com/osfans/trime/wiki)
 
+## About this fork (TheHMBB/trime)
+
+This repository is a fork of [osfans/trime](https://github.com/osfans/trime). Its direction: keep Trime's full customizability while making it progressively easier for beginners — lazy, one-tap workflows first, new features off by default and clearly explained. The package name is `com.thehmbb.trime`, so it can be installed alongside the official build.
+
+### Fork additions
+
+- **Works out of the box**: on first launch, if the user data directory has no schema yet, Wubi86 (with `z` pinyin reverse lookup and the extended charset on by default) and Rime Frost pinyin (trimmed) are seeded automatically with the schema list ready — no manual file copying. Existing configurations are never touched; the seed never overwrites existing files. Wubi Simplified-to-Traditional files are included but not enabled by default.
+- **Automatic dictionary updates** (off by default): downloads a dictionary on a schedule (daily / 3 days / weekly / monthly) and redeploys silently. The default subscription is the Wubi supplement dictionary from [Wubi-Dictionary](https://github.com/TheHMBB/Wubi-Dictionary) with mandatory signature verification; a custom https dictionary URL and a display name are also supported. With the master switch off, the scheduled job is cancelled and related settings are greyed out — fully silent in the background.
+- **Dictionary management**: lists installed dictionaries with their status (main / referenced / unreferenced); reference, unreference, or trash them (auto-purged after 30 days) without hand-editing YAML.
+- **Image clipboard & screenshot staging** (screenshot staging off by default): copied images and screenshots appear in the suggestion bar with a thumbnail for one-tap pasting; the clipboard page shows a two-column tile grid.
+- **Space-bar cursor swipe**: swipe freely on the space bar to move the cursor in any direction; long-press still switches schema.
+- **Robustness**: deployment failures no longer crash the app; librime logs go to `logs/` in the user data directory, keeping only the latest 30.
+
+### Permissions
+
+- `INTERNET`: only for downloading dictionaries in automatic updates; off by default, no network access while off. The code is fully open source and auditable.
+- `READ_MEDIA_IMAGES`: only for screenshot staging to watch for new screenshots; off by default, requested only when the feature is enabled.
+
+### Bundled resources and licenses
+
+Third-party resources in the first-run seed (also documented in `SEED_LICENSES.txt` inside the seed):
+
+- [Rime Frost](https://github.com/gaboolic/rime-frost) (schema, dictionaries, Lua scripts, OpenCC data; trimmed): GPL-3.0
+- Wubi86 dictionary: derived from ibus-table (LGPL), merged with [rime-wubi86-jidian](https://github.com/KyleBing/rime-wubi86-jidian) (MIT, KyleBing)
+- wubi86_frost supplement dictionary: generated from Rime Frost word frequencies (GPL-3.0), see [Wubi-Dictionary](https://github.com/TheHMBB/Wubi-Dictionary)
+- Plangothic subset fonts (`fonts/`, extension-plane characters appearing in the bundled dictionaries only): SIL Open Font License 1.1
+- pinyin_simp dictionary: Rime community (LGPL) with merged readings
+
 ## Download
 
-- Stable Channel <br>
-  [<img alt='Get it on F-Droid' src='https://fdroid.gitlab.io/artwork/badge/get-it-on.png' height='80px'/>](https://f-droid.org/packages/com.osfans.trime)
-
-- Nightly Channel [Download](https://github.com/osfans/trime/releases/tag/nightly)
-
-- Canary Channel [Download](https://github.com/osfans/trime/actions)
+- Stable and beta builds: [GitHub Releases](https://github.com/TheHMBB/trime/releases) of this fork (package `com.thehmbb.trime`, can coexist with the official build). This fork is not on F-Droid; the F-Droid package is the upstream build without the fork additions above.
 
 - Configurations [rimerc](https://github.com/Bambooin/rimerc)
 
@@ -78,7 +99,7 @@ If you cannot or wouldn't like to enable anything, it doesn't matter. Copying wi
 #### 1. Clone this project and fetch all submodules:
 
 ```sh
-git clone https://github.com/osfans/trime.git
+git clone https://github.com/TheHMBB/trime.git
 cd trime
 git submodule update --init --recursive
 
