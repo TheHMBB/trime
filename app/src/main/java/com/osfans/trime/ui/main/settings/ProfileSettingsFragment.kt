@@ -11,6 +11,7 @@ import android.provider.DocumentsContract
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.SwitchPreferenceCompat
@@ -24,11 +25,13 @@ import com.osfans.trime.data.prefs.PreferenceDelegate
 import com.osfans.trime.ui.common.PaddingPreferenceFragment
 import com.osfans.trime.ui.common.withLoadingDialog
 import com.osfans.trime.ui.main.MainViewModel
+import com.osfans.trime.ui.main.NavigationRoute
 import com.osfans.trime.util.ResourceUtils
 import com.osfans.trime.util.addCategory
 import com.osfans.trime.util.addPreference
 import com.osfans.trime.util.buildDocumentsProviderIntent
 import com.osfans.trime.util.customFormatTimeInDefault
+import com.osfans.trime.util.navigateWithAnim
 import com.osfans.trime.util.toast
 import io.github.whiredplanck.storageaccess.StorageAccess
 import kotlinx.coroutines.Dispatchers
@@ -372,27 +375,62 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                     },
                 )
                 addPreference(
-                    androidx.preference.EditTextPreference(ctx).apply {
-                        key = AppPrefs.Profile.CUSTOM_DICT_URL
+                    Preference(ctx).apply {
                         isEnabled = wubiDictAutoUpdateEnable.getValue()
                         dictUpdateDependents += this
                         isIconSpaceReserved = false
                         setTitle(R.string.custom_dict_url)
                         setSummary(R.string.custom_dict_url_summary)
-                        setDefaultValue("https://raw.githubusercontent.com/TheHMBB/Wubi-Dictionary/main/wubi86_frost.dict.yaml")
-                        setOnPreferenceChangeListener { _, newValue ->
-                            val url = (newValue as? String)?.trim().orEmpty()
-                            if (url.isNotEmpty() &&
-                                com.osfans.trime.worker.WubiDictUpdateWork.dictFileName(url) == null
-                            ) {
-                                ctx.toast(R.string.custom_dict_url_invalid)
-                                false
-                            } else {
-                                android.os.Handler(android.os.Looper.getMainLooper()).post {
-                                    com.osfans.trime.worker.WubiDictUpdateWork.start(ctx)
-                                }
-                                true
+                        setOnPreferenceClickListener {
+                            val nameInput = android.widget.EditText(ctx).apply {
+                                hint = getString(R.string.custom_dict_name_hint)
+                                setText(prefs.customDictName.getValue())
+                                setSingleLine()
                             }
+                            val urlInput = android.widget.EditText(ctx).apply {
+                                hint = getString(R.string.custom_dict_url)
+                                setText(prefs.customDictUrl.getValue())
+                                setSingleLine()
+                            }
+                            val layout = android.widget.LinearLayout(ctx).apply {
+                                orientation = android.widget.LinearLayout.VERTICAL
+                                val pad = (24 * resources.displayMetrics.density).toInt()
+                                setPadding(pad, pad / 2, pad, 0)
+                                addView(
+                                    android.widget.TextView(ctx).apply {
+                                        text = getString(R.string.custom_dict_name)
+                                    },
+                                )
+                                addView(nameInput)
+                                addView(
+                                    android.widget.TextView(ctx).apply {
+                                        text = getString(R.string.custom_dict_url)
+                                    },
+                                )
+                                addView(urlInput)
+                            }
+                            androidx.appcompat.app.AlertDialog.Builder(ctx)
+                                .setTitle(R.string.custom_dict_url)
+                                .setView(layout)
+                                .setPositiveButton(android.R.string.ok) { _, _ ->
+                                    val url = urlInput.text.toString().trim()
+                                    if (url.isNotEmpty() &&
+                                        com.osfans.trime.worker.WubiDictUpdateWork.dictFileName(url) == null
+                                    ) {
+                                        ctx.toast(R.string.custom_dict_url_invalid)
+                                    } else {
+                                        prefs.customDictName.setValue(
+                                            nameInput.text.toString().trim(),
+                                        )
+                                        prefs.customDictUrl.setValue(url)
+                                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                            com.osfans.trime.worker.WubiDictUpdateWork.start(ctx)
+                                        }
+                                    }
+                                }
+                                .setNegativeButton(android.R.string.cancel, null)
+                                .show()
+                            true
                         }
                     },
                 )
@@ -405,6 +443,26 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                         setOnPreferenceClickListener {
                             com.osfans.trime.worker.WubiDictUpdateWork.runOnce(ctx)
                             ctx.toast(R.string.wubi_dict_checking)
+                            true
+                        }
+                    },
+                )
+                addPreference(
+                    Preference(ctx).apply {
+                        isIconSpaceReserved = false
+                        setTitle(R.string.dict_manager)
+                        val unreferencedDict = com.osfans.trime.worker.DictImportHelper
+                            .unreferencedDict(prefs.customDictUrl.getValue().trim())
+                        summary = if (unreferencedDict != null) {
+                            getString(
+                                R.string.dict_manager_summary_unreferenced,
+                                unreferencedDict,
+                            )
+                        } else {
+                            getString(R.string.dict_manager_summary)
+                        }
+                        setOnPreferenceClickListener {
+                            findNavController().navigateWithAnim(NavigationRoute.DictManager)
                             true
                         }
                     },

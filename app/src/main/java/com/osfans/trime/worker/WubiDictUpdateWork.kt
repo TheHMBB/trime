@@ -330,6 +330,8 @@ class WubiDictUpdateWork(
         private const val DEFAULT_BUFFER_BYTES = 64 * 1024
         private const val MAX_HEADER_LINES = 200
         private const val MAX_ENTRIES = 2_000_000
+        private const val MAX_SKIPPED_ENTRIES = 100
+        private const val MAX_SKIPPED_RATIO = 20
         private const val MAX_ENTRY_LINE_LENGTH = 2_048
         private const val MAX_TEXT_LENGTH = 256
         private const val MAX_CODE_LENGTH = 128
@@ -439,7 +441,8 @@ class WubiDictUpdateWork(
             val name = header.firstNotNullOfOrNull { line ->
                 val trimmed = line.trim()
                 if (trimmed.startsWith("name:")) {
-                    trimmed.removePrefix("name:").trim().trim('"', '\'')
+                    trimmed.removePrefix("name:").substringBefore(" #")
+                        .trim().trim('"', '\'')
                 } else {
                     null
                 }
@@ -450,44 +453,57 @@ class WubiDictUpdateWork(
             val codeIndex = columns.indexOf("code")
             val weightIndex = columns.indexOf("weight")
             var entries = 0
+            var skipped = 0
             for (rawLine in lines.subList(headerEnd + 1, lines.size)) {
                 val line = rawLine.removeSuffix("\r")
                 if (line.isBlank() || line.startsWith("#")) continue
-                if (line.length > MAX_ENTRY_LINE_LENGTH) return false
+                // A few malformed lines are common in real-world
+                // dictionaries (an empty-text entry, a stray comment
+                // field); librime ignores them, so skip instead of
+                // rejecting the whole dictionary. Only a file that is
+                // mostly malformed is refused as not-a-dictionary.
                 val fields = line.split('\t')
-                if (fields.size > columns.size) return false
-                if (columns.size > 1 && fields.size < 2) return false
-                val entryText = fields.getOrNull(textIndex) ?: return false
-                if (entryText.isBlank() || entryText.length > MAX_TEXT_LENGTH) return false
-                if (codeIndex >= 0) {
-                    val code = fields.getOrNull(codeIndex) ?: return false
-                    if (code.length > MAX_CODE_LENGTH || !CODE_REGEX.matches(code)) return false
-                }
-                if (weightIndex >= 0) {
-                    val weight = fields.getOrNull(weightIndex)
-                    if (weight != null && weight.isNotEmpty() &&
-                        !WEIGHT_REGEX.matches(weight)
-                    ) {
-                        return false
-                    }
+                val entryText = fields.getOrNull(textIndex)
+                val code = if (codeIndex >= 0) fields.getOrNull(codeIndex) else null
+                val weight = if (weightIndex >= 0) fields.getOrNull(weightIndex) else null
+                val malformed = line.length > MAX_ENTRY_LINE_LENGTH ||
+                    fields.size > columns.size ||
+                    (columns.size > 1 && fields.size < 2) ||
+                    entryText.isNullOrBlank() ||
+                    entryText.length > MAX_TEXT_LENGTH ||
+                    (
+                        codeIndex >= 0 && (
+                            code.isNullOrEmpty() || code.length > MAX_CODE_LENGTH ||
+                                !CODE_REGEX.matches(code)
+                            )
+                        ) ||
+                    (!weight.isNullOrEmpty() && !WEIGHT_REGEX.matches(weight))
+                if (malformed) {
+                    skipped++
+                    continue
                 }
                 entries++
                 if (entries > MAX_ENTRIES) return false
+            }
+            if (skipped > MAX_SKIPPED_ENTRIES &&
+                skipped > entries / MAX_SKIPPED_RATIO
+            ) {
+                return false
             }
             return entries >= minEntries
         }
 
         /**
          * Reads the header `columns:` declaration (inline `[a, b]` or a
-         * block list), defaulting to text/code/weight. Returns null on
+         * block list), defaulting to text/code/weight/stem. Returns null on
          * unknown column names.
          */
         private fun parseColumns(header: List<String>): List<String>? {
             val index = header.indexOfFirst { it.trimStart().startsWith("columns:") }
-            if (index < 0) return listOf("text", "code", "weight")
+            if (index < 0) return listOf("text", "code", "weight", "stem")
             val inline = header[index].substringAfter("columns:").trim()
             val columns = if (inline.startsWith("[")) {
-                inline.trim('[', ']').split(',')
+                inline.substringBefore(" #").trim('[', ']').split(',')
                     .map { it.trim().trim('"', '\'') }
                     .filter { it.isNotEmpty() }
             } else {
@@ -495,7 +511,8 @@ class WubiDictUpdateWork(
                     .takeWhile { it.startsWith(" ") || it.startsWith("\t") }
                     .mapNotNull { line ->
                         line.trim().takeIf { it.startsWith("-") }
-                            ?.removePrefix("-")?.trim()?.trim('"', '\'')
+                            ?.removePrefix("-")?.substringBefore(" #")
+                            ?.trim()?.trim('"', '\'')
                     }
             }
             if (columns.isEmpty() || columns.any { it !in KNOWN_COLUMNS }) return null

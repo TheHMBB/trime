@@ -13,6 +13,7 @@ import com.osfans.trime.R
 import com.osfans.trime.ui.main.settings.AdvancedSettingsFragment
 import com.osfans.trime.ui.main.settings.CandidatesSettingsFragment
 import com.osfans.trime.ui.main.settings.ClipboardSettingsFragment
+import com.osfans.trime.ui.main.settings.DictManagerFragment
 import com.osfans.trime.ui.main.settings.GeneralSettingsFragment
 import com.osfans.trime.ui.main.settings.KeyboardSettingsFragment
 import com.osfans.trime.ui.main.settings.ProfileSettingsFragment
@@ -36,6 +37,9 @@ sealed class NavigationRoute : Parcelable {
 
     @Serializable
     data object Profile : NavigationRoute()
+
+    @Serializable
+    data object DictManager : NavigationRoute()
 
     @Serializable
     data object General : NavigationRoute()
@@ -80,6 +84,9 @@ sealed class NavigationRoute : Parcelable {
             }
             fragment<ProfileSettingsFragment, Profile> {
                 label = ctx.getString(R.string.profile)
+            }
+            fragment<DictManagerFragment, DictManager> {
+                label = ctx.getString(R.string.dict_manager)
             }
 
             fragment<GeneralSettingsFragment, General> {
