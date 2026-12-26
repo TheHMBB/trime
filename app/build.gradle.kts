@@ -21,11 +21,11 @@ android {
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = "com.osfans.trime"
+        applicationId = "com.thehmbb.trime"
         minSdk = 26
         targetSdk = 37
-        versionCode = 20270105
-        versionName = "3.3.14-bai2-beta4"
+        versionCode = 20270106
+        versionName = "3.3.14-bai2"
 
         buildConfigField("String", "BUILDER", "\"${project.builder}\"")
         buildConfigField("long", "BUILD_TIMESTAMP", project.buildTimestamp)
