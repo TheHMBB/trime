@@ -66,8 +66,13 @@ val Project.builder
 val Project.buildGitRepo
     get() =
         envOrProp("BUILD_GIT_REPO", "buildGitRepo") {
-            runCmd("git remote get-url origin", "https://github.com/osfans/trime")
-                .replace("git@([^:]+):(.+)/(.+)\\.git".toRegex(), "https://$1/$2/$3")
+            // Prefer the fork remote so About-page links land on this fork;
+            // strip a trailing .git, which GitHub rejects in repo URLs.
+            runCmd(
+                "git remote get-url fork || git remote get-url origin",
+                "https://github.com/TheHMBB/trime",
+            ).replace("git@([^:]+):(.+)/(.+)\\.git".toRegex(), "https://$1/$2/$3")
+                .removeSuffix(".git")
         }
 
 val Project.buildVersionName
