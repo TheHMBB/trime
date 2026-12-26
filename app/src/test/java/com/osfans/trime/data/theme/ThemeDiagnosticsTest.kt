@@ -380,12 +380,8 @@ class ThemeDiagnosticsTest :
                     "WARNING UNKNOWN_STYLE_KEY style/preview_offset",
                     "WARNING UNKNOWN_STYLE_KEY style/preview_text_size",
                 )
-            val tongwenfengFindings =
-                listOf(
-                    "INFO UNKNOWN_TOP_LEVEL_KEY /height",
-                    "INFO UNKNOWN_TOP_LEVEL_KEY /round_corner",
-                    "INFO UNKNOWN_TOP_LEVEL_KEY /colors",
-                )
+            // Anchor containers were inlined, so no unknown top-level keys remain.
+            val tongwenfengFindings = emptyList<String>()
 
             fun lintBuiltin(file: String): List<ThemeDiagnostics.Finding> {
                 val (theme, node) = ThemeTestSupport.themeAndNode("src/main/assets/shared/$file")

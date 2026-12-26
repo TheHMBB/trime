@@ -50,8 +50,11 @@ class GeneralStyleTest :
                     style.keyboardPaddingLand shouldBe 40
                 }
 
-                Then("fonts declared as a single scalar decode to a single element") {
-                    style.candidateFont shouldBe MaybeStringList.Scalar("han.ttf")
+                Then("candidate font list and scalar key font decode as declared") {
+                    style.candidateFont shouldBe
+                        MaybeStringList.Sequence(
+                            listOf("PlangothicP1-Regular.ttf", "PlangothicP2-Regular.ttf"),
+                        )
                     style.keyFont shouldBe MaybeStringList.Scalar("symbol.ttf")
                 }
 
