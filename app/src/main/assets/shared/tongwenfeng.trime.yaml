@@ -9,40 +9,25 @@ config_version: "3.0"
 name: 标准          #方案名称
 author: 风花絮        #作者信息
 
-#键盘高度
-height:
-  1: &jpgd1 30 #表情键盘
-  2: &jpgd2 24 #颜文字键盘1
-  3: &jpgd3 24 #颜文字键盘2
-  4: &jpgd4 48 #主键盘
-  5: &jpgd5 39.5 #符号键盘
-  6: &hgap 4 #键盘横缝大小
-  7: &sgap 12 #键盘竖缝大小
 
-#键盘高度
-round_corner:
-  1: &round1 6 #按键圆角半径
-  2: &round2 0 #候选窗口圆角
-  3: &round3 12 #回车键圆角
-  
 #界面风格、功能开关
 style:
   auto_caps: false #自動句首大寫:true|false
-  candidate_font: han.ttf  #候选字体
+  candidate_font: [PlangothicP1-Regular.ttf, PlangothicP2-Regular.ttf]  #候选字体
   candidate_padding: 5  #候选项内边距
   candidate_spacing: 0.0  #候选分割线
   candidate_text_size: 18  #候选字号
   candidate_text_vertical_bias: 1.0 #候选文本垂直偏移位置（仅 overlay 模式使用，需要间隙空间足够，范围 0.0~1.0，0.0=top，0.5=center，1.0=bottom）
   candidate_view_height: 28 #候选区高度
-  comment_font: comment.ttf #编码提示字体
+  comment_font: [PlangothicP1-Regular.ttf, PlangothicP2-Regular.ttf] #编码提示字体
   comment_height: 12 #编码提示区高度（仅 top 模式约束高度，其余模式与 candidate_view_height 无区别）
   comment_position: right #编码提示布局位置：right / top / overlay
   comment_vertical_bias: 0.0 #编码提示垂直偏移位置（仅 overlay 模式使用，需要间隙空间足够，范围 0.0~1.0，0.0=top，0.5=center，1.0=bottom）
   comment_text_size: 10 #编码提示字号
-  hanb_font: hanb.ttf #扩充字体
-  horizontal_gap: *hgap #键水平间距
+  hanb_font: [PlangothicP1-Regular.ttf, PlangothicP2-Regular.ttf] #扩充字体
+  horizontal_gap: 4 #键水平间距
   key_font: symbol.ttf #键盘字体
-  key_height: *jpgd4 #键高
+  key_height: 48 #键高
   key_long_text_size: 16 #长标签字号
   key_text_size: 24 #键字号
   key_width: 10.0 #键宽，占屏幕宽的百分比
@@ -58,12 +43,12 @@ style:
   popup_key_height: 48 #按键提示内键高度
   popup_text_size: 23 #按键提示字号
   reset_ascii_mode_on_focus_change: false #焦点变更弹起输入法软键盘时，重置 ascii_mode
-  round_corner: *round1 #按键圆角半径
+  round_corner: 6 #按键圆角半径
   shadow_radius: 0.0 #按键阴影半径
-  symbol_font: symbol.ttf #符号字体
+  symbol_font: [PlangothicP1-Regular.ttf, PlangothicP2-Regular.ttf] #符号字体
   symbol_text_size: 10 #符号字号
   text_font: latin.ttf #编码字体
-  vertical_gap: *sgap #键盘行距
+  vertical_gap: 12 #键盘行距
   enter_label_mode: 0  #是否使用App提供的ActionLabel内容作为Enter键的文本（由于多数App没有适配ActionLable，实际影响不大）。0不使用，1只使用actionlabel，2优先使用，3当其他方式没有获得label时才读取actionlabel
   enter_labels:  # 定义Enter键的文本
     go: 前往
@@ -149,66 +134,55 @@ fallback_colors:
 #  text_back_color: back_color #编码区背景，即悬浮窗背景
 #  long_text_back_color: key_back_color #长文本按键的背景(剪贴板）
 
-#颜色
-colors:
-  1: &color1 0xff000000 
-  2: &color2 0xffffffff 
-  3: &color3 0xffe1e3e7 
-  4: &color4 0xffacb2c2 
-  5: &color5 0xff131313 
-  6: &color6 0xff3266a0 
-  7: &color7 0x00 
-  8: &color8 0xff838383 
-  
 #配色方案
 preset_color_schemes:
   default:
     name: "标准配色！"  #方案名称
     author: 风花絮 #作者信息
     dark_scheme: steam
-    back_color: *color2 #候选区背景状态栏
-    candidate_separator_color: *color2 #候选分割背景
-    candidate_text_color: *color1 #候选文本
-    comment_text_color: *color3 #提示
-    hilited_back_color: *color2 #高亮编码背景
-    hilited_candidate_back_color: *color6 #高亮候选背景
-    hilited_candidate_text_color: *color2 #高亮候选文本
-    hilited_comment_text_color: *color1 #高亮提示
-    hilited_key_back_color: *color6 #高亮按键背景
-    hilited_key_symbol_color: *color2 #高亮按键符号
-    hilited_key_text_color: *color1 #高亮按键文本
-    hilited_off_key_back_color: *color2 #高亮按键关闭状态背景
-    hilited_off_key_text_color: *color1 #高亮按键关闭状态文本
-    hilited_text_color: *color1 #高亮编码
-    key_back_color: *color2 #按键背景
-    key_symbol_color: *color8 #按键符号
-    key_text_color: *color1 #按键文本
-    keyboard_back_color: *color3 #键盘背景
-    label_color: *color6 #标签
-    off_key_back_color: *color4  #按键关闭状态背景
-    off_key_text_color: *color8 #按键关闭状态文本
-    preview_back_color: *color4 #按键提示背景
-    preview_text_color: *color6 #按键提示文本
-    text_color: *color6 #编码
-    text_back_color: *color2 #编码区背景
-    bkg: *color2 #空格键背景色
-    tkg: *color1 #空格键文字颜色
-    benter: *color6 #回车键背景色
-    tenter: *color2 #回车键文字颜色
-    bgn: *color4 #功能键背景色
-    tgn: *color2 #功能键文字颜色
-    bbs: *color4 #退格键背景色
-    tbs: *color2 #退格键文字颜色
-    baoe: *color2 #aoeiu背景色
-    taoe: *color6 #aoeiu文字颜色
-    bh1: *color2 #第一行背景色
-    th1: *color1 #第一行文字颜色
-    bh2: *color2 #第二行背景色
-    th2: *color1 #第二行文字颜色
-    bh3: *color2 #第三行背景色
-    th3: *color1 #第三行文字颜色
-    bh4: *color2 #第四行背景色
-    th4: *color1 #第四行文字颜色
+    back_color: 0xffffffff #候选区背景状态栏
+    candidate_separator_color: 0xffffffff #候选分割背景
+    candidate_text_color: 0xff000000 #候选文本
+    comment_text_color: 0xffe1e3e7 #提示
+    hilited_back_color: 0xffffffff #高亮编码背景
+    hilited_candidate_back_color: 0xff3266a0 #高亮候选背景
+    hilited_candidate_text_color: 0xffffffff #高亮候选文本
+    hilited_comment_text_color: 0xff000000 #高亮提示
+    hilited_key_back_color: 0xff3266a0 #高亮按键背景
+    hilited_key_symbol_color: 0xffffffff #高亮按键符号
+    hilited_key_text_color: 0xff000000 #高亮按键文本
+    hilited_off_key_back_color: 0xffffffff #高亮按键关闭状态背景
+    hilited_off_key_text_color: 0xff000000 #高亮按键关闭状态文本
+    hilited_text_color: 0xff000000 #高亮编码
+    key_back_color: 0xffffffff #按键背景
+    key_symbol_color: 0xff838383 #按键符号
+    key_text_color: 0xff000000 #按键文本
+    keyboard_back_color: 0xffe1e3e7 #键盘背景
+    label_color: 0xff3266a0 #标签
+    off_key_back_color: 0xffacb2c2  #按键关闭状态背景
+    off_key_text_color: 0xff838383 #按键关闭状态文本
+    preview_back_color: 0xffacb2c2 #按键提示背景
+    preview_text_color: 0xff3266a0 #按键提示文本
+    text_color: 0xff3266a0 #编码
+    text_back_color: 0xffffffff #编码区背景
+    bkg: 0xffffffff #空格键背景色
+    tkg: 0xff000000 #空格键文字颜色
+    benter: 0xff3266a0 #回车键背景色
+    tenter: 0xffffffff #回车键文字颜色
+    bgn: 0xffacb2c2 #功能键背景色
+    tgn: 0xffffffff #功能键文字颜色
+    bbs: 0xffacb2c2 #退格键背景色
+    tbs: 0xffffffff #退格键文字颜色
+    baoe: 0xffffffff #aoeiu背景色
+    taoe: 0xff3266a0 #aoeiu文字颜色
+    bh1: 0xffffffff #第一行背景色
+    th1: 0xff000000 #第一行文字颜色
+    bh2: 0xffffffff #第二行背景色
+    th2: 0xff000000 #第二行文字颜色
+    bh3: 0xffffffff #第三行背景色
+    th3: 0xff000000 #第三行文字颜色
+    bh4: 0xffffffff #第四行背景色
+    th4: 0xff000000 #第四行文字颜色
 
 #--------配色开始----------------#
   yushe:
@@ -1045,7 +1019,9 @@ tool_bar:
     foreground:
       style: "ic@emoticon"
     # 前景样式可以为空，使用默认样式，按钮将显示为 action 的 label
-    action: liquid_keyboard_emoji
+    # liquid_keyboard 的固定按鍵條從工具欄打開時不顯示（無返回鍵），
+    # 改開帶返回行的表情鍵盤，與鍵盤內「表情」鍵一致
+    action: Keyboard_bqsy3
 
   clipboard_button: &clipboard_button
     foreground:
@@ -1212,7 +1188,7 @@ preset_keyboards:
     author: flypy.com
     name: "编辑键盘"
     width: 20.25
-    height: *jpgd5
+    height: 39.5
     keys:
       - {click: select_all}
       - {click: Left1}
@@ -1246,7 +1222,7 @@ preset_keyboards:
     author: "暖暖"
     name: 各种符号
     width: 12
-    height: *jpgd5
+    height: 39.5
     ascii_mode: 0
     keys:
       - {label: '🙂', click: Keyboard_bqrw1, height: 26, width: 10, key_back_color: bgn, key_text_color: tgn}
@@ -1300,7 +1276,7 @@ preset_keyboards:
     name: 表情键1
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: benter, key_text_color: tenter}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -1364,7 +1340,7 @@ preset_keyboards:
     name: 表情键2
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: benter, key_text_color: tenter}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -1428,7 +1404,7 @@ preset_keyboards:
     name: 表情键3
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: benter, key_text_color: tenter}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -1492,7 +1468,7 @@ preset_keyboards:
     name: 表情键4
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: benter, key_text_color: tenter}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -1556,7 +1532,7 @@ preset_keyboards:
     name: 表情键5
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: benter, key_text_color: tenter}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -1620,7 +1596,7 @@ preset_keyboards:
     name: 表情键5
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: benter, key_text_color: tenter}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -1684,7 +1660,7 @@ preset_keyboards:
     name: 表情键1
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -1748,7 +1724,7 @@ preset_keyboards:
     name: 表情键2
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -1812,7 +1788,7 @@ preset_keyboards:
     name: 表情键3
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -1876,7 +1852,7 @@ preset_keyboards:
     name: 表情键4
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -1940,7 +1916,7 @@ preset_keyboards:
     name: 表情键1
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -2004,7 +1980,7 @@ preset_keyboards:
     name: 表情键2
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -2068,7 +2044,7 @@ preset_keyboards:
     name: 表情键3
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -2132,7 +2108,7 @@ preset_keyboards:
     name: 表情键4
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -2196,7 +2172,7 @@ preset_keyboards:
     name: 表情键5
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -2260,7 +2236,7 @@ preset_keyboards:
     name: 表情键5
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -2324,7 +2300,7 @@ preset_keyboards:
     name: 表情键1
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -2388,7 +2364,7 @@ preset_keyboards:
     name: 表情键2
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -2452,7 +2428,7 @@ preset_keyboards:
     name: 表情键1
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -2516,7 +2492,7 @@ preset_keyboards:
     name: 表情键2
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -2580,7 +2556,7 @@ preset_keyboards:
     name: 表情键1
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: benter, key_text_color: tenter}
@@ -2644,7 +2620,7 @@ preset_keyboards:
     name: 表情键2
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: benter, key_text_color: tenter}
@@ -2708,7 +2684,7 @@ preset_keyboards:
     name: 表情键2
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: benter, key_text_color: tenter}
@@ -2772,7 +2748,7 @@ preset_keyboards:
     name: 表情键1
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -2836,7 +2812,7 @@ preset_keyboards:
     name: 表情键2
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -2900,7 +2876,7 @@ preset_keyboards:
     name: 表情键3
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -2964,7 +2940,7 @@ preset_keyboards:
     name: 表情键4
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -3028,7 +3004,7 @@ preset_keyboards:
     name: 表情键5
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -3092,7 +3068,7 @@ preset_keyboards:
     name: 表情键5
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -3156,7 +3132,7 @@ preset_keyboards:
     name: 表情键1
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -3220,7 +3196,7 @@ preset_keyboards:
     name: 表情键2
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 34, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -3284,7 +3260,7 @@ preset_keyboards:
     name: 表情键3
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -3348,7 +3324,7 @@ preset_keyboards:
     name: 表情键4
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -3412,7 +3388,7 @@ preset_keyboards:
     name: 表情键4
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
@@ -3476,7 +3452,7 @@ preset_keyboards:
     name: 表情键1
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {click: '，', height: 26}
     - {click: '。'}
@@ -3540,7 +3516,7 @@ preset_keyboards:
     name: 表情键2
     ascii_mode: 0
     width: 10
-    height: *jpgd1
+    height: 30
     keys:
     - {click: '‰', height: 26}
     - {click: '‱'}
@@ -3604,7 +3580,7 @@ preset_keyboards:
     name: 表情键3
     ascii_mode: 1
     width: 20
-    height: *jpgd1
+    height: 30
     keys:
     - {click: ',', height: 26}
     - {click: '.'}
@@ -3651,7 +3627,7 @@ preset_keyboards:
     author: "llx"
     ascii_mode: 1
     width: 25
-    height: *jpgd2
+    height: 24
     keys:
       - {click: "^_^", key_text_size: "14"}
       - {click: "^ω^", key_text_size: "14"}
@@ -3676,7 +3652,7 @@ preset_keyboards:
       - {click: "乁( ˙ ω˙乁)", key_text_size: "14"}
       - {click: "✧*｡٩(ˊωˋ*)و✧*｡", key_text_size: "10"}
       - {click: "～(￣▽￣～)(～￣▽￣)～", width: 50, key_text_size: "14"}
-      - {click: Keyboard_default, height: *jpgd3, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
+      - {click: Keyboard_default, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
       - {click: Keyboard_kaoh, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
       - {click: Keyboard_kaof, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaoa, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
@@ -3689,7 +3665,7 @@ preset_keyboards:
     author: "llx"
     ascii_mode: 1
     width: 25
-    height: *jpgd2
+    height: 24
     keys:
       - {click: "QwQ", key_text_size: "14"}
       - {click: "(●—●)", key_text_size: "14"}
@@ -3715,7 +3691,7 @@ preset_keyboards:
       - {click: "～(^з^)-☆", key_text_size: "14"}
       - {click: "(´∀｀)♡", key_text_size: "14"}
       - {click: "ლ(´ڡ`ლ)", key_text_size: "14"}
-      - {click: Keyboard_default, height: *jpgd3, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
+      - {click: Keyboard_default, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
       - {click: Keyboard_kaoh, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaof, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
       - {click: Keyboard_kaoa, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
@@ -3728,7 +3704,7 @@ preset_keyboards:
     author: "llx"
     ascii_mode: 1
     width: 25
-    height: *jpgd2
+    height: 24
     keys:
       - {click: "(＞﹏＜)", key_text_size: "14"}
       - {click: "T_T", key_text_size: "14"}
@@ -3754,7 +3730,7 @@ preset_keyboards:
       - {click: "┗( T﹏T )┛", key_text_size: "14"}
       - {click: "QAQ", key_text_size: "14"}
       - {click: "ヘ(_ _ヘ)", key_text_size: "14"}
-      - {click: Keyboard_default, height: *jpgd3, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
+      - {click: Keyboard_default, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
       - {click: Keyboard_kaoh, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaof, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaoa, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
@@ -3767,7 +3743,7 @@ preset_keyboards:
     author: "llx"
     ascii_mode: 1
     width: 25
-    height: *jpgd2
+    height: 24
     keys:
       - {click: "╰（‵□′）╯", key_text_size: "14"}
       - {click: "(*￣︿￣)", key_text_size: "14"}
@@ -3793,7 +3769,7 @@ preset_keyboards:
       - {click: "（▼へ▼メ）", key_text_size: "14"}
       - {click: "☄ฺ(◣д◢)☄ฺ", key_text_size: "14"}
       - {click: "→_→", key_text_size: "14"}
-      - {click: Keyboard_default, height: *jpgd3, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
+      - {click: Keyboard_default, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
       - {click: Keyboard_kaoh, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaof, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaoa, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
@@ -3806,7 +3782,7 @@ preset_keyboards:
     author: "llx"
     ascii_mode: 1
     width: 25
-    height: *jpgd2
+    height: 24
     keys:
       - {click: "⊙_⊙", key_text_size: "14"}
       - {click: "d(ŐдŐ๑)", key_text_size: "14"}
@@ -3830,7 +3806,7 @@ preset_keyboards:
       - {click: "Σ⊙▃⊙川", key_text_size: "14"}
       - {click: "ヽ(*。>Д<)o゜", key_text_size: "14"}
       - {click: "━((*′д｀)爻(′д｀*))━!!!!", width: 50, key_text_size: "14"}
-      - {click: Keyboard_default, height: *jpgd3, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
+      - {click: Keyboard_default, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
       - {click: Keyboard_kaoh, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaof, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaoa, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
@@ -3843,7 +3819,7 @@ preset_keyboards:
     author: "llx"
     ascii_mode: 1
     width: 25
-    height: *jpgd2
+    height: 24
     keys:
       - {click: "=_=", key_text_size: "14"}
       - {click: "╮(╯_╰)╭", key_text_size: "14"}
@@ -3869,7 +3845,7 @@ preset_keyboards:
       - {click: "ㄟ( ▔, ▔ )ㄏ", key_text_size: "14"}
       - {click: "( ＿ ＿)ノ｜壁", key_text_size: "14"}
       - {click: "▄█▀█●", key_text_size: "14"}
-      - {click: Keyboard_default, height: *jpgd3, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
+      - {click: Keyboard_default, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
       - {click: Keyboard_kaoh, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaof, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaoa, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
@@ -3914,10 +3890,10 @@ preset_keyboards:
     - {label: "'分词", click: Keyboard_number, long_click: Keyboard_fbjzj, composing: Keyboard_fc, ascii: '.',  swipe_down: Shift_L, width: 15.5, key_back_color: bgn, key_text_color: tgn}
     - {label: '一', click: Keyboard_bqrw, long_click: Theme_settings, composing: Keyboard_k, ascii: 'k', combo: k, width: 11.5, key_text_size: "18", key_back_color: bgn, key_text_color: tgn}
     - {label: '✾', click: Keyboard_v2, long_click: VOICE_ASSIST, composing: Keyboard_v, ascii: 'v', width: 11.5, key_back_color: bh4, key_text_color: th4}
-    - {label: '______', click: space1, long_click: space_R, swipe_up: Keyboard_defaulten, width: 23, round_corner: *round1, key_back_color: bkg, key_text_color: tkg}
+    - {label: '______', click: space1, long_click: space_R, swipe_up: Keyboard_defaulten, width: 23, round_corner: 6, key_back_color: bkg, key_text_color: tkg}
     - {label: '丿', click: Keyboard_r2, long_click: Tab, composing: Keyboard_h, ascii: 'h', combo: h, width: 11.5, key_text_size: "19", key_back_color: bh4, key_text_color: th4}
     - {label: '丶', click: space_R1, long_click: Zcj, composing: Keyboard_r, ascii: 'r', combo: r, width: 11.5, key_text_size: "18", key_back_color: bgn, key_text_color: tgn}
-    - {label: 'Enter', long_click: Return, click: Return, swipe_up: Escape, composing: Keyboard_e0, width: 15.5, round_corner: *round3, key_back_color: benter, key_text_color: tenter}
+    - {label: 'Enter', long_click: Return, click: Return, swipe_up: Escape, composing: Keyboard_e0, width: 15.5, round_corner: 12, key_back_color: benter, key_text_color: tenter}
 
   fbjzj:
     name: 风22并击助记
@@ -3955,10 +3931,10 @@ preset_keyboards:
     - {label: "'分词", click: Keyboard_number, long_click: Keyboard_fbj, composing: Keyboard_fc, ascii: '.', width: 15.5, key_back_color: bgn, key_text_color: tgn}
     - {label: '一', click: Keyboard_bqrw, long_click: Theme_settings, composing: Keyboard_k, ascii: 'k', combo: k, width: 11.5, key_text_size: "18", key_back_color: bgn, key_text_color: tgn}
     - {label: '✾', click: Keyboard_v2, long_click: VOICE_ASSIST, composing: Keyboard_v, ascii: 'v', width: 11.5, key_back_color: bh4, key_text_color: th4}
-    - {label: '______', click: space1, long_click: space_R, swipe_up: Keyboard_defaulten, round_corner: *round1, width: 23, key_back_color: bkg, key_text_color: tkg}
+    - {label: '______', click: space1, long_click: space_R, swipe_up: Keyboard_defaulten, round_corner: 6, width: 23, key_back_color: bkg, key_text_color: tkg}
     - {label: '丿', click: Keyboard_r2, long_click: Tab, composing: Keyboard_h, ascii: 'h', combo: h, width: 11.5, key_back_color: bh4, key_text_color: th4}
     - {label: '丶', click: space_R1, long_click: Zcj, composing: Keyboard_r, ascii: 'r', combo: r, width: 11.5, key_text_size: "18", key_back_color: bgn, key_text_color: tgn}
-    - {label: 'Enter', long_click: Return, click: Return, swipe_up: Escape, composing: Keyboard_e0, width: 15.5, round_corner: *round3, key_back_color: benter, key_text_color: tenter}
+    - {label: 'Enter', long_click: Return, click: Return, swipe_up: Escape, composing: Keyboard_e0, width: 15.5, round_corner: 12, key_back_color: benter, key_text_color: tenter}
 
 
 preset_keys:
