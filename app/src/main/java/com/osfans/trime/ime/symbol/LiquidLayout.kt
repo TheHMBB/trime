@@ -110,6 +110,16 @@ class LiquidLayout(
         Keyboard(context, theme, width, config)
     }
 
+    // The bar must carry an explicit size on its short axis. With wrapContent
+    // there, ConstraintLayout has nothing to measure the match-constraint
+    // buttons against (their other axis is a weighted chain), so the whole
+    // bar collapses to zero height/width and the return key never shows.
+    private val fixedBarHeight: Int
+        get() = if (fixedKeyNames.isEmpty()) 0 else fixedKeyKeyboard.keyboardHeight
+
+    private val fixedBarWidth: Int
+        get() = if (fixedKeyNames.isEmpty()) 0 else fixedKeyKeyboard.allowedWidth
+
     private val fixedKeyBar =
         constraintLayout {
             val names = fixedKeyNames
@@ -145,6 +155,8 @@ class LiquidLayout(
                             add(
                                 btn,
                                 lParams(wrapContent, matchConstraints) {
+                                    startOfParent()
+                                    endOfParent()
                                     if (i == 0) {
                                         topOfParent()
                                     } else {
@@ -170,6 +182,8 @@ class LiquidLayout(
                                 btn,
                                 lParams(matchConstraints, matchConstraints) {
                                     horizontalWeight = 1f
+                                    topOfParent()
+                                    bottomOfParent()
                                     if (i == 0) {
                                         startOfParent()
                                     } else {
@@ -217,7 +231,7 @@ class LiquidLayout(
                 )
                 add(
                     fixedKeyBar,
-                    lParams(matchConstraints, wrapContent) {
+                    lParams(matchConstraints, fixedBarHeight) {
                         centerHorizontally()
                         topOfParent()
                         bottomToTopOf(root)
@@ -236,7 +250,7 @@ class LiquidLayout(
                 )
                 add(
                     fixedKeyBar,
-                    lParams(matchConstraints, wrapContent) {
+                    lParams(matchConstraints, fixedBarHeight) {
                         centerHorizontally()
                         topToBottomOf(root)
                         bottomOfParent()
@@ -255,7 +269,7 @@ class LiquidLayout(
                 )
                 add(
                     fixedKeyBar,
-                    lParams(wrapContent, matchConstraints) {
+                    lParams(fixedBarWidth, matchConstraints) {
                         centerVertically()
                         startOfParent()
                         endToStartOf(root)
@@ -274,7 +288,7 @@ class LiquidLayout(
                 )
                 add(
                     fixedKeyBar,
-                    lParams(wrapContent, matchConstraints) {
+                    lParams(fixedBarWidth, matchConstraints) {
                         centerVertically()
                         startToEndOf(root)
                         endOfParent()
