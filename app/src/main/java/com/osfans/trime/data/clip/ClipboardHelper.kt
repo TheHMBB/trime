@@ -214,10 +214,16 @@ object ClipboardHelper :
                 if (entity.text.matchesAny(outputRules) ||
                     entity.text.removeRegexSet(compareRules).isEmpty()
                 ) {
+                    // The image was already copied into clip_images; a
+                    // filtered-out entry must not leave an orphan file.
+                    deleteImageFile(entity)
                     return@withLock
                 }
                 try {
                     dao.find(entity.text, entity.sensitive)?.let {
+                        // Duplicate: the freshly copied file is not referenced
+                        // by the existing row, delete it instead of orphaning.
+                        if (it.text != entity.text) deleteImageFile(entity)
                         updateLastEntity(it.copy(timestamp = entity.timestamp))
                         dao.updateTimestamp(it.id, entity.timestamp)
                         return@withLock
@@ -231,7 +237,11 @@ object ClipboardHelper :
                         }
                     updateLastEntity(insertedEntity)
                     updateItemCount()
+                    // Sweep after the row exists so the just-copied file is
+                    // referenced; same lock as the insert, no race.
+                    if (entity.type.startsWith("image/")) sweepOrphanImages()
                 } catch (exception: Exception) {
+                    deleteImageFile(entity)
                     Timber.w("Failed to update clipboard database: $exception")
                     updateLastEntity(entity)
                 }
@@ -334,7 +344,10 @@ object ClipboardHelper :
             ClipboardEntity(text = uri.toString(), type = "$mime;screenshot"),
         ) ?: return
         mutex.withLock {
-            dao.find(entity.text, entity.sensitive)?.let { return@withLock }
+            dao.find(entity.text, entity.sensitive)?.let {
+                if (it.text != entity.text) deleteImageFile(entity)
+                return@withLock
+            }
             val inserted = database.withTransaction {
                 val rowId = dao.insert(entity)
                 removeOutdated()
@@ -343,6 +356,7 @@ object ClipboardHelper :
             }
             updateLastEntity(inserted)
             updateItemCount()
+            sweepOrphanImages()
         }
     }
 
