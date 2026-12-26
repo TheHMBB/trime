@@ -156,6 +156,10 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
 
             private fun handleSwitchCharset(action: KeyAction) {
                 val option = action.toggle.ifEmpty { return }
+                // A preset may also name a layout to land on after toggling
+                // (e.g. the number keyboard's EN/中 key returns to the main
+                // layout in the toggled mode).
+                if (action.select.isNotEmpty()) keyboardPage.switchKeyboard(action.select)
 
                 rime.launchOnReady { api ->
                     service.lifecycleScope.launch {
@@ -437,6 +441,22 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                     service.postRimeJob { commitComposition() }
                 }
 
+                // An ASCII bracket pair with a trailing {Left} (e.g. the {}
+                // key on the symbol keyboard) must commit literally. Sending
+                // the braces through rime as simulated keys lets the schema
+                // punctuator remap them in Chinese mode ({} -> 『』), which
+                // also breaks the label the user tapped. Commit the pair and
+                // center the cursor in one job so ordering is preserved.
+                val asciiPair = ASCII_BRACKET_PAIRS.firstOrNull { input == "$it{Left}" }
+                if (asciiPair != null) {
+                    service.postRimeJob {
+                        if (rime.run { statusCached }.isComposing) commitComposition()
+                        service.commitText(asciiPair)
+                        service.moveEditorCursor(-1)
+                    }
+                    return
+                }
+
                 val escaped = input.replace("{}", "{braceleft}{braceright}")
                 var i = 0
                 while (i < escaped.length) {
@@ -448,7 +468,28 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                     service.postRimeJob {
                         if (value.run { startsWith('{') && endsWith('}') }) {
                             val token = value.removeSurrounding("{", "}")
-                            onAction(theme.resolveAction(token))
+                            // A {Left}/{Right} trailing a bracket pair (e.g.
+                            // 『』{Left}) must land the editor cursor between
+                            // the pair. Routing it through rime as a Left key
+                            // event is unreliable: some editors ignore the
+                            // DPAD event right after a CJK bracket commit, so
+                            // 『』/「」 never centered while {} did. Move the
+                            // editor selection directly when not composing;
+                            // while composing, Left still moves the
+                            // composition caret via rime.
+                            val cursorDelta = when (token) {
+                                "Left" -> -1
+                                "Right" -> 1
+                                else -> 0
+                            }
+                            if (cursorDelta != 0 && !rime.run { statusCached }.isComposing) {
+                                // Queue behind the key jobs the preceding
+                                // segments posted, or the move runs before
+                                // the pair has actually committed.
+                                service.postRimeJob { service.moveEditorCursor(cursorDelta) }
+                            } else {
+                                onAction(theme.resolveAction(token))
+                            }
                         } else if (!value[0].isAsciiPrintable()) {
                             service.commitText(value)
                         } else {
@@ -473,5 +514,7 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
         private val TEXT_INPUT_PATTERN = """^((?:\{Escape\})?[^{}]+|\{[^{}]+\}).*$""".toRegex()
 
         private val PLACEHOLDER_PATTERN = Regex(".*(%([1-4]\\$)?s).*")
+
+        private val ASCII_BRACKET_PAIRS = listOf("()", "[]", "{}", "<>")
     }
 }

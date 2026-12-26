@@ -1149,6 +1149,27 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         return false
     }
 
+    /**
+     * Moves the editor cursor by [delta] characters by setting the selection
+     * directly. Used for the {Left} trailing a bracket pair, where sending a
+     * DPAD key event through rime does not reliably move the cursor.
+     */
+    fun moveEditorCursor(delta: Int) {
+        val ic = currentInputConnection ?: return
+        val etr = ExtractedTextRequest().apply { token = 0 }
+        val et = ic.getExtractedText(etr, 0)
+        if (et == null) {
+            sendDownUpKeyEvent(
+                if (delta < 0) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT,
+                0,
+            )
+            return
+        }
+        val anchor = if (delta < 0) et.selectionStart else et.selectionEnd
+        val moveTo = (et.startOffset + anchor + delta).coerceAtLeast(0)
+        ic.setSelection(moveTo, moveTo)
+    }
+
     fun clearTextSelection() {
         val ic = currentInputConnection ?: return
         val etr = ExtractedTextRequest().apply { token = 0 }
