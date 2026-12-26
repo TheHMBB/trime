@@ -264,12 +264,17 @@ class KeyboardPage(di: DI) :
             if (it.isLock) lastLockKeyboardId = baseId
             dispatchCapsState(it::setShifted)
 
-            // Only a real keyboard switch may reset ASCII mode. Rebuilding the
-            // same keyboard for a width or floating-mode change must keep the
-            // live mode and composition untouched.
-            if (resetInputState) {
+            // Only a real keyboard switch may reset ASCII mode, and only for
+            // keyboards that ask for it (reset_ascii_mode). Otherwise the live
+            // mode carries over: restoring a per-keyboard remembered mode here
+            // would silently undo a Mode_switch the user just made on another
+            // layout (e.g. long-press space to Chinese, then the number
+            // keyboard forcing ASCII back on). Rebuilding the same keyboard
+            // for a width or floating-mode change must also keep the live
+            // mode and composition untouched.
+            if (resetInputState && it.resetAsciiMode) {
                 val currentMode = rime.run { statusCached }.isAsciiMode
-                val targetMode = if (it.resetAsciiMode) it.asciiMode else it.lastAsciiMode
+                val targetMode = it.asciiMode
 
                 if (currentMode != targetMode) {
                     service.postRimeJob {
@@ -493,8 +498,8 @@ class KeyboardPage(di: DI) :
         } else {
             val resetMode =
                 activeKeyboard
-                    ?.takeIf { theme.style.resetAsciiModeOnFocusChange }
-                    ?.let { if (it.resetAsciiMode) it.asciiMode else it.lastAsciiMode }
+                    ?.takeIf { theme.style.resetAsciiModeOnFocusChange && it.resetAsciiMode }
+                    ?.asciiMode
             service.postRimeJob {
                 // Leaving an editor that forced ASCII puts its saved mode back;
                 // otherwise the theme decides what this editor starts with.
