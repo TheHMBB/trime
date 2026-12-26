@@ -242,6 +242,8 @@ fabric.properties
 *.nar
 *.ear
 *.zip
+# First-run seed bundle is a build asset, not a stray archive
+!app/src/main/assets/seed.zip
 *.tar.gz
 *.rar
 

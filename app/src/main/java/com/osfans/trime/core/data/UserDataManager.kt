@@ -132,6 +132,11 @@ object UserDataManager {
      */
     fun ensureDefaultCustomConfig() {
         val custom = File(userDataDir, DEFAULT_CUSTOM_FILE_NAME)
+        if (!custom.exists()) {
+            // Fresh install: seed bundled Wubi86 + Rime Frost schemas
+            // (the seed carries its own default.custom.yaml).
+            if (SeedData.seedIfEmpty(userDataDir)) return
+        }
         if (!custom.exists() && custom.createNewFile()) {
             custom.writeText(SCHEMA_LIST_CUSTOM_PATCH.trimIndent())
         }

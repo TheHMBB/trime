@@ -109,6 +109,11 @@ class DataChecksumsPlugin : Plugin<Project> {
                 if (change.file.name == file.name) {
                     return@forEach
                 }
+                // The first-run seed stays inside the APK; it is extracted
+                // once by SeedData and must not be synced as shared data.
+                if (change.normalizedPath == "seed.zip") {
+                    return@forEach
+                }
                 logger.log(LogLevel.DEBUG, "${change.changeType}: ${change.normalizedPath}")
                 val relativeFile = change.file.relativeTo(file.parentFile)
                 val key = relativeFile.invariantSeparatorsPath
