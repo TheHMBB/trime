@@ -67,15 +67,63 @@ jobs:
         if: ${{ !steps.jni-cache.outputs.cache-hit }}
         run: cp -R app/build/intermediates/merged_native_libs/release/mergeReleaseNativeLibs/out/lib app/prebuilt
 
+      - name: Resolve changelog base tag
+        id: changelog_base
+        shell: bash
+        run: |
+          current="${GITHUB_REF_NAME}"
+          from=""
+          if [[ "$current" =~ ^(.+)-beta([0-9]+)$ ]]; then
+            cycle="${BASH_REMATCH[1]}"
+            n="${BASH_REMATCH[2]}"
+            while read -r t; do
+              case "$t" in
+                "$cycle"-beta*)
+                  m="${t##*-beta}"
+                  if [[ "$m" =~ ^[0-9]+$ ]] && (( m < n )); then
+                    from="$t"
+                    break
+                  fi
+                  ;;
+              esac
+            done < <(git tag --merged HEAD --sort=-creatordate)
+          fi
+          if [ -z "$from" ]; then
+            while read -r t; do
+              [ "$t" = "$current" ] && continue
+              case "$t" in
+                *-beta*|*-alpha*) continue ;;
+              esac
+              from="$t"
+              break
+            done < <(git tag --merged HEAD --sort=-creatordate)
+          fi
+          echo "changelog base: ${from:-<none>} -> $current"
+          echo "fromTag=$from" >> "$GITHUB_OUTPUT"
+
       - name: Build changelog
         id: build_changelog
         uses: mikepenz/release-changelog-builder-action@v6
         with:
-          commitMode: true
+          mode: "COMMIT"
+          fromTag: ${{ steps.changelog_base.outputs.fromTag }}
+          toTag: ${{ github.ref_name }}
           outputFile: "changelog.md"
           configurationJson: |
             {
-              "template": "Change log from #{{FROM_TAG}} to #{{TO_TAG}}: #{{RELEASE_DIFF}}\n#{{UNCATEGORIZED}}",
+              "template": "Change log from #{{FROM_TAG}} to #{{TO_TAG}}: #{{RELEASE_DIFF}}\n#{{CHANGELOG}}",
+              "categories": [
+                { "title": "## 新功能", "labels": ["feat", "feature"] },
+                { "title": "## 修复", "labels": ["fix", "bug"] },
+                { "title": "## 其他", "labels": [] }
+              ],
+              "label_extractor": [
+                {
+                  "pattern": "^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test){1}(\\([\\w\\-\\.]+\\))?(!)?: ([\\w ])+([\\s\\S]*)",
+                  "on_property": "title",
+                  "target": "$1"
+                }
+              ],
               "pr_template": "- [#{{MERGE_SHA}}] - #{{TITLE}}"
             }
         env:
