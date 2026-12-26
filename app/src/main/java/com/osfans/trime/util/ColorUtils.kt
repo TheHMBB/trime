@@ -13,6 +13,10 @@ import androidx.core.graphics.toColorInt
 object ColorUtils {
     @ColorInt
     fun parseColor(colorString: String): Int {
+        // Themes edited by tools that round-trip YAML numbers may write a
+        // color as a decimal ARGB integer (e.g. 4293325033 for 0xffe6f0e9).
+        // Accept it instead of crashing theme application.
+        colorString.toLongOrNull()?.let { return it.toInt() }
         val normalized =
             if (colorString.startsWith("#") || colorString.startsWith("0x", ignoreCase = true)) {
                 val sub = colorString.replace("^#|^0x".toRegex(), "")

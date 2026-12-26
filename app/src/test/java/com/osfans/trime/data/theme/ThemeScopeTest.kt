@@ -37,7 +37,7 @@ class ThemeScopeTest :
             Then("colors resolves through the scheme") {
                 s.activeColorScheme shouldBe schemeA
                 s.colors.candidateTextColor shouldBe 0xFF112233.toInt()
-                shouldThrow<IllegalArgumentException> { s.colors.backColor }
+                s.colors.backColor shouldBe 0xFF000000.toInt()
             }
         }
         Given("a scope whose scheme switches from A to B") {
@@ -54,8 +54,8 @@ class ThemeScopeTest :
         Given("a scope with an unresolvable scheme key") {
             val s = scope()
             s.updateScheme(mapOf("candidate_text_color" to "not-a-color"))
-            Then("activation succeeds and the key throws when read") {
-                shouldThrow<IllegalArgumentException> { s.colors.candidateTextColor }
+            Then("activation succeeds and the key degrades to black when read") {
+                s.colors.candidateTextColor shouldBe 0xFF000000.toInt()
             }
         }
     })

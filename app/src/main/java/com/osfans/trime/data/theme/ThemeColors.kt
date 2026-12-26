@@ -13,8 +13,8 @@ import androidx.annotation.ColorInt
  *
  * Each property is one [ColorKey]; reading it is an O(1) lookup into the
  * pre-compiled [ColorTable]. Keys whose value is an image or that no chain
- * resolves throw [IllegalArgumentException], exactly like
- * `ColorManager.getColor(key)` with the same key.
+ * resolves degrade to opaque black instead of crashing theme application;
+ * theme diagnostics still report the invalid value.
  *
  * The color access root for UI code: reach it through [ThemeScope.colors] and
  * re-read values on every bind or draw — the instance is replaced whenever
@@ -79,6 +79,10 @@ class ThemeColors internal constructor(
     @ColorInt
     private fun color(key: ColorKey): Int = when (val value = table[key]) {
         is ColorTable.Value.Color -> value.argb
-        else -> throw IllegalArgumentException("'${key.key}' is not a color")
+        else -> FALLBACK_COLOR
+    }
+
+    private companion object {
+        const val FALLBACK_COLOR: Int = 0xFF000000.toInt()
     }
 }
