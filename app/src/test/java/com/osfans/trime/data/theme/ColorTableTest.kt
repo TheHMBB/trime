@@ -182,7 +182,7 @@ class ColorTableTest :
             val theme = ThemeTestSupport.decodeBuiltinTheme("tongwenfeng.trime.yaml")
             val firstKey = theme.presetKeyboards.getValue("default").keys.first()
 
-            Then("Google+ and tantsing leave missing aliases unresolved and expose usable generic colors") {
+            Then("Google+ and tantsing resolve missing aliases through fallback_colors to generic colors") {
                 firstKey.keyBackColor shouldBe "bh1"
                 firstKey.keyTextColor shouldBe "th1"
                 val expected = mapOf(
@@ -193,17 +193,27 @@ class ColorTableTest :
                     withClue(id) {
                         val scheme = theme.presetColorSchemes.getValue(id)
                         val table = ColorTable.resolve(scheme, theme.fallbackColors, parseHex)
-                        for (alias in listOf(firstKey.keyBackColor, firstKey.keyTextColor)) {
-                            ColorTable.resolveRaw(alias, scheme, theme.fallbackColors).shouldBeNull()
-                            ColorTable.parseValue(alias, parseHex) shouldBe ColorTable.Value.None
-                        }
+                        // bh1/th1 are only defined by the default scheme; the
+                        // theme's fallback_colors map them to the generic key
+                        // colors so every palette resolves them.
+                        // These palettes define neither bh1/th1 nor the
+                        // generic key colors, so the walk continues through
+                        // the built-in chains to back/candidate colors.
+                        ColorTable.parseValue(
+                            ColorTable.resolveRaw(firstKey.keyBackColor, scheme, theme.fallbackColors) ?: firstKey.keyBackColor,
+                            parseHex,
+                        ) shouldBe ColorTable.Value.Color(pair.first)
+                        ColorTable.parseValue(
+                            ColorTable.resolveRaw(firstKey.keyTextColor, scheme, theme.fallbackColors) ?: firstKey.keyTextColor,
+                            parseHex,
+                        ) shouldBe ColorTable.Value.Color(pair.second)
                         table[ColorKey.KEY_BACK_COLOR] shouldBe ColorTable.Value.Color(pair.first)
                         table[ColorKey.KEY_TEXT_COLOR] shouldBe ColorTable.Value.Color(pair.second)
                     }
                 }
             }
 
-            Then("every palette preserves explicit key backgrounds and leaves absent aliases available for fallback") {
+            Then("every palette preserves explicit key backgrounds and resolves absent aliases via fallback") {
                 val overrides = theme.presetKeyboards.values
                     .flatMap { it.keys }
                     .flatMap {
@@ -223,10 +233,11 @@ class ColorTableTest :
                             val value = ColorTable.parseValue(raw ?: alias, parseHex)
                             val explicit = scheme[alias]
                             if (explicit.isNullOrEmpty()) {
-                                raw.shouldBeNull()
-                                value shouldBe ColorTable.Value.None
-                                // None must leave the generic background usable; it
-                                // must not become a successful transparent override.
+                                // Absent aliases resolve through fallback_colors
+                                // to a standard key, never to a transparent
+                                // override or an unresolved name.
+                                raw shouldNotBe null
+                                value shouldNotBe ColorTable.Value.None
                                 table[generic] shouldNotBe ColorTable.Value.None
                             } else {
                                 raw shouldBe explicit

@@ -88,7 +88,30 @@ class ThemeGoldenTest :
                 }
 
                 Then("fallback colors override table is decoded") {
-                    theme.fallbackColors shouldBe mapOf("candidate_text_color" to "text_color")
+                    theme.fallbackColors shouldBe
+                        mapOf(
+                            "candidate_text_color" to "text_color",
+                            "bh1" to "key_back_color",
+                            "bh2" to "key_back_color",
+                            "bh3" to "key_back_color",
+                            "bh4" to "key_back_color",
+                            "th1" to "key_text_color",
+                            "th2" to "key_text_color",
+                            "th3" to "key_text_color",
+                            "th4" to "key_text_color",
+                            "bkg" to "key_back_color",
+                            "tkg" to "key_text_color",
+                            "baoe" to "key_back_color",
+                            "taoe" to "label_color",
+                            "bgn" to "off_key_back_color",
+                            "tgn" to "off_key_text_color",
+                            "bbs" to "off_key_back_color",
+                            "tbs" to "off_key_text_color",
+                            "gnb" to "off_key_back_color",
+                            "gnt" to "off_key_text_color",
+                            "benter" to "hilited_key_back_color",
+                            "tenter" to "hilited_key_text_color",
+                        )
                 }
 
                 Then("preset keys with inline maps are decoded") {

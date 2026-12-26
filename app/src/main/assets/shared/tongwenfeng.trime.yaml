@@ -87,6 +87,29 @@ window:               # 候选窗口（悬浮窗）参数
 # 最好保留一项，防止其他主题使用 __include 时无法加载
 fallback_colors:
   candidate_text_color: text_color
+  # Row/function key colors below are only defined by the default scheme;
+  # map them to standard keys so the other schemes (incl. the dark scheme)
+  # resolve them instead of falling through to no color.
+  bh1: key_back_color
+  bh2: key_back_color
+  bh3: key_back_color
+  bh4: key_back_color
+  th1: key_text_color
+  th2: key_text_color
+  th3: key_text_color
+  th4: key_text_color
+  bkg: key_back_color
+  tkg: key_text_color
+  baoe: key_back_color
+  taoe: label_color
+  bgn: off_key_back_color
+  tgn: off_key_text_color
+  bbs: off_key_back_color
+  tbs: off_key_text_color
+  gnb: off_key_back_color
+  gnt: off_key_text_color
+  benter: hilited_key_back_color
+  tenter: hilited_key_text_color
 # 以下值是程序内置的，你也可以在这里自定义，这会覆盖默认值
 #
 #  comment_text_color: candidate_text_color
@@ -1092,7 +1115,7 @@ preset_keyboards:
 
       - {click: Keyboard_number, long_click: Menu, width: 12.5, key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_bqrw, label_symbol: "简洁", long_click: "{hide_key_symbol}{hide_key_hint}", swipe_down: Color_switch, swipe_up: Color_switch, width: 12.5, key_text_size: "18", key_back_color: bgn, key_text_color: tgn}
-      - {click: ',', label: '，', long_click: '<>{Left}', key_back_color: bh4, key_text_color: th4}
+      - {click: ',', label: '，', long_click: '《》{Left}', ascii_long_click: '<>{Left}', key_back_color: bh4, key_text_color: th4}
       - {click: space, long_click: Mode_switch, swipe_left: "Left", swipe_right: "Right", swipe_up: Schema_switchcn, width: 30, key_back_color: bkg, key_text_color: tkg}
       - {click: '.', label: '。', long_click: clipboard_window, key_back_color: bh4, key_text_color: th4}
       - {click: '/', long_click: liquid_keyboard_switch , key_text_size: "18", key_back_color: bh4, key_text_color: th4}
@@ -1104,6 +1127,7 @@ preset_keyboards:
     width: 10
   #  height: 48
     ascii_mode: 1
+    reset_ascii_mode: true
     keys:
     
       - {click: q, long_click: 1, key_back_color: bh1, key_text_color: th1}
@@ -1167,7 +1191,7 @@ preset_keyboards:
       - {click: 4}
       - {click: 5}
       - {click: 6}
-      - {label: EN, click: Keyboard_defaulten, key_back_color: bgn, key_text_color: tgn}
+      - {click: Keyboard_defaulten, key_back_color: bgn, key_text_color: tgn}
 
       - {click: '(){Left}', long_click: '@', key_back_color: bgn, key_text_color: tgn}
       - {click: '*', long_click: '±', key_back_color: bgn, key_text_color: tgn}
@@ -3870,12 +3894,12 @@ preset_keyboards:
     - {label: 'CM', long_click: DeleteCandidate, click: 'm', swipe_up: 偏旁, swipe_right: 偏旁, swipe_down: Hide, width: 15.5, key_back_color: bh1, key_text_color: th1}
   #  第二行
     - {label: 'L', long_click: 4, click: 'l', width: 15.5, key_back_color: bh2, key_text_color: th2}
-    - {repeatable: true, label: 'D', long_click: 5, click: 'd', width: 11.5, key_back_color: bh2, key_text_color: th2}
+    - {label: 'D', long_click: 5, click: 'd', width: 11.5, key_back_color: bh2, key_text_color: th2}
     - {label: 'Y', long_click: 6, click: 'y', width: 11.5, key_back_color: bh2, key_text_color: th2}
     - {click: Keyboard_u, long_click: Keyboard_u2, composing: 'u', ascii: 'u', width: 11.5, key_back_color: baoe, key_text_color: taoe}
     - {click: Keyboard_i, long_click: Keyboard_i2, composing: 'i', ascii: 'i', width: 11.5, key_back_color: baoe, key_text_color: taoe}
     - {label: 'NH', long_click: copy, click: 'n', width: 11.5, key_back_color: bh2, key_text_color: th2}
-    - {repeatable: true, label: 'J', long_click: paste, click: 'j', width: 11.5, key_back_color: bh2, key_text_color: th2}
+    - {label: 'J', long_click: paste, click: 'j', width: 11.5, key_back_color: bh2, key_text_color: th2}
     - {label: 'TR', click: 't', long_click: Color_switch, swipe_up: CommitComment, width: 15.5, key_back_color: bh2, key_text_color: th2}
   #  第三行
     - {label: 'PK', long_click: 7, click: 'p', width: 15.5, key_back_color: bh3, key_text_color: th3}
@@ -4039,6 +4063,7 @@ preset_keys:
   # trime命令
   Date: {label: 日期, send: FUNCTION, command: date, option: " yyyy-MM-dd "}
   Time: {label: 時間, send: FUNCTION, command: date, option: "HH:mm:ss"} #時間： date 格式
+  date_time: {label: 日期時間, send: FUNCTION, command: date, option: "yyyy-MM-dd HH:mm:ss"}
   TrimeApp: {label: 同文, send: FUNCTION, command: run, option: "com.osfans.trime"} #運行程序: run 包名
   TrimeCmp: {label: 同文組件, send: FUNCTION, command: run, option: "com.osfans.trime/.ui.main.MainActivity"} #運行程序指定組件: run 包名/組件名
   Homepage: {label: 同文主頁, send: FUNCTION, command: run, option: "https://github.com/osfans/trime"} #查看網頁: run 網址
@@ -4058,7 +4083,7 @@ preset_keys:
   # 22自定义功能键
   Keyboard_fbjzj: {label: 助记, functional: false, send: Eisu_toggle, select: fbjzj}
   Keyboard_fbj: {label: 風, functional: false, send: Eisu_toggle, select: fbj}
-  Keyboard_defaulten: {label: EN, functional: false, send: Eisu_toggle, select: letter}
+  Keyboard_defaulten: {label: EN, toggle: ascii_mode, states: [EN, 中], functional: false, send: SWITCH_CHARSET, select: .default}
   Schema_switchen1: {label: EN, send: Control+Shift+5, functional: true}
   Schema_switchen: {label: EN, send: Control+Shift+5, functional: false}
   Schema_switchcn: {label: 中文, send: Control+Shift+6, functional: false}
@@ -4068,11 +4093,11 @@ preset_keys:
   Control_L: {label: "退格", send: Control_L, functional: false}
 
   # aoeiu功能键
-  Keyboard_a: {label: "A", functional: false, send: asciicircum, key_text_color: bct0}
-  Keyboard_u: {label: "U", functional: false, send: exclam, key_text_color: bct0}
-  Keyboard_i: {label: "I", functional: false, send: question, key_text_color: bct0}
-  Keyboard_o: {label: "O", functional: false, send: comma, key_text_color: bct0}
-  Keyboard_e: {label: "E", functional: false, send: period, key_text_color: bct0}
+  Keyboard_a: {label: "A", functional: false, send: asciicircum}
+  Keyboard_u: {label: "U", functional: false, send: exclam}
+  Keyboard_i: {label: "I", functional: false, send: question}
+  Keyboard_o: {label: "O", functional: false, send: comma}
+  Keyboard_e: {label: "E", functional: false, send: period}
 
   Keyboard_u2: {label: "丨", text: '""{Left}'}
   Keyboard_a2: {label: "一", send: 0}
@@ -4135,14 +4160,14 @@ preset_keys:
   Keyboard_bqkj5: {label: 科技5, functional: false, send: Eisu_toggle, select: bqkj5}
 
   Keyboard_bqfh1: {label: "#!?", functional: false, send: Eisu_toggle, select: bqfh1}
-  Keyboard_bqfh2: {label: "上页", functional: false, send: Eisu_toggle, select: bqfh2, key_text_size: "14"}
-  Keyboard_bqfh3: {label: "上页", functional: false, send: Eisu_toggle, select: bqfh3, key_text_size: "14"}
-  Keyboard_bqfh4: {label: "下页", functional: false, send: Eisu_toggle, select: bqfh4, key_text_size: "14"}
+  Keyboard_bqfh2: {label: "上页", functional: false, send: Eisu_toggle, select: bqfh2}
+  Keyboard_bqfh3: {label: "上页", functional: false, send: Eisu_toggle, select: bqfh3}
+  Keyboard_bqfh4: {label: "下页", functional: false, send: Eisu_toggle, select: bqfh4}
 
-  Keyboard_bqsy1: {label: "中文", functional: false, send: Eisu_toggle, select: bqfh1, key_text_size: "14"}
-  Keyboard_bqsy2: {label: "英文", functional: false, send: Eisu_toggle, select: bqfh3, key_text_size: "14"}
-  Keyboard_bqsy3: {label: "表情", functional: false, send: Eisu_toggle, select: bqrw1, key_text_size: "14"}
-  Keyboard_bqsy4: {label: "颜文", functional: false, send: Eisu_toggle, select: kao_happy, key_text_size: "14"}
+  Keyboard_bqsy1: {label: "中文", functional: false, send: Eisu_toggle, select: bqfh1}
+  Keyboard_bqsy2: {label: "英文", functional: false, send: Eisu_toggle, select: bqfh3}
+  Keyboard_bqsy3: {label: "表情", functional: false, send: Eisu_toggle, select: bqrw1}
+  Keyboard_bqsy4: {label: "颜文", functional: false, send: Eisu_toggle, select: kao_happy}
 
 #颜文字键盘
   Keyboard_kao: {label: ^_^, functional: false, send: Eisu_toggle, select: kao_happy}
@@ -4156,8 +4181,8 @@ preset_keys:
   Zcj: {label: 单字, functional: false, text: "{Home}{Right}{Right}"}
   Tab: {label: 字词, send: Tab}
   Tab1: {label: Tab, functional: false, send: Tab}
-  space_R: {label: "風二十二键", functional: false, send: Eisu_toggle, select: letter}
-  space_R1: {label: "EN", functional: false, send: Eisu_toggle, select: letter}
+  space_R: {label: "風二十二键", functional: false, send: SWITCH_CHARSET, select: .default}
+  space_R1: {label: "EN", functional: false, send: SWITCH_CHARSET, select: .default}
   space_R2: {label: "中", functional: false, send: Eisu_toggle, select: fbj}
   #符号
   符号: {text: '{Escape}/fh', label: 符号, functional: false}
