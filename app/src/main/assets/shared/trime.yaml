@@ -881,6 +881,7 @@ preset_keys:
   Return2: {label: 回车, send: Return }
   Hide: {label: 隱藏, send: BACK}
   BackSpace: {label: 退格, repeatable: true, send: BackSpace}
+  BackSpace2: {label: 退格, preview: '⇦', repeatable: true, functional: false, slide_delete: true, send: BackSpace}
   space: {repeatable: false, functional: false, send: space}
   space1: {label: 空格, repeatable: false, functional: false, send: space}
   Escape: {label: Esc, send: Escape}
@@ -1724,3 +1725,31 @@ preset_keyboards:
     - {click: space, width: 25}
     - {click: "'", long_click: "?"}
     - {click: Return, long_click: CommitComment, width: 25.5}
+  rime_frost_t9:
+    name: 中文九键
+    width: 25
+    ascii_mode: 0
+    keys:
+      - {click: '1', label: '1', label_symbol: "分词/符号"}
+      - {click: '2', label: ABC, label_symbol: "2"}
+      - {click: '3', label: DEF, label_symbol: "3"}
+      - {click: BackSpace2}
+      - {click: '4', label: GHI, label_symbol: "4"}
+      - {click: '5', label: JKL, label_symbol: "5"}
+      - {click: '6', label: MNO, label_symbol: "6"}
+      - {click: Escape, label: 重输}
+      - {click: '7', label: PQRS, label_symbol: "7"}
+      - {click: '8', label: TUV, label_symbol: "8"}
+      - {click: '9', label: WXYZ, label_symbol: "9"}
+      - {click: Return, composing: Return1}
+      - {click: Keyboard_number, long_click: Menu, width: 20}
+      - {click: ',', label: '，', long_click: '《》{Left}', ascii_long_click: '<>{Left}', width: 15}
+      - {click: space, long_click: Mode_switch, swipe_left: "Left", swipe_right: "Right", swipe_up: Schema_switch, width: 35}
+      - {click: '.', label: '。', width: 15}
+      - {click: Mode_switch, width: 15}
+  english:
+    name: 英文26键
+    __include: /preset_keyboards/letter
+    ascii_mode: 0
+    reset_ascii_mode: true
+    lock: false

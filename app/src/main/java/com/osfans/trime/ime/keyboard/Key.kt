@@ -315,9 +315,13 @@ class Key(
         label.isNotEmpty() &&
             keyAction == click &&
             !keyActions.containsKey(KeyBehavior.ASCII) &&
-            !rime.run { statusCached }.let { it.isAsciiMode || it.isAsciiPunct } -> label
+            KeyAction.useCustomKeyLabel(
+                label,
+                rime.run { statusCached }.isAsciiMode,
+                rime.run { statusCached }.isAsciiPunct,
+            ) -> label
 
-        else -> keyAction!!.getLabel(parent) // 中文狀態顯示標籤
+        else -> keyAction!!.getLabel(parent)
     }
 
     fun getPreviewText(behavior: KeyBehavior): String = when (behavior) {

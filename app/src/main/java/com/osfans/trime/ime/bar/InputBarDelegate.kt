@@ -22,6 +22,7 @@ import androidx.lifecycle.lifecycleScope
 import com.osfans.trime.R
 import com.osfans.trime.core.Candidates
 import com.osfans.trime.core.RimeMessage
+import com.osfans.trime.core.SchemaItem
 import com.osfans.trime.daemon.RimeConnection
 import com.osfans.trime.daemon.launchOnReady
 import com.osfans.trime.data.clip.ClipboardEntity
@@ -381,5 +382,13 @@ class InputBarDelegate(override val di: DI) :
 
     override fun onRimeOptionUpdated(value: RimeMessage.OptionMessage.Data) {
         alwaysUi.updateButtonsStyle(value.option, value.value)
+    }
+
+    override fun onRimeSchemaUpdated(schema: SchemaItem) {
+        // Toolbar labels can depend on the schema (the English
+        // schema's ascii_mode button says 補全/直出, Chinese schemas
+        // say 中/En), and a schema switch may not change any option
+        // value, so re-sync instead of waiting for an option update.
+        syncToolbarOptionStates()
     }
 }

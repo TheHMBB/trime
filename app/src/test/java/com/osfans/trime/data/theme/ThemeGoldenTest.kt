@@ -17,8 +17,9 @@ import io.kotest.matchers.shouldBe
  *
  * - tongwenfeng.trime.yaml: no librime DSL; decodes as-is, covering anchors/aliases
  *   (style values via `*hgap`/`*jpgd4`/...) and flow mappings (`preset_keys`/`keys`).
- * - trime.yaml: two `__include` entries (librime DSL), expanded by [ThemeDslExpander] before
- *   decoding: `letter` inherits /preset_keyboards/default, `scj6` is a copy of cangjie5.
+ * - trime.yaml: three `__include` entries (librime DSL), expanded by [ThemeDslExpander] before
+ *   decoding: `letter` and `english` inherit /preset_keyboards/default (english then
+ *   overrides ascii_mode back to 0 for completion), `scj6` is a copy of cangjie5.
  */
 class ThemeGoldenTest :
     BehaviorSpec({
@@ -54,12 +55,19 @@ class ThemeGoldenTest :
                     enterLabel.default shouldBe "Enter"
                 }
 
-                Then("all 50 preset keyboards are decoded") {
-                    theme.presetKeyboards.size shouldBe 50
+                Then("all 52 preset keyboards are decoded") {
+                    theme.presetKeyboards.size shouldBe 52
                     theme.presetKeyboards shouldContainKey "default"
                     theme.presetKeyboards shouldContainKey "letter"
                     theme.presetKeyboards shouldContainKey "number"
                     theme.presetKeyboards shouldContainKey "bqrw1"
+                    theme.presetKeyboards shouldContainKey "rime_frost_t9"
+                    theme.presetKeyboards shouldContainKey "english"
+                    val english = theme.presetKeyboards.getValue("english")
+                    english.asciiMode shouldBe 0
+                    english.resetAsciiMode shouldBe true
+                    english.keys.size shouldBe
+                        theme.presetKeyboards.getValue("default").keys.size
                 }
 
                 Then("every preset keyboard decodes at least one key") {
@@ -123,24 +131,26 @@ class ThemeGoldenTest :
             }
         }
 
-        Given("the built-in trime.yaml (with its two __include entries expanded)") {
+        Given("the built-in trime.yaml (with its three __include entries expanded)") {
             val theme = ThemeTestSupport.decodeBuiltinTheme("trime.yaml")
 
             When("the whole file is decoded") {
                 Then("color schemes and preset keys are decoded") {
                     theme.presetColorSchemes.size shouldBe 37
-                    theme.presetKeys.size shouldBe 106
+                    theme.presetKeys.size shouldBe 107
                     val brightnessDown = theme.presetKeys.getValue("BRIGHTNESS_DOWN")
                     brightnessDown.label shouldBe "亮度-"
                     brightnessDown.send shouldBe "BRIGHTNESS_DOWN"
                 }
 
-                Then("all 18 plain keyboards are decoded with their keys") {
-                    theme.presetKeyboards.size shouldBe 18
+                Then("all 20 plain keyboards are decoded with their keys") {
+                    theme.presetKeyboards.size shouldBe 20
                     theme.presetKeyboards shouldContainKey "default"
                     theme.presetKeyboards shouldContainKey "qwerty0"
                     theme.presetKeyboards shouldContainKey "cangjie5"
                     theme.presetKeyboards shouldContainKey "array30"
+                    theme.presetKeyboards shouldContainKey "rime_frost_t9"
+                    theme.presetKeyboards shouldContainKey "english"
 
                     val default = theme.presetKeyboards.getValue("default")
                     default.name shouldBe "預設40鍵"

@@ -134,6 +134,15 @@ class KeyAction(
     fun getLabel(keyboard: Keyboard): String {
         ensureLabels()
         if (states.isNotEmpty() && toggle.isNotEmpty()) {
+            // In the bundled English schema ascii_mode switches between
+            // English completion and raw letters, not Chinese/English,
+            // so label the key by that instead of the preset's
+            // 中文/西文 states, which read as a language switch.
+            englishModeSwitchLabel(
+                rime.run { statusCached }.schemaId,
+                toggle,
+                rime.run { getRuntimeOption(toggle) },
+            )?.let { return it }
             return states[if (rime.run { getRuntimeOption(toggle) }) 1 else 0]
         }
         if (keyboard.isOnlyShiftOn) {
@@ -243,6 +252,26 @@ class KeyAction(
 
     companion object {
         private val BRACED_PATTERN = Regex("""\{[^{}]+\}""")
+
+        // A theme's custom key label is hidden in ASCII modes so
+        // punctuation keys can show their ASCII glyph (， -> ,), but
+        // letter labels (the ABC/DEF groups on a T9 keyboard) describe
+        // the key itself and must stay visible in every mode.
+        internal fun useCustomKeyLabel(
+            label: String,
+            asciiMode: Boolean,
+            asciiPunct: Boolean,
+        ): Boolean = label.all { it.isLetter() } || (!asciiMode && !asciiPunct)
+
+        internal fun englishModeSwitchLabel(
+            schemaId: String,
+            toggle: String,
+            asciiMode: Boolean,
+        ): String? = when {
+            schemaId != "english" || toggle != "ascii_mode" -> null
+            asciiMode -> "直出"
+            else -> "補全"
+        }
 
         fun getModifierKeyOnMask(keycode: Int): Int = when (keycode) {
             KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.KEYCODE_SHIFT_RIGHT -> KeyEvent.META_SHIFT_ON

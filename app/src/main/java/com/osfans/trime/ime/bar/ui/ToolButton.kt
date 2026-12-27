@@ -18,10 +18,12 @@ import androidx.annotation.DrawableRes
 import androidx.core.view.isVisible
 import com.mikepenz.iconics.IconicsDrawable
 import com.mikepenz.iconics.utils.sizeDp
+import com.osfans.trime.daemon.RimeDaemon
 import com.osfans.trime.data.theme.ThemeScope
 import com.osfans.trime.data.theme.model.ToolBar
 import com.osfans.trime.ime.core.AutoScaleTextView
 import com.osfans.trime.ime.keyboard.GestureFrame
+import com.osfans.trime.ime.keyboard.KeyAction
 import com.osfans.trime.ime.keyboard.KeyboardPage
 import com.osfans.trime.util.styledFloat
 import splitties.dimensions.dp
@@ -182,6 +184,9 @@ class ToolButton(context: Context, private val scope: ThemeScope) : GestureFrame
     fun updateStyle(option: String, enabled: Boolean) {
         if (option == this.option) {
             optionEnabled = enabled
+            // Refresh even when the option value did not change: a
+            // schema switch can change what the label should say.
+            updateContent()
         }
     }
 
@@ -209,7 +214,13 @@ class ToolButton(context: Context, private val scope: ThemeScope) : GestureFrame
 
     private fun updateContent() {
         val style = if (option != null && optionStyles.size == 2) {
-            optionStyles[if (optionEnabled) 1 else 0]
+            // In the bundled English schema ascii_mode is completion
+            // vs raw letters, not Chinese vs English, so the toolbar
+            // button says 補全/直出 like the keyboard key does.
+            val schemaId = RimeDaemon.getFirstConnectionOrNull()
+                ?.run { statusCached }?.schemaId.orEmpty()
+            KeyAction.englishModeSwitchLabel(schemaId, option!!, optionEnabled)
+                ?: optionStyles[if (optionEnabled) 1 else 0]
         } else {
             singleStyle
         }
