@@ -24,8 +24,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ### Fork 新增功能
 
-- **開箱即用**：首次啟動且用戶目錄沒有方案時，自動種入五筆86（含 z 拼音反查、增廣字符集默認開）與白霜拼音（精簡版），方案列表已排好，不用自己拷文件；已有配置的用戶不受影響，種子永不覆蓋已有文件。五筆·簡入繁出文件一併帶上，默認不啟用，可在方案頁自行添加。
-- **詞庫自動更新**（默認關）：按間隔（每天/3 天/每週/每月）下載詞庫並靜默重新部署；默認訂閱 [Wubi-Dictionary](https://github.com/TheHMBB/Wubi-Dictionary) 的五筆補充詞庫並強制簽名驗證，也可填自定義 https 詞庫地址並給詞庫起名。總閘關閉時定時任務取消、相關設置變灰，後台完全靜默。
+- **開箱即用**：首次啟動且用戶目錄沒有方案時，自動種入五筆86（含 z 拼音反查、增廣字符集默認開）、白霜拼音 26 鍵與九鍵（精簡版）和專門的英文 26 鍵方案（單詞補全、自動空格、emoji 候選，默認不啟用），方案列表已排好，不用自己拷文件；已有配置的用戶不受影響，種子永不覆蓋已有文件。五筆•簡入繁出文件一併帶上，默認不啟用，可在方案頁自行添加。
+- **詞庫自動更新**（默認關）：按間隔（每天/3 天/每週/每月）下載詞庫並靜默重新部署；內置詞庫（[Wubi-Dictionary](https://github.com/TheHMBB/Wubi-Dictionary) 的五筆補充詞庫與白霜拼音詞庫）經簽名清單更新並強制簽名驗證，只更新已啟用方案用到的詞庫；也可另外添加自定義 https 詞庫地址並給詞庫起名。總閘關閉時定時任務取消、相關設置變灰，後台完全靜默。
+- **emoji 候選**：五筆或英文打出詞時附帶 emoji 候選（如「高興」、happy），每個方案可單獨開關。
 - **詞庫管理**：列出已安裝詞庫及狀態（主詞表/被引用/未引用），一鍵引用、取消引用、移到回收站（30 天自動清理），不用手改 YAML。
 - **圖片剪貼板與截圖暫存**（截圖暫存默認關）：複製圖片或截圖後，建議條帶縮略圖一鍵貼圖，剪貼板頁雙列瓷磚顯示。
 - **空格滑動移光標**：空格鍵上自由滑動上下左右移動光標，長按仍切換方案。
@@ -45,6 +46,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 - wubi86_frost 五筆補充詞庫：由白霜詞頻轉換生成（GPL-3.0），見 [Wubi-Dictionary](https://github.com/TheHMBB/Wubi-Dictionary)
 - 遍黑體 Plangothic 子集字體（`fonts/`，僅含內置詞庫出現的擴展區字）：SIL Open Font License 1.1
 - pinyin_simp 詞庫：Rime 社群（LGPL），含合併讀音擴充
+- 英文詞頻：[FrequencyWords](https://github.com/hermitdave/FrequencyWords)（CC BY-SA 4.0，數據源自 OpenSubtitles）
+- 英文 emoji 關鍵詞：[emojilib](https://github.com/muan/emojilib)（MIT）
 
 ## 下載
 

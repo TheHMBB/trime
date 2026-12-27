@@ -26,8 +26,9 @@ This repository is a fork of [osfans/trime](https://github.com/osfans/trime). It
 
 ### Fork additions
 
-- **Works out of the box**: on first launch, if the user data directory has no schema yet, Wubi86 (with `z` pinyin reverse lookup and the extended charset on by default) and Rime Frost pinyin (trimmed) are seeded automatically with the schema list ready — no manual file copying. Existing configurations are never touched; the seed never overwrites existing files. Wubi Simplified-to-Traditional files are included but not enabled by default.
-- **Automatic dictionary updates** (off by default): downloads a dictionary on a schedule (daily / 3 days / weekly / monthly) and redeploys silently. The default subscription is the Wubi supplement dictionary from [Wubi-Dictionary](https://github.com/TheHMBB/Wubi-Dictionary) with mandatory signature verification; a custom https dictionary URL and a display name are also supported. With the master switch off, the scheduled job is cancelled and related settings are greyed out — fully silent in the background.
+- **Works out of the box**: on first launch, if the user data directory has no schema yet, Wubi86 (with `z` pinyin reverse lookup and the extended charset on by default), Rime Frost pinyin 26-key and 9-key (trimmed), and a dedicated English 26-key schema (word completion, automatic spacing, emoji candidates; not enabled by default) are seeded automatically with the schema list ready — no manual file copying. Existing configurations are never touched; the seed never overwrites existing files. Wubi Simplified-to-Traditional files are included but not enabled by default.
+- **Automatic dictionary updates** (off by default): downloads dictionaries on a schedule (daily / 3 days / weekly / monthly) and redeploys silently. Bundled dictionaries (the Wubi supplement and the Rime Frost pinyin dictionaries from [Wubi-Dictionary](https://github.com/TheHMBB/Wubi-Dictionary)) update via a signed manifest with mandatory signature verification, scoped to the schemas you have enabled; custom https dictionary URLs with display names can be added on top. With the master switch off, the scheduled job is cancelled and related settings are greyed out — fully silent in the background.
+- **Emoji candidates**: typing a word in Wubi or English also offers emoji candidates (e.g. 高兴 / happy), with an on/off switch per schema.
 - **Dictionary management**: lists installed dictionaries with their status (main / referenced / unreferenced); reference, unreference, or trash them (auto-purged after 30 days) without hand-editing YAML.
 - **Image clipboard & screenshot staging** (screenshot staging off by default): copied images and screenshots appear in the suggestion bar with a thumbnail for one-tap pasting; the clipboard page shows a two-column tile grid.
 - **Space-bar cursor swipe**: swipe freely on the space bar to move the cursor in any direction; long-press still switches schema.
@@ -47,6 +48,8 @@ Third-party resources in the first-run seed (also documented in `SEED_LICENSES.t
 - wubi86_frost supplement dictionary: generated from Rime Frost word frequencies (GPL-3.0), see [Wubi-Dictionary](https://github.com/TheHMBB/Wubi-Dictionary)
 - Plangothic subset fonts (`fonts/`, extension-plane characters appearing in the bundled dictionaries only): SIL Open Font License 1.1
 - pinyin_simp dictionary: Rime community (LGPL) with merged readings
+- English word frequencies: [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (CC BY-SA 4.0, data from OpenSubtitles)
+- English emoji keywords: [emojilib](https://github.com/muan/emojilib) (MIT)
 
 ## Download
 
