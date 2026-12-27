@@ -186,6 +186,26 @@ configurations {
 // them before every build so local packages are correct on any platform.
 val syncSharedRimeAssets =
     tasks.register<Copy>("syncSharedRimeAssets") {
+        // The destinations are symlinks pointing at these very sources, so
+        // a plain copy sees identical content and skips, and CI then
+        // packages the symlinks as empty files, breaking deployment on
+        // fresh installs. Delete the links first so real files land.
+        doFirst {
+            val shared = file("src/main/assets/shared")
+            listOf(
+                "default.yaml",
+                "key_bindings.yaml",
+                "punctuation.yaml",
+                "symbols.yaml",
+                "pinyin_simp.custom.yaml",
+                "pinyin_simp.dict.yaml",
+                "pinyin_simp.schema.yaml",
+            ).forEach { shared.resolve(it).delete() }
+            check(file("data/rime/prelude/default.yaml").length() > 0) {
+                "Submodule app/data/rime/prelude is missing; " +
+                    "run git submodule update --init"
+            }
+        }
         from("data/rime/prelude") {
             include("default.yaml", "key_bindings.yaml", "punctuation.yaml", "symbols.yaml")
         }
@@ -196,6 +216,23 @@ val syncSharedRimeAssets =
             include("pinyin_simp.dict.yaml", "pinyin_simp.schema.yaml")
         }
         into("src/main/assets/shared")
+        doLast {
+            val shared = file("src/main/assets/shared")
+            val names = listOf(
+                "default.yaml",
+                "key_bindings.yaml",
+                "punctuation.yaml",
+                "symbols.yaml",
+                "pinyin_simp.custom.yaml",
+                "pinyin_simp.dict.yaml",
+                "pinyin_simp.schema.yaml",
+            )
+            val empty = names.filter { shared.resolve(it).length() == 0L }
+            check(empty.isEmpty()) {
+                "Shared Rime assets are empty after sync: $empty " +
+                    "(submodule data/rime missing or copy sources wrong)"
+            }
+        }
     }
 
 tasks.named("preBuild") {
