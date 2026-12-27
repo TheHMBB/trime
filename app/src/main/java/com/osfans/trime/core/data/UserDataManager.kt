@@ -134,12 +134,85 @@ object UserDataManager {
         val custom = File(userDataDir, DEFAULT_CUSTOM_FILE_NAME)
         if (!custom.exists()) {
             // Fresh install: seed bundled Wubi86 + Rime Frost schemas
-            // (the seed carries its own default.custom.yaml).
+            // (the seed carries its own default.custom.yaml). This must run
+            // before the top-up below: topped-up schema files would make
+            // the dir look non-empty and the seed would be skipped.
             if (SeedData.seedIfEmpty(userDataDir)) return
         }
+        SeedData.ensureBundledSchemas(userDataDir)
         if (!custom.exists() && custom.createNewFile()) {
             custom.writeText(SCHEMA_LIST_CUSTOM_PATCH.trimIndent())
         }
+    }
+
+    /**
+     * Removes schema_list entries whose schema file no longer exists.
+     *
+     * Deleting a schema file by hand leaves the enabled list pointing at a
+     * missing file, and librime then fails the whole deployment; if the
+     * deleted schema was the active one, the keyboard is left schemaless.
+     * Called before redeploying: dead entries are dropped (original kept as
+     * .bak), their compiled build output is removed, and a dead
+     * previously_selected_schema falls back to the first remaining schema.
+     * Returns the removed schema ids.
+     */
+    fun cleanupStaleSchemas(): List<String> {
+        val custom = File(userDataDir, DEFAULT_CUSTOM_FILE_NAME)
+        if (!custom.exists()) return emptyList()
+        return runCatching {
+            val lines = custom.readLines()
+            val entryPattern = Regex("""^\s*-\s*\{?\s*schema:\s*([A-Za-z0-9_.-]+)""")
+            val ids = lines.mapNotNull { entryPattern.find(it)?.groupValues?.get(1) }
+            fun sourceExists(id: String): Boolean = File(userDataDir, "$id.schema.yaml").exists() ||
+                File(DataManager.sharedDataDir, "$id.schema.yaml").exists()
+            val dead = ids.filter { !sourceExists(it) }
+            // Sweep orphaned compiled schemas too: a schema removed from
+            // the list by hand (or deleted before this cleanup existed)
+            // leaves build/<id>.schema.yaml behind forever. Keep anything
+            // whose source exists in the user dir, the shared dir, or the
+            // prebuilt dir shipped with the app.
+            File(userDataDir, "build").listFiles()
+                ?.filter { it.isFile && it.name.endsWith(".schema.yaml") }
+                ?.forEach { built ->
+                    val id = built.name.removeSuffix(".schema.yaml")
+                    val keep = sourceExists(id) ||
+                        File(DataManager.prebuiltDataDir, built.name).exists()
+                    if (!keep && built.delete()) {
+                        Timber.w("Removed orphaned build artifact: %s", built.name)
+                    }
+                }
+            if (dead.isEmpty()) return@runCatching emptyList()
+            val remaining = ids - dead.toSet()
+            // Never leave the user with no schema at all.
+            if (remaining.isEmpty()) return@runCatching emptyList()
+            custom.copyTo(File(userDataDir, "$DEFAULT_CUSTOM_FILE_NAME.bak"), overwrite = true)
+            val kept = lines.filter { line ->
+                val id = entryPattern.find(line)?.groupValues?.get(1)
+                id == null || id !in dead
+            }
+            custom.writeText(kept.joinToString("\n") + "\n")
+            dead.forEach { id ->
+                File(userDataDir, "build/$id.schema.yaml").delete()
+            }
+            val userYaml = File(userDataDir, "user.yaml")
+            if (userYaml.exists()) {
+                val text = userYaml.readText()
+                val selected = Regex("""previously_selected_schema:\s*(\S+)""")
+                    .find(text)?.groupValues?.get(1)
+                if (selected != null && selected in dead) {
+                    userYaml.writeText(
+                        text.replace(
+                            Regex("""previously_selected_schema:\s*\S+"""),
+                            "previously_selected_schema: ${remaining.first()}",
+                        ),
+                    )
+                }
+            }
+            Timber.w("Removed stale schema entries: %s", dead)
+            dead
+        }.onFailure {
+            Timber.w(it, "Failed to clean up stale schemas")
+        }.getOrDefault(emptyList())
     }
 
     /**

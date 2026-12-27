@@ -92,26 +92,52 @@ class SchemaListUi(
             shouldShowFab = true
             fab.show()
             fab.setOnClickListener {
-                val items = source.map { it.name }.toTypedArray()
-                val checked = BooleanArray(items.size) { false }
-                AlertDialog
-                    .Builder(ctx)
-                    .setTitle(R.string.enable_schemata)
-                    .setMultiChoiceItems(items, checked) { _, which, isChecked ->
-                        checked[which] = isChecked
-                    }
-                    .setPositiveButton(android.R.string.ok) { _, _ ->
-                        val collection = source.filterIndexed { index, _ -> checked[index] }
-                        if (collection.isEmpty()) return@setPositiveButton
-                        if (collection.size == 1) {
-                            adapter.add(collection[0])
-                        } else {
-                            adapter.addAll(collection)
-                        }
-                    }.setNegativeButton(android.R.string.cancel, null)
-                    .show()
+                showEnableDialog(source.toList(), showAll = false, checkedIds = emptySet())
             }
         }
+    }
+
+    // Tool schemata only serve as dependencies of a main schema (aux-code
+    // lookup, English mixing, radical reverse lookup, pinyin reverse lookup
+    // for Wubi). Hide them from the enable dialog by default so new users
+    // are not confused, but keep a "show all" entry so anyone can still
+    // enable them standalone. Already-enabled schemata are unaffected.
+    private fun showEnableDialog(
+        source: List<SchemaItem>,
+        showAll: Boolean,
+        checkedIds: Set<String>,
+    ) {
+        val hidden = ToolSchemata.hiddenIds()
+        val main = source.filter { it.id !in hidden }
+        val visible = if (showAll || main.isEmpty()) source else main
+        val items = visible.map { it.name }.toTypedArray()
+        val checked = BooleanArray(items.size) { visible[it].id in checkedIds }
+        val builder =
+            AlertDialog
+                .Builder(ctx)
+                .setTitle(R.string.enable_schemata)
+                .setMultiChoiceItems(items, checked) { _, which, isChecked ->
+                    checked[which] = isChecked
+                }.setPositiveButton(android.R.string.ok) { _, _ ->
+                    val collection = visible.filterIndexed { index, _ -> checked[index] }
+                    if (collection.isEmpty()) return@setPositiveButton
+                    if (collection.size == 1) {
+                        adapter.add(collection[0])
+                    } else {
+                        adapter.addAll(collection)
+                    }
+                }.setNegativeButton(android.R.string.cancel, null)
+        if (!showAll && main.isNotEmpty() && main.size < source.size) {
+            builder.setNeutralButton(R.string.show_all_schemata) { _, _ ->
+                val selected =
+                    visible
+                        .filterIndexed { index, _ -> checked[index] }
+                        .map { it.id }
+                        .toSet()
+                showEnableDialog(source, showAll = true, checkedIds = selected)
+            }
+        }
+        builder.show()
     }
 
     val adapter =
