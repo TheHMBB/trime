@@ -24,6 +24,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import timber.log.Timber
+import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.time.Duration.Companion.minutes
 
@@ -123,8 +124,14 @@ class Rime :
         getCurrentRimeSchema() == ".default" // 無方案
     }
 
-    override suspend fun deploy() = lock.withLock {
+    override suspend fun deploy(): Boolean = lock.withLock {
         UserDataManager.sync()
+        // A schema file deleted by hand must not fail the whole deployment:
+        // drop dead schema_list entries before librime reads them.
+        val staleRemoved = UserDataManager.cleanupStaleSchemas()
+        if (staleRemoved.isNotEmpty()) {
+            Timber.w("Cleaned stale schemas before deploy: %s", staleRemoved)
+        }
         val deployFinished = CompletableDeferred<Boolean>()
         val deployHandler: (RimeMessage<*>) -> Unit = { message ->
             if (message is RimeMessage.DeployMessage) {
@@ -143,6 +150,7 @@ class Rime :
         }
         registerRimeMessageHandler(deployHandler)
         var engineRunning = false
+        var deploySucceeded = false
         try {
             withRimeContext {
                 exitRimeAndDropSessions()
@@ -157,11 +165,47 @@ class Rime :
                 }
             // A failed deploy is reported through the deploy notification
             // (which opens the log page); it must not crash the app.
+            deploySucceeded = success
             if (!success) Timber.e("Rime deploy failed")
+            writeDeployDiagnostic(success)
+            // Push the cleaned schema list back to the external tree so the
+            // dead entries do not return on the next sync.
+            if (staleRemoved.isNotEmpty()) UserDataManager.sync()
         } finally {
             if (engineRunning) withRimeContext { restoreRequestedSession() }
             unregisterRimeMessageHandler(deployHandler)
         }
+        deploySucceeded
+    }
+
+    /**
+     * Records what deployment actually produced, in plain text next to the
+     * librime logs. A schema can be enabled and selectable yet never compile
+     * (no build/<schema>.schema.yaml), and without this record that failure
+     * is invisible from outside the app.
+     */
+    private fun writeDeployDiagnostic(success: Boolean) {
+        runCatching {
+            val userDir = UserDataManager.userDataDir
+            val logsDir = File(userDir, "logs").apply { mkdirs() }
+            fun listing(dir: File, suffix: String): List<String> = dir.listFiles()
+                ?.filter { it.isFile && it.name.endsWith(suffix) }
+                ?.sortedBy { it.name }
+                ?.map { "${it.name} ${it.length()} ${it.lastModified()}" }
+                .orEmpty()
+            val text = buildString {
+                appendLine("deploy success=$success time=${System.currentTimeMillis()}")
+                appendLine("userDataDir=${userDir.absolutePath}")
+                appendLine("-- schema sources --")
+                listing(userDir, ".schema.yaml").forEach { appendLine(it) }
+                appendLine("-- build outputs --")
+                listing(File(userDir, "build"), "").forEach { appendLine(it) }
+                appendLine("-- logs --")
+                listing(logsDir, "").forEach { appendLine(it) }
+            }
+            File(logsDir, "deploy-diagnostic.txt").writeText(text)
+            Timber.i("Deploy diagnostic written: success=%s", success)
+        }.onFailure { Timber.w(it, "Failed to write deploy diagnostic") }
     }
 
     override suspend fun updateConfig() = withRimeContext {

@@ -54,7 +54,8 @@ interface RimeApi {
     /** Puts back the mode [forceAsciiMode] replaced; false when nothing was forced. */
     suspend fun restoreAsciiMode(): Boolean
 
-    suspend fun deploy()
+    /** Redeploys; false when librime reports the deploy failed. */
+    suspend fun deploy(): Boolean
 
     suspend fun updateConfig()
 

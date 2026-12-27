@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <vector>
@@ -82,6 +83,18 @@ class Rime {
     std::filesystem::create_directories(log_dir, ec);
     pruneOldLogs(log_dir);
     trime_traits.log_dir = log_dir.c_str();
+    trime_traits.min_log_level = 0;
+    // Marker proving the JNI startup path ran and where librime was told
+    // to log; an empty logs folder with no marker means startup never got
+    // here, a marker with no .log files means librime logging itself is
+    // not writing.
+    {
+      std::ofstream marker(log_dir + "/jni-startup.txt", std::ios::app);
+      marker << "startup fullCheck=" << fullCheck << " userDir="
+             << (userDir ? userDir : "(null)") << " sharedDir="
+             << (sharedDir ? sharedDir : "(null)") << " log_dir=" << log_dir
+             << "\n";
+    }
     trime_traits.app_name = "rime.trime";
     trime_traits.distribution_name = "Trime";
     trime_traits.distribution_code_name = "trime";
