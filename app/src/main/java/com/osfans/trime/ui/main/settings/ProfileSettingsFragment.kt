@@ -338,15 +338,41 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                                 getString(R.string.wubi_dict_auto_update_summary)
                             }
                         }
-                        setOnPreferenceChangeListener { _, newValue ->
+                        setOnPreferenceChangeListener { preference, newValue ->
                             val enabled = newValue as Boolean
-                            dictUpdateDependents.forEach { it.isEnabled = enabled }
-                            // Preference value is written after this returns; post to
-                            // reschedule with the new value.
-                            android.os.Handler(android.os.Looper.getMainLooper()).post {
-                                com.osfans.trime.worker.WubiDictUpdateWork.start(ctx)
+                            if (enabled && !wubiDictAutoUpdateEnable.getValue()) {
+                                // Turning updates on spends traffic on
+                                // whatever network is up, mobile data
+                                // included; let the user decide with
+                                // the cost in front of them. Returning
+                                // false keeps the switch off until
+                                // they confirm.
+                                AlertDialog.Builder(ctx)
+                                    .setTitle(R.string.wubi_dict_traffic_title)
+                                    .setMessage(R.string.wubi_dict_traffic_message)
+                                    .setNegativeButton(android.R.string.cancel, null)
+                                    .setPositiveButton(R.string.wubi_dict_traffic_enable) { _, _ ->
+                                        wubiDictAutoUpdateEnable.setValue(true)
+                                        (preference as SwitchPreferenceCompat)
+                                            .isChecked = true
+                                        dictUpdateDependents.forEach {
+                                            it.isEnabled = true
+                                        }
+                                        com.osfans.trime.worker.WubiDictUpdateWork
+                                            .start(ctx)
+                                    }
+                                    .show()
+                                false
+                            } else {
+                                dictUpdateDependents.forEach { it.isEnabled = enabled }
+                                // Preference value is written after this
+                                // returns; post to reschedule with the
+                                // new value.
+                                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                    com.osfans.trime.worker.WubiDictUpdateWork.start(ctx)
+                                }
+                                true
                             }
-                            true
                         }
                     },
                 )
@@ -380,56 +406,17 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                         dictUpdateDependents += this
                         isIconSpaceReserved = false
                         setTitle(R.string.custom_dict_url)
-                        setSummary(R.string.custom_dict_url_summary)
+                        summaryProvider = Preference.SummaryProvider<Preference> {
+                            val entries = com.osfans.trime.worker.CustomDictUrls
+                                .load(prefs).filter { it.enabled }
+                            if (entries.isEmpty()) {
+                                getString(R.string.custom_dict_url_preset_summary)
+                            } else {
+                                getString(R.string.custom_dict_url_count_summary, entries.size)
+                            }
+                        }
                         setOnPreferenceClickListener {
-                            val nameInput = android.widget.EditText(ctx).apply {
-                                hint = getString(R.string.custom_dict_name_hint)
-                                setText(prefs.customDictName.getValue())
-                                setSingleLine()
-                            }
-                            val urlInput = android.widget.EditText(ctx).apply {
-                                hint = getString(R.string.custom_dict_url)
-                                setText(prefs.customDictUrl.getValue())
-                                setSingleLine()
-                            }
-                            val layout = android.widget.LinearLayout(ctx).apply {
-                                orientation = android.widget.LinearLayout.VERTICAL
-                                val pad = (24 * resources.displayMetrics.density).toInt()
-                                setPadding(pad, pad / 2, pad, 0)
-                                addView(
-                                    android.widget.TextView(ctx).apply {
-                                        text = getString(R.string.custom_dict_name)
-                                    },
-                                )
-                                addView(nameInput)
-                                addView(
-                                    android.widget.TextView(ctx).apply {
-                                        text = getString(R.string.custom_dict_url)
-                                    },
-                                )
-                                addView(urlInput)
-                            }
-                            androidx.appcompat.app.AlertDialog.Builder(ctx)
-                                .setTitle(R.string.custom_dict_url)
-                                .setView(layout)
-                                .setPositiveButton(android.R.string.ok) { _, _ ->
-                                    val url = urlInput.text.toString().trim()
-                                    if (url.isNotEmpty() &&
-                                        com.osfans.trime.worker.WubiDictUpdateWork.dictFileName(url) == null
-                                    ) {
-                                        ctx.toast(R.string.custom_dict_url_invalid)
-                                    } else {
-                                        prefs.customDictName.setValue(
-                                            nameInput.text.toString().trim(),
-                                        )
-                                        prefs.customDictUrl.setValue(url)
-                                        android.os.Handler(android.os.Looper.getMainLooper()).post {
-                                            com.osfans.trime.worker.WubiDictUpdateWork.start(ctx)
-                                        }
-                                    }
-                                }
-                                .setNegativeButton(android.R.string.cancel, null)
-                                .show()
+                            showCustomDictUrlsDialog()
                             true
                         }
                     },
@@ -452,7 +439,12 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                         isIconSpaceReserved = false
                         setTitle(R.string.dict_manager)
                         val unreferencedDict = com.osfans.trime.worker.DictImportHelper
-                            .unreferencedDict(prefs.customDictUrl.getValue().trim())
+                            .unreferencedDict(
+                                com.osfans.trime.worker.CustomDictUrls.load(prefs)
+                                    .filter { it.enabled }
+                                    .mapNotNull { it.fileName }
+                                    .toSet(),
+                            )
                         summary = if (unreferencedDict != null) {
                             getString(
                                 R.string.dict_manager_summary_unreferenced,
@@ -530,5 +522,199 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
         if (UserDataManager.useExternalSync() && !UserDataManager.hasExternalAccess()) {
             ctx.toast(R.string.data_path_permission_revoked)
         }
+    }
+
+    /**
+     * Editable table of user-supplied dictionary addresses. Empty
+     * table = built-in preset dictionaries (placeholder text in the
+     * add/edit dialog says so); any enabled row takes precedence.
+     */
+    private fun showCustomDictUrlsDialog() {
+        val ctx = requireContext()
+        val entries = com.osfans.trime.worker.CustomDictUrls.load(prefs)
+            .toMutableList()
+        val container = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            val pad = (24 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad / 2, pad, 0)
+        }
+        val scroll = android.widget.ScrollView(ctx).apply { addView(container) }
+        lateinit var dialog: AlertDialog
+        fun persistAndRefresh() {
+            com.osfans.trime.worker.CustomDictUrls.save(prefs, entries)
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                com.osfans.trime.worker.WubiDictUpdateWork.start(ctx)
+            }
+            renderCustomDictRows(container, entries, ::persistAndRefresh) { index ->
+                showCustomDictEditDialog(entries, index, ::persistAndRefresh)
+            }
+        }
+        renderCustomDictRows(container, entries, ::persistAndRefresh) { index ->
+            showCustomDictEditDialog(entries, index, ::persistAndRefresh)
+        }
+        dialog = AlertDialog.Builder(ctx)
+            .setTitle(R.string.custom_dict_url)
+            .setView(scroll)
+            .setPositiveButton(R.string.custom_dict_url_add) { _, _ -> }
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                showCustomDictEditDialog(entries, -1, ::persistAndRefresh)
+            }
+        }
+        dialog.show()
+    }
+
+    private fun renderCustomDictRows(
+        container: android.widget.LinearLayout,
+        entries: MutableList<com.osfans.trime.worker.CustomDictUrls.Entry>,
+        onChanged: () -> Unit,
+        onEdit: (Int) -> Unit,
+    ) {
+        val ctx = requireContext()
+        container.removeAllViews()
+        if (entries.isEmpty()) {
+            container.addView(
+                android.widget.TextView(ctx).apply {
+                    text = getString(R.string.custom_dict_url_preset_summary)
+                },
+            )
+            return
+        }
+        entries.forEachIndexed { index, entry ->
+            // Two rows per entry: name on its own line so long names
+            // are never squeezed out by the controls below.
+            val block = android.widget.LinearLayout(ctx).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                val pad = (8 * resources.displayMetrics.density).toInt()
+                setPadding(0, pad, 0, pad)
+            }
+            val label = android.widget.TextView(ctx).apply {
+                text = entry.name.ifBlank { entry.fileName ?: entry.url }
+                setSingleLine()
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setOnClickListener { onEdit(index) }
+            }
+            val controls = android.widget.LinearLayout(ctx).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL or
+                    android.view.Gravity.END
+            }
+            val toggle = android.widget.Switch(ctx).apply {
+                isChecked = entry.enabled
+                setOnCheckedChangeListener { _, checked ->
+                    entries[index] = entry.copy(enabled = checked)
+                    onChanged()
+                }
+            }
+            val edit = android.widget.Button(ctx).apply {
+                text = getString(R.string.custom_dict_url_edit)
+                setOnClickListener { onEdit(index) }
+            }
+            val delete = android.widget.Button(ctx).apply {
+                text = getString(R.string.custom_dict_url_delete)
+                setOnClickListener {
+                    // Deleting the address stops future updates
+                    // only; the downloaded file and its reference
+                    // stay until removed in dictionary management.
+                    AlertDialog.Builder(ctx)
+                        .setTitle(R.string.custom_dict_url_delete_title)
+                        .setMessage(R.string.custom_dict_url_delete_message)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(android.R.string.ok) { _, _ ->
+                            entries.removeAt(index)
+                            onChanged()
+                        }
+                        .show()
+                }
+            }
+            controls.addView(
+                android.widget.TextView(ctx).apply {
+                    text = getString(R.string.custom_dict_url_auto_update)
+                },
+            )
+            controls.addView(toggle)
+            controls.addView(edit)
+            controls.addView(delete)
+            block.addView(label)
+            block.addView(controls)
+            container.addView(block)
+        }
+    }
+
+    private fun showCustomDictEditDialog(
+        entries: MutableList<com.osfans.trime.worker.CustomDictUrls.Entry>,
+        index: Int,
+        onChanged: () -> Unit,
+    ) {
+        val ctx = requireContext()
+        val existing = entries.getOrNull(index)
+        val nameInput = android.widget.EditText(ctx).apply {
+            hint = getString(R.string.custom_dict_name_hint)
+            setText(existing?.name.orEmpty())
+            setSingleLine()
+        }
+        val urlInput = android.widget.EditText(ctx).apply {
+            // Placeholder, not a filled value: empty means preset.
+            hint = getString(R.string.custom_dict_url_placeholder)
+            setText(existing?.url.orEmpty())
+            setSingleLine()
+        }
+        val layout = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            val pad = (24 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad / 2, pad, 0)
+            addView(
+                android.widget.TextView(ctx).apply {
+                    text = getString(R.string.custom_dict_name)
+                },
+            )
+            addView(nameInput)
+            addView(
+                android.widget.TextView(ctx).apply {
+                    text = getString(R.string.custom_dict_url)
+                },
+            )
+            addView(urlInput)
+        }
+        AlertDialog.Builder(ctx)
+            .setTitle(R.string.custom_dict_url)
+            .setView(layout)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val url = urlInput.text.toString().trim()
+                val fileName =
+                    com.osfans.trime.worker.WubiDictUpdateWork.dictFileName(url)
+                val duplicate = entries.withIndex().any { (i, other) ->
+                    i != index && other.fileName == fileName
+                }
+                val isProtected = fileName != null &&
+                    com.osfans.trime.worker.WubiDictUpdateWork
+                        .isProtectedDictFileName(
+                            fileName,
+                            com.osfans.trime.core.data.UserDataManager.userDataDir,
+                        )
+                when {
+                    fileName == null -> ctx.toast(R.string.custom_dict_url_invalid)
+
+                    isProtected -> ctx.toast(R.string.custom_dict_url_protected)
+
+                    duplicate -> ctx.toast(R.string.custom_dict_url_duplicate)
+
+                    else -> {
+                        val entry = com.osfans.trime.worker.CustomDictUrls.Entry(
+                            name = nameInput.text.toString().trim(),
+                            url = url,
+                            enabled = existing?.enabled ?: true,
+                            hash = if (existing?.url == url) existing.hash else "",
+                            etag = if (existing?.url == url) existing.etag else "",
+                        )
+                        if (index >= 0) entries[index] = entry else entries += entry
+                        onChanged()
+                    }
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 }

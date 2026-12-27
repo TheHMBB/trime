@@ -397,8 +397,13 @@ class AppPrefs(
             const val LAST_WUBI_DICT_UPDATE_TIME = "last_wubi_dict_update_time"
             const val DICT_UPDATE_INTERVAL_DAYS = "dict_update_interval_days"
             const val CUSTOM_DICT_URL = "custom_dict_url"
+            const val CUSTOM_DICT_URLS = "custom_dict_urls"
             const val CUSTOM_DICT_NAME = "custom_dict_name"
             const val LAST_CUSTOM_DICT_HASH = "last_custom_dict_hash"
+            const val DICT_DEPLOY_PENDING = "dict_deploy_pending"
+            const val LAST_MANIFEST_VERSION = "last_manifest_version"
+            const val LAST_MANIFEST_ISSUED_AT = "last_manifest_issued_at"
+            const val LAST_MANIFEST_HASH = "last_manifest_hash"
         }
 
         val dataStorageMode = enum(R.string.data_storage_mode, DATA_STORAGE_MODE, DataStorageMode.EXTERNAL_SYNC)
@@ -412,9 +417,24 @@ class AppPrefs(
         val lastWubiDictUpdateStatus = bool(LAST_WUBI_DICT_UPDATE_STATUS, false)
         val lastWubiDictUpdateTime = long(LAST_WUBI_DICT_UPDATE_TIME, 0L)
         val dictUpdateIntervalDays = string(DICT_UPDATE_INTERVAL_DAYS, "3")
-        val customDictUrl = string(CUSTOM_DICT_URL, "https://raw.githubusercontent.com/TheHMBB/Wubi-Dictionary/main/wubi86_frost.dict.yaml")
+
+        // Legacy single address; empty means built-in preset. Kept for
+        // one-time migration into the customDictUrls table.
+        val customDictUrl = string(CUSTOM_DICT_URL, "")
+        val customDictUrls = string(CUSTOM_DICT_URLS, "")
         val lastCustomDictHash = string(LAST_CUSTOM_DICT_HASH, "")
         val customDictName = string(CUSTOM_DICT_NAME, "")
+
+        // Set when dictionary files changed but the redeploy has not
+        // succeeded yet, so the next check retries the deploy even
+        // when every file is already up to date.
+        val dictDeployPending = bool(DICT_DEPLOY_PENDING, false)
+
+        // Highest preset manifest accepted so far; an older signed
+        // manifest replayed later is rejected (anti-rollback).
+        val lastManifestVersion = long(LAST_MANIFEST_VERSION, 0L)
+        val lastManifestIssuedAt = long(LAST_MANIFEST_ISSUED_AT, 0L)
+        val lastManifestHash = string(LAST_MANIFEST_HASH, "")
     }
 
     class Clipboard(
