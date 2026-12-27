@@ -32,10 +32,13 @@ import com.osfans.trime.util.createNotificationChannel
 import com.osfans.trime.util.startActivity
 import com.osfans.trime.util.toast
 import io.github.whiredplanck.storageaccess.StorageAccess
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import splitties.systemservices.notificationManager
+import timber.log.Timber
 
 class SetupActivity : FragmentActivity() {
     private lateinit var viewPager: ViewPager2
@@ -51,12 +54,28 @@ class SetupActivity : FragmentActivity() {
             val picked = storageAccess.pickDirectory() ?: return@launch
             runCatching {
                 UserDataManager.persistTreeUri(picked.uri)
-                check(UserDataManager.sync())
+                // A large folder takes a while; finishing the import must
+                // not depend on this page staying alive.
+                check(withContext(NonCancellable) { UserDataManager.sync() })
                 refreshCurrentFragment()
                 updateButtons()
                 toast(R.string.setup__data_path_imported)
                 skipButton.visibility = View.VISIBLE
-            }.onFailure {
+            }.onFailure { e ->
+                // The page can be recreated while a large folder syncs,
+                // cancelling this scope; that is not an import failure and
+                // must not be reported as one (the sync itself continues
+                // on the next deploy).
+                if (e is CancellationException) return@launch
+                Timber.w(e, "Data path import failed")
+                // Logcat is unreadable on some devices; leave the cause in
+                // the user data logs so it can be inspected afterwards.
+                runCatching {
+                    val logDir = UserDataManager.userDataDir.resolve("logs")
+                    logDir.mkdirs()
+                    logDir.resolve("setup-import.log")
+                        .writeText(e.stackTraceToString())
+                }
                 // Keep the picked folder: the user is not forced to pick again, and a folder that
                 // keeps failing makes the deploy path fall back to app-specific storage on its own.
                 refreshCurrentFragment()

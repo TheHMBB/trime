@@ -23,7 +23,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import timber.log.Timber
 import java.io.File
-import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
 import kotlin.math.abs
@@ -290,12 +289,12 @@ object UserDataManager {
 
                 try {
                     syncEntry(path, localMap, remoteMap, oldManifest, newMap, removed)
-                } catch (e: IOException) {
-                    throw e
-                } catch (e: SecurityException) {
-                    throw e
                 } catch (e: Exception) {
-                    Timber.w(e, "Failed to sync $path")
+                    // One bad file (a locked userdb file, an unreadable SAF
+                    // entry) must not abort the whole import: skip it, keep
+                    // the recorded state, and let the rest sync. The next
+                    // sync retries it.
+                    Timber.w(e, "Failed to sync $path, skipping")
                     oldManifest.files[path]?.let { newMap[path] = it }
                 }
             }
@@ -401,8 +400,16 @@ object UserDataManager {
                 var finalRemoteMtime = remoteMtime
                 val takeLocal = when {
                     localChanged && !remoteChanged -> true
+
                     remoteChanged && !localChanged -> false
+
+                    // First sync against a folder the user picked: the
+                    // external side is their existing data and wins, even
+                    // though freshly seeded local files have newer mtimes.
+                    localChanged && remoteChanged && inManifest == null -> false
+
                     localChanged && remoteChanged -> localMtime > remoteMtime
+
                     else -> null
                 }
                 when (takeLocal) {
