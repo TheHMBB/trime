@@ -19,9 +19,11 @@ class ThemePrefs(
         string(
             R.string.selected_theme,
             SELECTED_THEME,
-            // 標準 (tongwenfeng) is the out-of-the-box theme; 預設
-            // (trime) stays available and remains the load fallback.
-            "tongwenfeng",
+            // 標準 (tongwenfeng.trime) is the out-of-the-box theme; 預設
+            // (trime) stays available and remains the load fallback. The
+            // id keeps the .trime suffix: it is the theme file name
+            // without .yaml, as listed by ThemeFilesManager.
+            "tongwenfeng.trime",
             R.string.selected_theme_summary,
         )
 

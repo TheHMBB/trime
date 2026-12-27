@@ -115,12 +115,32 @@ object ThemeManager {
     }
 
     private fun evaluateActiveTheme(): Theme {
+        // Builds before the default was corrected stored "tongwenfeng"
+        // without the .trime suffix, which matches no listed theme.
         val selectedThemeId = prefs.selectedTheme.getValue()
+            .let { if (it == "tongwenfeng") "tongwenfeng.trime" else it }
         val resolvedTheme = getThemeById(selectedThemeId)
         val newTheme = resolvedTheme.theme
         if (resolvedTheme.configId != selectedThemeId) {
-            prefs.selectedTheme.setValue(resolvedTheme.configId)
+            // Logcat is unreadable on some devices; leave the cause in
+            // the user data logs so it can be inspected afterwards.
+            runCatching {
+                val logDir = DataManager.userDataDir.resolve("logs")
+                logDir.mkdirs()
+                logDir.resolve("theme-fallback.log").writeText(
+                    "selected=$selectedThemeId resolved=${resolvedTheme.configId}\n" +
+                        "shared=${DataManager.sharedDataDir} " +
+                        "exists=${DataManager.sharedDataDir.exists()} " +
+                        "files=${DataManager.sharedDataDir.list()?.toList()}\n" +
+                        "user=${DataManager.userDataDir} " +
+                        "files=${DataManager.userDataDir.list()?.toList()}\n",
+                )
+            }
         }
+        // A fallback here is usually transient (first run before deploy, a
+        // theme file still syncing in). Do not write it back over the
+        // selection, or the default theme is lost permanently after one
+        // bad start; the next start retries the selected theme.
         applyTheme(resolvedTheme)
         return newTheme
     }
