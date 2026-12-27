@@ -90,10 +90,10 @@ class Rime {
     // not writing.
     {
       std::ofstream marker(log_dir + "/jni-startup.txt", std::ios::app);
-      marker << "startup fullCheck=" << fullCheck << " userDir="
-             << (userDir ? userDir : "(null)") << " sharedDir="
-             << (sharedDir ? sharedDir : "(null)") << " log_dir=" << log_dir
-             << "\n";
+      marker << "startup fullCheck=" << fullCheck
+             << " userDir=" << (userDir ? userDir : "(null)")
+             << " sharedDir=" << (sharedDir ? sharedDir : "(null)")
+             << " log_dir=" << log_dir << "\n";
     }
     trime_traits.app_name = "rime.trime";
     trime_traits.distribution_name = "Trime";
