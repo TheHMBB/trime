@@ -28,7 +28,7 @@ class ThemeGoldenTest :
 
             When("the whole file is decoded") {
                 Then("theme header and style scalars are preserved") {
-                    theme.name shouldBe "标准"
+                    theme.name shouldBe "同文風"
                     val style = theme.style
                     style.autoCaps shouldBe false
                     style.candidateTextSize shouldBe 18f
@@ -86,6 +86,28 @@ class ThemeGoldenTest :
                     firstKey.longClick shouldBe KeyActionToken.Plain("1")
                     firstKey.keyBackColor shouldBe "bh1"
                     firstKey.keyTextColor shouldBe "th1"
+                }
+
+                Then("paired punctuation keys send full-width in Chinese and half-width in English") {
+                    listOf("default", "letter").forEach { layout ->
+                        val keys = theme.presetKeyboards.getValue(layout).keys
+                        fun key(click: String) = keys.first { it.click == KeyActionToken.Plain(click) }
+                        key("l").longClick shouldBe KeyActionToken.Plain("（）{Left}")
+                        key("l").asciiLongClick shouldBe KeyActionToken.Plain("(){Left}")
+                        key("z").swipeDown shouldBe KeyActionToken.Plain("［］{Left}")
+                        key("z").asciiSwipeDown shouldBe KeyActionToken.Plain("[]{Left}")
+                        key("x").swipeDown shouldBe KeyActionToken.Plain("｛｝{Left}")
+                        key("x").asciiSwipeDown shouldBe KeyActionToken.Plain("{}{Left}")
+                        key(",").longClick shouldBe KeyActionToken.Plain("《》{Left}")
+                        key(",").asciiLongClick shouldBe KeyActionToken.Plain("<>{Left}")
+                    }
+                    val number = theme.presetKeyboards.getValue("number").keys
+                    val braces = number.first { it.click == KeyActionToken.Plain("｛｝{Left}") }
+                    braces.ascii shouldBe KeyActionToken.Plain("{}{Left}")
+                    braces.longClick shouldBe KeyActionToken.Plain("【】{Left}")
+                    braces.asciiLongClick shouldBe KeyActionToken.Plain("[]{Left}")
+                    val parens = number.first { it.click == KeyActionToken.Plain("（）{Left}") }
+                    parens.ascii shouldBe KeyActionToken.Plain("(){Left}")
                 }
 
                 Then("all 46 color schemes are decoded, with the default scheme intact") {

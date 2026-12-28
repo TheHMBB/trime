@@ -6,7 +6,7 @@
 # encoding: utf-8
 
 config_version: "3.0"
-name: 預設 #方案名稱
+name: 經典原版 #方案名稱
 author: osfans #作者資訊
 
 style:
@@ -1142,8 +1142,8 @@ preset_keyboards:
     - {click: 'd', long_click: '-', swipe_down: '_'}
     - {click: 'f', long_click: '+', swipe_down: '='}
     - {click: 'g', long_click: '\', swipe_down: '|'}
-    - {click: 'h', long_click: '[]{Left}', swipe_left: '[', swipe_right: ']'}
-    - {click: 'j', long_click: '{}{Left}', swipe_left: '{', swipe_right: '}'}
+    - {click: 'h', long_click: '［］{Left}', ascii_long_click: '[]{Left}', swipe_left: '[', swipe_right: ']'}
+    - {click: 'j', long_click: '｛｝{Left}', ascii_long_click: '{}{Left}', swipe_left: '{', swipe_right: '}'}
     - {click: 'k', long_click: '"'}
     - {click: 'l', long_click: "'"}
     - {click: ';', long_click: ':'}
@@ -1188,7 +1188,7 @@ preset_keyboards:
     - {click: 'y', long_click: '^', swipe_up: 6}
     - {click: 'u', long_click: '&', swipe_up: 7}
     - {click: 'i', long_click: '*', swipe_up: 8}
-    - {click: 'o', long_click: '(){Left}', swipe_up: 9}
+    - {click: 'o', long_click: '（）{Left}', ascii_long_click: '(){Left}', swipe_up: 9}
     - {click: 'p', long_click: 'Hide', swipe_up: 0}
     - {width: 5}
     - {click: 'a', long_click: select_all, swipe_left: Left, swipe_right: Right, swipe_up: Up, swipe_down: Down}
@@ -1196,8 +1196,8 @@ preset_keyboards:
     - {click: 'd', long_click: '-', swipe_down: '_'}
     - {click: 'f', long_click: '+', swipe_down: '='}
     - {click: 'g', long_click: '\', swipe_down: '|'}
-    - {click: 'h', long_click: '[]{Left}', swipe_left: '[', swipe_right: ']'}
-    - {click: 'j', long_click: '{}{Left}', swipe_left: '{', swipe_right: '}'}
+    - {click: 'h', long_click: '［］{Left}', ascii_long_click: '[]{Left}', swipe_left: '[', swipe_right: ']'}
+    - {click: 'j', long_click: '｛｝{Left}', ascii_long_click: '{}{Left}', swipe_left: '{', swipe_right: '}'}
     - {click: 'k', long_click: ':'}
     - {click: 'l', long_click: ';'}
     - {width: 5}
