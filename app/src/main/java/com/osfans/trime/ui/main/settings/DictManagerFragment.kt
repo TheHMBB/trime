@@ -189,7 +189,12 @@ class DictManagerFragment : PaddingPreferenceFragment() {
         // autoUpdated only means "this file is the update target"; the label
         // must also respect the master switch, or it claims updates are
         // running while the switch is off.
-        if (info.autoUpdated && prefs.wubiDictAutoUpdate.getValue()) {
+        if (info.autoUpdated && prefs.wubiDictAutoUpdate.getValue() &&
+            (
+                prefs.presetDictUpdate.getValue() ||
+                    com.osfans.trime.worker.CustomDictUrls.load(prefs).none { it.enabled }
+                )
+        ) {
             extras += getString(R.string.dict_manager_auto_update)
         }
         return if (extras.isEmpty()) base else base + " · " + extras.joinToString(" · ")
@@ -445,7 +450,12 @@ class DictManagerFragment : PaddingPreferenceFragment() {
                 ),
             )
         }
-        if (info.autoUpdated && prefs.wubiDictAutoUpdate.getValue()) {
+        if (info.autoUpdated && prefs.wubiDictAutoUpdate.getValue() &&
+            (
+                prefs.presetDictUpdate.getValue() ||
+                    com.osfans.trime.worker.CustomDictUrls.load(prefs).none { it.enabled }
+                )
+        ) {
             message.append("\n\n").append(getString(R.string.dict_manager_delete_auto_warning))
         }
         AlertDialog.Builder(ctx)

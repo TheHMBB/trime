@@ -65,11 +65,23 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
     /** Same live-refresh treatment for the auto-update switch row. */
     private var dictAutoUpdatePreference: SwitchPreferenceCompat? = null
 
+    /**
+     * "Also update built-in dictionaries" switch; only shown
+     * while a custom address is enabled, because that is the
+     * only setup where turning the preset off still leaves
+     * something updating.
+     */
+    private var presetDictUpdatePreference: SwitchPreferenceCompat? = null
+
     private fun customDictUrlSummaryText(): String {
         val count = com.osfans.trime.worker.CustomDictUrls
             .load(prefs).count { it.enabled }
         if (count > 0) {
-            return getString(R.string.custom_dict_url_count_summary, count)
+            return if (prefs.presetDictUpdate.getValue()) {
+                getString(R.string.custom_dict_url_count_summary, count)
+            } else {
+                getString(R.string.custom_dict_url_count_preset_off_summary, count)
+            }
         }
         // Name only the groups that would actually update, from
         // the same scope decision the update itself makes.
@@ -94,6 +106,8 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
     private fun refreshCustomDictUrlSummary() {
         customDictUrlPreference?.summary = customDictUrlSummaryText()
         dictAutoUpdatePreference?.summary = dictAutoUpdateSummaryText()
+        presetDictUpdatePreference?.isVisible =
+            com.osfans.trime.worker.CustomDictUrls.load(prefs).any { it.enabled }
     }
 
     private fun dictAutoUpdateSummaryText(): String = if (wubiDictAutoUpdateEnable.getValue() && lastWubiDictUpdateTime != 0L) {
@@ -126,7 +140,11 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
             com.osfans.trime.core.data.UserDataManager.userDataDir,
             emptySet(),
         )
-        if (scope.wubi || scope.pinyin) {
+        val customEnabled = com.osfans.trime.worker.CustomDictUrls
+            .load(prefs).any { it.enabled }
+        if ((scope.wubi || scope.pinyin) && summary.preset != null &&
+            (prefs.presetDictUpdate.getValue() || !customEnabled)
+        ) {
             lines += getString(
                 R.string.wubi_dict_summary_preset_line,
                 getString(
@@ -142,6 +160,8 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
 
                         WubiDictUpdateWork.Outcome.FAILED ->
                             R.string.wubi_dict_summary_preset_failed
+
+                        null -> R.string.wubi_dict_summary_preset_up_to_date
                     },
                 ),
             )
@@ -585,6 +605,26 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                         customDictUrlPreference = this
                         setOnPreferenceClickListener {
                             showCustomDictUrlsDialog()
+                            true
+                        }
+                    },
+                )
+                addPreference(
+                    SwitchPreferenceCompat(ctx).apply {
+                        key = AppPrefs.Profile.PRESET_DICT_UPDATE
+                        isEnabled = wubiDictAutoUpdateEnable.getValue()
+                        dictUpdateDependents += this
+                        isIconSpaceReserved = false
+                        isVisible = com.osfans.trime.worker.CustomDictUrls
+                            .load(prefs).any { it.enabled }
+                        setTitle(R.string.preset_dict_update)
+                        setSummary(R.string.preset_dict_update_summary)
+                        setDefaultValue(true)
+                        presetDictUpdatePreference = this
+                        setOnPreferenceChangeListener { _, _ ->
+                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                refreshCustomDictUrlSummary()
+                            }
                             true
                         }
                     },

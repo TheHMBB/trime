@@ -34,6 +34,17 @@ class DictUpdateSummaryTest :
                     ) shouldBe summary
                 }
 
+                then("skipped preset survives the round trip") {
+                    val summary = WubiDictUpdateWork.RunSummary(
+                        preset = null,
+                        custom = WubiDictUpdateWork.CustomOutcomeCounts(upToDate = 1),
+                        deployFailed = false,
+                    )
+                    WubiDictUpdateWork.decodeSummary(
+                        WubiDictUpdateWork.encodeSummary(summary),
+                    ) shouldBe summary
+                }
+
                 then("garbage decodes to null instead of crashing settings") {
                     WubiDictUpdateWork.decodeSummary("") shouldBe null
                     WubiDictUpdateWork.decodeSummary("v1|NOPE|-|0") shouldBe null
@@ -60,6 +71,16 @@ class DictUpdateSummaryTest :
                             deployFailed = false,
                         ),
                     ) shouldBe false
+                }
+
+                then("skipped preset with custom up to date collapses") {
+                    WubiDictUpdateWork.allUpToDate(
+                        WubiDictUpdateWork.RunSummary(
+                            null,
+                            WubiDictUpdateWork.CustomOutcomeCounts(upToDate = 1),
+                            deployFailed = false,
+                        ),
+                    ) shouldBe true
                 }
 
                 then("a pending deploy failure does not collapse") {

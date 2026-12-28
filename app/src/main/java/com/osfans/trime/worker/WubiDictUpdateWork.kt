@@ -115,10 +115,12 @@ class WubiDictUpdateWork(
             return applicationContext.getString(R.string.wubi_dict_up_to_date)
         }
         val lines = mutableListOf<String>()
-        lines += applicationContext.getString(
-            R.string.wubi_dict_preset_line,
-            presetOutcomeText(summary),
-        )
+        if (summary.preset != null) {
+            lines += applicationContext.getString(
+                R.string.wubi_dict_preset_line,
+                presetOutcomeText(summary),
+            )
+        }
         summary.custom?.let { counts ->
             lines += applicationContext.getString(
                 R.string.wubi_dict_custom_line,
@@ -133,6 +135,8 @@ class WubiDictUpdateWork(
 
     private fun presetOutcomeText(summary: RunSummary): String = applicationContext.getString(
         when (summary.preset) {
+            null -> R.string.wubi_dict_outcome_up_to_date
+
             Outcome.UPDATED ->
                 if (summary.deployFailed) {
                     R.string.wubi_dict_outcome_downloaded
@@ -228,31 +232,39 @@ class WubiDictUpdateWork(
             val downloadStartMs = SystemClock.elapsedRealtime()
             val downloadDeadlineMs = downloadStartMs + DOWNLOAD_BUDGET_MS
             var failures = 0
-            var presetOutcome = Outcome.FAILED
+            var presetOutcome: Outcome? = Outcome.FAILED
             var customCounts: CustomOutcomeCounts? = null
             val customEntries = CustomDictUrls.load(prefs).filter { it.enabled }
             val customFileNames = customEntries.mapNotNull { it.fileName }.toSet()
-            // The built-in preset always updates while the master
-            // switch is on; custom addresses are supplements, not a
+            // The built-in preset updates while the master switch
+            // is on; custom addresses are supplements, not a
             // replacement. The one overlap is a custom row targeting
             // a preset file itself (wubi86_frost): that file is the
             // user's choice and the preset leaves it alone. Neither
             // flow touches import_tables, so references the user set
-            // up are never rewritten by an update.
-            try {
-                presetOutcome = updatePreset(
-                    customFileNames,
-                    presetDeadlineMs(
-                        downloadStartMs,
-                        DOWNLOAD_BUDGET_MS,
-                        customEntries.isNotEmpty(),
-                    ),
-                )
-            } catch (e: Exception) {
-                failures++
-                presetOutcome = Outcome.FAILED
-                writeFailureLog(e)
-                Timber.e(e, "Preset dictionary update failed")
+            // up are never rewritten by an update. Users whose
+            // network cannot reach GitHub may turn the preset off
+            // and keep only their own addresses; that choice is
+            // honoured only while a custom address is enabled, so
+            // it can never leave nothing updating at all.
+            if (prefs.presetDictUpdate.getValue() || customEntries.isEmpty()) {
+                try {
+                    presetOutcome = updatePreset(
+                        customFileNames,
+                        presetDeadlineMs(
+                            downloadStartMs,
+                            DOWNLOAD_BUDGET_MS,
+                            customEntries.isNotEmpty(),
+                        ),
+                    )
+                } catch (e: Exception) {
+                    failures++
+                    presetOutcome = Outcome.FAILED
+                    writeFailureLog(e)
+                    Timber.e(e, "Preset dictionary update failed")
+                }
+            } else {
+                presetOutcome = null
             }
             if (customEntries.isNotEmpty()) {
                 var counts = CustomOutcomeCounts()
@@ -373,9 +385,11 @@ class WubiDictUpdateWork(
      * What one run did, per source. [custom] is null when no custom
      * address is enabled, so display code can leave that line out
      * instead of reporting on a source the user never configured.
+     * [preset] is null when the user turned built-in updates off
+     * in favour of their own addresses.
      */
     data class RunSummary(
-        val preset: Outcome,
+        val preset: Outcome?,
         val custom: CustomOutcomeCounts?,
         val deployFailed: Boolean,
     )
@@ -792,7 +806,7 @@ class WubiDictUpdateWork(
 
         /** True when nothing changed anywhere; one line says it all. */
         fun allUpToDate(summary: RunSummary): Boolean = !summary.deployFailed &&
-            summary.preset == Outcome.UP_TO_DATE &&
+            (summary.preset == null || summary.preset == Outcome.UP_TO_DATE) &&
             (
                 summary.custom == null ||
                     (
@@ -819,7 +833,7 @@ class WubiDictUpdateWork(
             val custom = summary.custom?.let {
                 "${it.updated},${it.upToDate},${it.failed},${it.deferred}"
             } ?: "-"
-            return "v1|${summary.preset.name}|$custom|${if (summary.deployFailed) 1 else 0}"
+            return "v1|${summary.preset?.name ?: "-"}|$custom|${if (summary.deployFailed) 1 else 0}"
         }
 
         fun decodeSummary(encoded: String): RunSummary? = runCatching {
@@ -833,7 +847,7 @@ class WubiDictUpdateWork(
                 CustomOutcomeCounts(counts[0], counts[1], counts[2], counts[3])
             }
             RunSummary(
-                preset = Outcome.valueOf(parts[1]),
+                preset = if (parts[1] == "-") null else Outcome.valueOf(parts[1]),
                 custom = custom,
                 deployFailed = parts[3] == "1",
             )

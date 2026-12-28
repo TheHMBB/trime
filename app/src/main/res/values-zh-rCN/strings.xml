@@ -234,6 +234,9 @@
     <string name="custom_dict_url_preset_summary_wubi">使用内置词库：自动更新五笔词库；自定义地址作为补充</string>
     <string name="custom_dict_url_preset_summary_pinyin">使用内置词库：自动更新拼音词库；自定义地址作为补充</string>
     <string name="custom_dict_url_preset_summary_none">使用内置词库：已启用方案没有可自动更新的词库；自定义地址作为补充</string>
+    <string name="preset_dict_update">同时更新内置词库</string>
+    <string name="preset_dict_update_summary">关闭后只更新自定义地址，适合连不上 GitHub 的网络</string>
+    <string name="custom_dict_url_count_preset_off_summary">已添加 %1$d 个第三方词库地址，内置词库不更新</string>
     <string name="custom_dict_url_count_summary">已添加 %1$d 个第三方词库地址</string>
     <string name="custom_dict_url_placeholder">以 .dict.yaml 结尾的 https 链接</string>
     <string name="custom_dict_url_add">添加地址</string>

@@ -234,6 +234,9 @@
     <string name="custom_dict_url_preset_summary_wubi">Built-in dictionaries: the Wubi dictionary updates automatically; custom addresses supplement it</string>
     <string name="custom_dict_url_preset_summary_pinyin">Built-in dictionaries: the pinyin dictionaries update automatically; custom addresses supplement them</string>
     <string name="custom_dict_url_preset_summary_none">Built-in dictionaries: no auto-updatable dictionary for the enabled schemas; custom addresses supplement them</string>
+    <string name="preset_dict_update">Also update built-in dictionaries</string>
+    <string name="preset_dict_update_summary">Turn off to update only your own addresses, for networks that cannot reach GitHub</string>
+    <string name="custom_dict_url_count_preset_off_summary">%1$d third-party dictionary addresses added; built-in dictionaries are not updated</string>
     <string name="custom_dict_url_count_summary">%1$d third-party dictionary address(es) added</string>
     <string name="custom_dict_url_placeholder">https link ending in .dict.yaml</string>
     <string name="custom_dict_url_add">Add address</string>
