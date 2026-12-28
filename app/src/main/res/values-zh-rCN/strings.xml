@@ -231,7 +231,7 @@
     <string name="custom_dict_name_hint">显示在词库管理中；留空则使用原有名称</string>
     <string name="custom_dict_url_invalid">词库地址无效：请使用以 .dict.yaml 结尾的 https 链接</string>
     <string name="custom_dict_url_preset_summary">使用内置词库：按已启用方案自动更新五笔与拼音词库；自定义地址作为补充</string>
-    <string name="custom_dict_url_count_summary">已添加 %1$d 个第三方词库地址；内置词库照常更新</string>
+    <string name="custom_dict_url_count_summary">已添加 %1$d 个第三方词库地址</string>
     <string name="custom_dict_url_placeholder">以 .dict.yaml 结尾的 https 链接</string>
     <string name="custom_dict_url_add">添加地址</string>
     <string name="custom_dict_url_delete">删除</string>

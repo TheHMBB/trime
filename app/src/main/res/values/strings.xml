@@ -231,7 +231,7 @@
     <string name="custom_dict_name_hint">Shown in dictionary management; leave empty to use the built-in name</string>
     <string name="custom_dict_url_invalid">Invalid dictionary URL: use an https link ending in .dict.yaml</string>
     <string name="custom_dict_url_preset_summary">Built-in dictionaries: Wubi and pinyin update per enabled schema; custom addresses supplement them</string>
-    <string name="custom_dict_url_count_summary">%1$d third-party dictionary address(es) added; built-in dictionaries still update</string>
+    <string name="custom_dict_url_count_summary">%1$d third-party dictionary address(es) added</string>
     <string name="custom_dict_url_placeholder">https link ending in .dict.yaml</string>
     <string name="custom_dict_url_add">Add address</string>
     <string name="custom_dict_url_delete">Delete</string>

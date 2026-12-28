@@ -56,6 +56,27 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
     private var pendingExternalSyncSetup = false
 
     /**
+     * The dictionary-address row, kept so its summary can refresh
+     * the moment addresses are added/removed in the dialog instead
+     * of waiting for the settings page to be rebuilt.
+     */
+    private var customDictUrlPreference: Preference? = null
+
+    private fun customDictUrlSummaryText(): String {
+        val count = com.osfans.trime.worker.CustomDictUrls
+            .load(prefs).count { it.enabled }
+        return if (count == 0) {
+            getString(R.string.custom_dict_url_preset_summary)
+        } else {
+            getString(R.string.custom_dict_url_count_summary, count)
+        }
+    }
+
+    private fun refreshCustomDictUrlSummary() {
+        customDictUrlPreference?.summary = customDictUrlSummaryText()
+    }
+
+    /**
      * Per-source form of the last run ("built-in failed, custom
      * updated"), falling back to plain success/failure for runs
      * recorded before summaries existed.
@@ -444,15 +465,8 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                         dictUpdateDependents += this
                         isIconSpaceReserved = false
                         setTitle(R.string.custom_dict_url)
-                        summaryProvider = Preference.SummaryProvider<Preference> {
-                            val entries = com.osfans.trime.worker.CustomDictUrls
-                                .load(prefs).filter { it.enabled }
-                            if (entries.isEmpty()) {
-                                getString(R.string.custom_dict_url_preset_summary)
-                            } else {
-                                getString(R.string.custom_dict_url_count_summary, entries.size)
-                            }
-                        }
+                        summary = customDictUrlSummaryText()
+                        customDictUrlPreference = this
                         setOnPreferenceClickListener {
                             showCustomDictUrlsDialog()
                             true
@@ -556,6 +570,7 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
     override fun onResume() {
         super.onResume()
         updateStorageModeUi()
+        refreshCustomDictUrlSummary()
         val ctx = requireContext()
         if (UserDataManager.useExternalSync() && !UserDataManager.hasExternalAccess()) {
             ctx.toast(R.string.data_path_permission_revoked)
@@ -580,6 +595,7 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
         lateinit var dialog: AlertDialog
         fun persistAndRefresh() {
             com.osfans.trime.worker.CustomDictUrls.save(prefs, entries)
+            refreshCustomDictUrlSummary()
             android.os.Handler(android.os.Looper.getMainLooper()).post {
                 com.osfans.trime.worker.WubiDictUpdateWork.start(ctx)
             }
