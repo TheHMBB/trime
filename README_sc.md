@@ -43,7 +43,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 - [白霜拼音 rime-frost](https://github.com/gaboolic/rime-frost)（方案、词库、Lua 脚本、OpenCC 数据，精简版）：GPL-3.0
 - 五笔86 词库：源自 ibus-table（LGPL），合并 [极点五笔 rime-wubi86-jidian](https://github.com/KyleBing/rime-wubi86-jidian)（MIT，KyleBing）
-- wubi86_frost 五笔补充词库：由白霜词频转换生成（GPL-3.0），見 [Wubi-Dictionary](https://github.com/TheHMBB/Wubi-Dictionary)
+- wubi86_frost 五笔补充词库：由白霜词频转换生成（GPL-3.0），见 [Wubi-Dictionary](https://github.com/TheHMBB/Wubi-Dictionary)
 - 遍黑体 Plangothic 子集字体（`fonts/`，仅含内置词库出现的扩展区字）：SIL Open Font License 1.1
 - pinyin_simp 词库：Rime 社群（LGPL），含合并读音扩充
 - 英文词频：[FrequencyWords](https://github.com/hermitdave/FrequencyWords)（CC BY-SA 4.0，数据源自 OpenSubtitles）
