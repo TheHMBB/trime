@@ -101,6 +101,22 @@ class TextKeyboardTest :
             }
         }
 
+        Given("a key with ascii swipe actions") {
+            val key =
+                ThemeTestSupport.yaml.decodeFromYamlNode<TextKey>(
+                    yamlMapOf(
+                        "click" to yamlScalarOf("z"),
+                        "swipe_down" to yamlScalarOf("［］{Left}"),
+                        "ascii_swipe_down" to yamlScalarOf("[]{Left}"),
+                    ),
+                )
+
+            Then("both swipe variants are preserved") {
+                key.swipeDown.orAbsent shouldBe KeyActionToken.Plain("［］{Left}")
+                key.asciiSwipeDown.orAbsent shouldBe KeyActionToken.Plain("[]{Left}")
+            }
+        }
+
         Given("a key whose popup is written as a scalar") {
             val key = ThemeTestSupport.yaml.decodeFromYamlNode<TextKey>(
                 yamlMapOf("popup" to yamlScalarOf("!popup")),

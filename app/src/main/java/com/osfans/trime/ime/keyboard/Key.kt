@@ -50,6 +50,10 @@ class Key(
         bind(KeyBehavior.COMBO, keyDef.combo)
         bind(KeyBehavior.ASCII, keyDef.ascii)
         bind(KeyBehavior.ASCII_LONG_CLICK, keyDef.asciiLongClick)
+        bind(KeyBehavior.ASCII_SWIPE_UP, keyDef.asciiSwipeUp)
+        bind(KeyBehavior.ASCII_SWIPE_DOWN, keyDef.asciiSwipeDown)
+        bind(KeyBehavior.ASCII_SWIPE_LEFT, keyDef.asciiSwipeLeft)
+        bind(KeyBehavior.ASCII_SWIPE_RIGHT, keyDef.asciiSwipeRight)
     }
 
     var edgeFlags = 0
@@ -260,7 +264,7 @@ class Key(
      * @param behavior 同文按键模式（点击/长按/滑动）
      * @return
      */
-    fun sendBindings(behavior: KeyBehavior): Boolean = (if (behavior == KeyBehavior.LONG_CLICK) longClick else keyActions[behavior])
+    fun sendBindings(behavior: KeyBehavior): Boolean = resolvedAction(behavior)
         ?.takeIf { behavior != KeyBehavior.CLICK } != null || checkKeyAction(sendBindings) != null
 
     private val keyAction: KeyAction?
@@ -269,27 +273,37 @@ class Key(
     val click: KeyAction?
         get() = keyActions[KeyBehavior.CLICK]
 
-    // In ascii mode an ascii_long_click binding replaces long_click, the
-    // same way ascii replaces click. Without it, a key whose long press
-    // sends a Chinese punctuation pair (e.g. 《》) keeps sending it after
-    // Mode_switch toggles ascii_mode on the same keyboard layout.
-    val longClick: KeyAction?
-        get() =
-            keyActions[KeyBehavior.ASCII_LONG_CLICK]
-                ?.takeIf { rime.run { statusCached }.isAsciiMode }
-                ?: keyActions[KeyBehavior.LONG_CLICK]
-
-    fun hasAction(behavior: KeyBehavior): Boolean = if (behavior == KeyBehavior.LONG_CLICK) {
-        keyActions.containsKey(KeyBehavior.LONG_CLICK) ||
-            keyActions.containsKey(KeyBehavior.ASCII_LONG_CLICK)
-    } else {
-        keyActions[behavior] != null
+    // In ascii mode an ascii_long_click / ascii_swipe_* binding replaces
+    // long_click / swipe_*, the same way ascii replaces click. Without it,
+    // a key whose long press or swipe sends a Chinese punctuation pair
+    // (e.g. 《》 or ［］) keeps sending it after Mode_switch toggles
+    // ascii_mode on the same keyboard layout.
+    private fun asciiVariant(behavior: KeyBehavior): KeyBehavior? = when (behavior) {
+        KeyBehavior.LONG_CLICK -> KeyBehavior.ASCII_LONG_CLICK
+        KeyBehavior.SWIPE_UP -> KeyBehavior.ASCII_SWIPE_UP
+        KeyBehavior.SWIPE_DOWN -> KeyBehavior.ASCII_SWIPE_DOWN
+        KeyBehavior.SWIPE_LEFT -> KeyBehavior.ASCII_SWIPE_LEFT
+        KeyBehavior.SWIPE_RIGHT -> KeyBehavior.ASCII_SWIPE_RIGHT
+        else -> null
     }
 
+    private fun resolvedAction(behavior: KeyBehavior): KeyAction? {
+        val variant = asciiVariant(behavior)
+        if (variant != null && rime.run { statusCached }.isAsciiMode) {
+            keyActions[variant]?.let { return it }
+        }
+        return keyActions[behavior]
+    }
+
+    val longClick: KeyAction?
+        get() = resolvedAction(KeyBehavior.LONG_CLICK)
+
+    fun hasAction(behavior: KeyBehavior): Boolean = keyActions.containsKey(behavior) ||
+        asciiVariant(behavior)?.let { keyActions.containsKey(it) } == true
+
     fun getAction(behavior: KeyBehavior): KeyAction? = when (behavior) {
-        KeyBehavior.LONG_CLICK -> longClick ?: checkKeyAction(sendBindings) ?: click
         KeyBehavior.CLICK -> checkKeyAction(sendBindings) ?: click
-        else -> keyActions[behavior] ?: checkKeyAction(sendBindings) ?: click
+        else -> resolvedAction(behavior) ?: checkKeyAction(sendBindings) ?: click
     }
 
     private fun checkKeyAction(): KeyAction? {

@@ -90,6 +90,10 @@ data class TextKeyboard(
         val combo: KeyActionToken? = null,
         val ascii: KeyActionToken? = null,
         val asciiLongClick: KeyActionToken? = null,
+        val asciiSwipeUp: KeyActionToken? = null,
+        val asciiSwipeDown: KeyActionToken? = null,
+        val asciiSwipeLeft: KeyActionToken? = null,
+        val asciiSwipeRight: KeyActionToken? = null,
     ) {
         companion object {
             val DEFAULTS = TextKey()
