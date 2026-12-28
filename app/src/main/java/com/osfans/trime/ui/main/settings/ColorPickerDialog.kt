@@ -9,7 +9,9 @@ import android.content.Context
 import androidx.lifecycle.LifecycleCoroutineScope
 import com.osfans.trime.R
 import com.osfans.trime.data.theme.ColorManager
+import com.osfans.trime.data.theme.ColorSchemeResolver
 import com.osfans.trime.data.theme.ThemeManager
+import com.osfans.trime.util.isNightMode
 import kotlinx.coroutines.launch
 
 object ColorPickerDialog {
@@ -18,7 +20,14 @@ object ColorPickerDialog {
         context: Context,
         afterConfirm: (suspend () -> Unit)? = null,
     ): AlertDialog {
-        val presetSchemes = ThemeManager.activeTheme.presetColorSchemes.entries.toList()
+        // Following the system day/night mode narrows the list to the
+        // schemes matching the current mode; otherwise all are shown.
+        val presetSchemes =
+            ColorSchemeResolver.visibleSchemes(
+                schemes = ThemeManager.activeTheme.presetColorSchemes,
+                followSystemDayNight = ThemeManager.prefs.followSystemDayNight.getValue(),
+                isNightMode = context.resources.configuration.isNightMode(),
+            ).entries.toList()
         val currentScheme = ColorManager.activeColorScheme
         val currentIndex = presetSchemes.indexOfFirst { it.value == currentScheme }
         return AlertDialog

@@ -27,6 +27,7 @@ import com.osfans.trime.ime.dialog.EnabledSchemaPickerDialog
 import com.osfans.trime.ime.page.InputBarSpec
 import com.osfans.trime.ime.page.InputPage
 import com.osfans.trime.ime.page.InputRoute
+import com.osfans.trime.ui.main.settings.ColorPickerDialog
 import com.osfans.trime.ui.main.settings.ThemePickerDialog
 import com.osfans.trime.util.AppUtils
 import kotlinx.coroutines.launch
@@ -57,6 +58,11 @@ class SwitchOptionPage(di: DI) :
                 context.getString(R.string.theme),
                 R.drawable.ic_baseline_color_lens_24,
                 SwitchOptionEntry.Static.Type.ThemeList,
+            ),
+            SwitchOptionEntry.Static(
+                context.getString(R.string.normal_mode_color),
+                R.drawable.ic_baseline_color_lens_24,
+                SwitchOptionEntry.Static.Type.ColorList,
             ),
             SwitchOptionEntry.Static(
                 context.getString(R.string.schemata),
@@ -133,7 +139,23 @@ class SwitchOptionPage(di: DI) :
                         SwitchOptionEntry.Static.Type.Keyboard -> AppUtils.launchMainToKeyboard(context)
 
                         SwitchOptionEntry.Static.Type.ThemeList -> showDialog { r ->
-                            ThemePickerDialog.build(service.lifecycleScope, context) {
+                            ThemePickerDialog.build(
+                                service.lifecycleScope,
+                                context,
+                                afterConfirm = { r.commitComposition() },
+                                // Picking a theme flows straight into picking
+                                // one of its color schemes, so users do not
+                                // have to detour through the settings app.
+                                afterSelect = {
+                                    service.showDialog(
+                                        ColorPickerDialog.build(service.lifecycleScope, context),
+                                    )
+                                },
+                            )
+                        }
+
+                        SwitchOptionEntry.Static.Type.ColorList -> showDialog { r ->
+                            ColorPickerDialog.build(service.lifecycleScope, context) {
                                 r.commitComposition()
                             }
                         }

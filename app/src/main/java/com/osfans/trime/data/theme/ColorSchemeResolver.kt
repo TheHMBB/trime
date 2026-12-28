@@ -65,4 +65,59 @@ internal object ColorSchemeResolver {
             else -> selected
         }
     }
+
+    /**
+     * The schemes worth offering in a picker. When the user follows the
+     * system day/night mode, only schemes matching the current mode are
+     * listed (picking one still records it, and its day/night link takes
+     * over when the mode flips); otherwise every scheme is listed.
+     *
+     * A scheme counts as dark when another scheme links to it as its
+     * dark variant or it only declares a light variant, and vice versa.
+     * Schemes with no usable link information (most legacy themes) are
+     * classified by the luminance of their background color; schemes
+     * that cannot be classified at all stay visible in both modes.
+     */
+    fun visibleSchemes(
+        schemes: PresetColorSchemes,
+        followSystemDayNight: Boolean,
+        isNightMode: Boolean,
+    ): PresetColorSchemes {
+        if (!followSystemDayNight) return schemes
+        val darkIds = schemes.values.mapNotNull { it[DARK_SCHEME_KEY] }.toSet()
+        val lightIds = schemes.values.mapNotNull { it[LIGHT_SCHEME_KEY] }.toSet()
+
+        fun isDark(id: String, scheme: ColorScheme): Boolean? = when {
+            id in darkIds && id !in lightIds -> true
+            id in lightIds && id !in darkIds -> false
+            scheme[LIGHT_SCHEME_KEY] != null && scheme[DARK_SCHEME_KEY] == null -> true
+            scheme[DARK_SCHEME_KEY] != null && scheme[LIGHT_SCHEME_KEY] == null -> false
+            else -> backgroundLuminance(scheme)?.let { it < 0.5 }
+        }
+
+        val visible = schemes.filter { (id, scheme) ->
+            isDark(id, scheme)?.let { it == isNightMode } ?: true
+        }
+        // Never leave the picker empty because every scheme classified
+        // into the other mode.
+        return visible.ifEmpty { schemes }
+    }
+
+    /** Relative luminance (0..1) of a scheme background, or null if unparseable. */
+    private fun backgroundLuminance(scheme: ColorScheme): Double? {
+        val raw = scheme["back_color"] ?: scheme["keyboard_back_color"] ?: return null
+        val argb = parseArgb(raw) ?: return null
+        val r = (argb shr 16) and 0xFF
+        val g = (argb shr 8) and 0xFF
+        val b = argb and 0xFF
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+    }
+
+    private fun parseArgb(raw: String): Long? {
+        val value = raw.trim()
+        value.toLongOrNull()?.let { return it }
+        val hex = value.removePrefix("#").removePrefix("0x").removePrefix("0X")
+        if (hex.isEmpty() || hex.any { it !in "0123456789abcdefABCDEF" }) return null
+        return hex.toLongOrNull(16)
+    }
 }

@@ -21,6 +21,7 @@ object ThemePickerDialog {
         scope: LifecycleCoroutineScope,
         context: Context,
         afterConfirm: (suspend () -> Unit)? = null,
+        afterSelect: (suspend () -> Unit)? = null,
     ): AlertDialog {
         val allThemes =
             withContext(Dispatchers.IO) {
@@ -45,6 +46,7 @@ object ThemePickerDialog {
                             UserDataManager.sync()
                             val resolvedThemeId = ThemeManager.selectTheme(newItem.configId)
                             dialog.dismiss()
+                            afterSelect?.invoke()
                             if (resolvedThemeId != newItem.configId) {
                                 // Chosen theme unavailable: report the one actually in effect.
                                 val fallbackName =

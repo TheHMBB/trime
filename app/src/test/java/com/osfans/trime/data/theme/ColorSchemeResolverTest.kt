@@ -145,4 +145,40 @@ class ColorSchemeResolverTest :
                 e.message shouldBe "The theme defines no color scheme"
             }
         }
+
+        Given("visibleSchemes for the color picker") {
+            val paired =
+                mapOf(
+                    scheme("light_a", "dark_scheme" to "dark_a"),
+                    scheme("dark_a", "light_scheme" to "light_a"),
+                    "plain_dark" to mapOf("name" to "plain_dark", "back_color" to "0xff101418"),
+                    "plain_light" to mapOf("name" to "plain_light", "back_color" to "0xfff6f0e6"),
+                    scheme("unknown"),
+                )
+
+            fun visible(follow: Boolean, night: Boolean) = ColorSchemeResolver.visibleSchemes(paired, follow, night).keys
+
+            When("followSystemDayNight is off") {
+                Then("every scheme is listed in both modes") {
+                    visible(follow = false, night = false) shouldBe paired.keys
+                    visible(follow = false, night = true) shouldBe paired.keys
+                }
+            }
+            When("following and it is night") {
+                Then("only dark schemes plus unclassifiable ones are listed") {
+                    visible(follow = true, night = true) shouldBe setOf("dark_a", "plain_dark", "unknown")
+                }
+            }
+            When("following and it is daytime") {
+                Then("only light schemes plus unclassifiable ones are listed") {
+                    visible(follow = true, night = false) shouldBe setOf("light_a", "plain_light", "unknown")
+                }
+            }
+            When("every scheme classifies into the other mode") {
+                Then("the picker still lists everything instead of nothing") {
+                    val onlyDark = mapOf(scheme("dark_a", "light_scheme" to "missing"))
+                    ColorSchemeResolver.visibleSchemes(onlyDark, true, false).keys shouldBe onlyDark.keys
+                }
+            }
+        }
     })
