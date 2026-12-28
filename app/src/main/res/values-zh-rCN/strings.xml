@@ -198,7 +198,7 @@
     <string name="wubi_dict_update_partial">部分词库更新失败，其余已是最新</string>
     <string name="wubi_dict_deploy_failed">词库已下载，但重新部署失败；下次检查会重试部署</string>
     <string name="wubi_dict_traffic_title">启用词库自动更新？</string>
-    <string name="wubi_dict_traffic_message">词库更新会使用当前网络下载，包括移动数据。介意流量的话，先不要启用。</string>
+    <string name="wubi_dict_traffic_message">词库更新需要消耗一定网络流量，建议在WIFI网络下开启。</string>
     <string name="wubi_dict_traffic_enable">启用</string>
     <string name="dict_update_interval">词库更新间隔（天）</string>
     <string name="dict_update_interval_daily">每天</string>

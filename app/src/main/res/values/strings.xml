@@ -198,7 +198,7 @@
     <string name="wubi_dict_update_partial">Some dictionaries failed to update; the rest are up to date</string>
     <string name="wubi_dict_deploy_failed">Dictionaries downloaded, but redeploy failed; it will retry on the next check</string>
     <string name="wubi_dict_traffic_title">Enable dictionary auto-update?</string>
-    <string name="wubi_dict_traffic_message">Dictionary updates download over the current network, mobile data included. Turn this on only if that is OK.</string>
+    <string name="wubi_dict_traffic_message">Dictionary updates use some network data. Enabling on Wi-Fi is recommended.</string>
     <string name="wubi_dict_traffic_enable">Enable</string>
     <string name="dict_update_interval">Dictionary update interval (days)</string>
     <string name="dict_update_interval_daily">Daily</string>
