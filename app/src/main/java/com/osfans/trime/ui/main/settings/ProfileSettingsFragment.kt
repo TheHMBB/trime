@@ -62,18 +62,48 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
      */
     private var customDictUrlPreference: Preference? = null
 
+    /** Same live-refresh treatment for the auto-update switch row. */
+    private var dictAutoUpdatePreference: SwitchPreferenceCompat? = null
+
     private fun customDictUrlSummaryText(): String {
         val count = com.osfans.trime.worker.CustomDictUrls
             .load(prefs).count { it.enabled }
-        return if (count == 0) {
-            getString(R.string.custom_dict_url_preset_summary)
-        } else {
-            getString(R.string.custom_dict_url_count_summary, count)
+        if (count > 0) {
+            return getString(R.string.custom_dict_url_count_summary, count)
         }
+        // Name only the groups that would actually update, from
+        // the same scope decision the update itself makes.
+        val scope = com.osfans.trime.worker.WubiDictUpdateWork.presetScope(
+            com.osfans.trime.core.data.UserDataManager.userDataDir,
+            emptySet(),
+        )
+        return getString(
+            when {
+                scope.wubi && scope.pinyin ->
+                    R.string.custom_dict_url_preset_summary
+
+                scope.wubi -> R.string.custom_dict_url_preset_summary_wubi
+
+                scope.pinyin -> R.string.custom_dict_url_preset_summary_pinyin
+
+                else -> R.string.custom_dict_url_preset_summary_none
+            },
+        )
     }
 
     private fun refreshCustomDictUrlSummary() {
         customDictUrlPreference?.summary = customDictUrlSummaryText()
+        dictAutoUpdatePreference?.summary = dictAutoUpdateSummaryText()
+    }
+
+    private fun dictAutoUpdateSummaryText(): String = if (wubiDictAutoUpdateEnable.getValue() && lastWubiDictUpdateTime != 0L) {
+        getString(
+            R.string.wubi_dict_auto_update_status,
+            customFormatTimeInDefault("yyyy-MM-dd HH:mm", lastWubiDictUpdateTime),
+            lastDictUpdateStatusText(),
+        )
+    } else {
+        getString(R.string.wubi_dict_auto_update_summary)
     }
 
     /**
@@ -86,30 +116,111 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
             ?: return getString(
                 if (lastWubiDictUpdateStatus) R.string.success else R.string.failure,
             )
-        val parts = mutableListOf<String>()
-        parts += getString(
-            when (summary.preset) {
-                WubiDictUpdateWork.Outcome.UPDATED -> R.string.wubi_dict_summary_preset_updated
-                WubiDictUpdateWork.Outcome.UP_TO_DATE -> R.string.wubi_dict_summary_preset_up_to_date
-                WubiDictUpdateWork.Outcome.NOT_INSTALLED -> R.string.wubi_dict_summary_preset_not_installed
-                WubiDictUpdateWork.Outcome.FAILED -> R.string.wubi_dict_summary_preset_failed
-            },
+        val lines = mutableListOf<String>()
+        // Only report sources that still exist in the current
+        // setup: a custom part left over from addresses the user
+        // has since deleted (or a preset part after its scheme
+        // was disabled) would describe a run against a setup
+        // that is no longer there.
+        val scope = WubiDictUpdateWork.presetScope(
+            com.osfans.trime.core.data.UserDataManager.userDataDir,
+            emptySet(),
         )
-        summary.custom?.let { counts ->
-            parts += getString(
-                when (WubiDictUpdateWork.customShort(counts)) {
-                    WubiDictUpdateWork.CustomShort.UPDATED -> R.string.wubi_dict_summary_custom_updated
-                    WubiDictUpdateWork.CustomShort.UP_TO_DATE -> R.string.wubi_dict_summary_custom_up_to_date
-                    WubiDictUpdateWork.CustomShort.FAILED -> R.string.wubi_dict_summary_custom_failed
-                    WubiDictUpdateWork.CustomShort.PARTIAL_FAILED -> R.string.wubi_dict_summary_custom_partial_failed
-                    WubiDictUpdateWork.CustomShort.DEFERRED -> R.string.wubi_dict_summary_custom_deferred
-                },
+        if (scope.wubi || scope.pinyin) {
+            lines += getString(
+                R.string.wubi_dict_summary_preset_line,
+                getString(
+                    when (summary.preset) {
+                        WubiDictUpdateWork.Outcome.UPDATED ->
+                            R.string.wubi_dict_summary_preset_updated
+
+                        WubiDictUpdateWork.Outcome.UP_TO_DATE ->
+                            R.string.wubi_dict_summary_preset_up_to_date
+
+                        WubiDictUpdateWork.Outcome.NOT_INSTALLED ->
+                            R.string.wubi_dict_summary_preset_not_installed
+
+                        WubiDictUpdateWork.Outcome.FAILED ->
+                            R.string.wubi_dict_summary_preset_failed
+                    },
+                ),
             )
         }
-        if (summary.deployFailed) {
-            parts += getString(R.string.wubi_dict_summary_deploy_failed)
+        val customEntries = com.osfans.trime.worker.CustomDictUrls
+            .load(prefs).filter { it.enabled }
+        if (customEntries.isNotEmpty() && summary.custom != null) {
+            // Successes are a count; failures are named, because
+            // those are the rows the user has to fix. Names come
+            // from the current rows, so deleted rows vanish.
+            val recorded = customEntries.filter { it.lastOutcome.isNotEmpty() }
+            if (recorded.isEmpty()) {
+                lines += getString(
+                    R.string.wubi_dict_summary_custom_line,
+                    getString(
+                        when (WubiDictUpdateWork.customShort(summary.custom)) {
+                            WubiDictUpdateWork.CustomShort.UPDATED ->
+                                R.string.wubi_dict_summary_custom_updated
+
+                            WubiDictUpdateWork.CustomShort.UP_TO_DATE ->
+                                R.string.wubi_dict_summary_custom_up_to_date
+
+                            WubiDictUpdateWork.CustomShort.FAILED ->
+                                R.string.wubi_dict_summary_custom_failed
+
+                            WubiDictUpdateWork.CustomShort.PARTIAL_FAILED ->
+                                R.string.wubi_dict_summary_custom_partial_failed
+
+                            WubiDictUpdateWork.CustomShort.DEFERRED ->
+                                R.string.wubi_dict_summary_custom_deferred
+                        },
+                    ),
+                )
+            } else {
+                val parts = mutableListOf<String>()
+                val normal = recorded.count {
+                    it.lastOutcome == "updated" || it.lastOutcome == "up_to_date"
+                }
+                if (normal > 0) {
+                    parts += getString(R.string.wubi_dict_summary_custom_normal, normal)
+                }
+                val failedNames = recorded
+                    .filter { it.lastOutcome == "failed" }
+                    .map { it.displayName }
+                if (failedNames.isNotEmpty()) {
+                    parts += getString(
+                        R.string.wubi_dict_summary_custom_failed_names,
+                        failedNames.size,
+                        failedNames.joinToString(
+                            getString(R.string.wubi_dict_summary_name_separator),
+                        ),
+                    )
+                }
+                val deferred = recorded.count { it.lastOutcome == "deferred" }
+                if (deferred > 0) {
+                    parts += getString(
+                        R.string.wubi_dict_summary_custom_deferred_count,
+                        deferred,
+                    )
+                }
+                if (parts.isNotEmpty()) {
+                    lines += getString(
+                        R.string.wubi_dict_summary_custom_line,
+                        parts.joinToString(
+                            getString(R.string.wubi_dict_summary_separator),
+                        ),
+                    )
+                }
+            }
         }
-        return parts.joinToString(getString(R.string.wubi_dict_summary_separator))
+        if (summary.deployFailed) {
+            lines += getString(R.string.wubi_dict_summary_deploy_failed)
+        }
+        if (lines.isEmpty()) {
+            return getString(
+                if (lastWubiDictUpdateStatus) R.string.success else R.string.failure,
+            )
+        }
+        return lines.joinToString("\n")
     }
 
     private val onBackgroundSyncEnable = PreferenceDelegate.OnChangeListener<Boolean> { _, v ->
@@ -132,6 +243,16 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
             updateStorageModeUi()
         }
 
+    // A check finishing (manual or periodic) rewrites these; the
+    // summary must follow without leaving the page. The write may
+    // come from the worker thread, so hop to the main thread.
+    private val onDictUpdateRecorded =
+        PreferenceDelegate.OnChangeListener<Any> { _, _ ->
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                refreshCustomDictUrlSummary()
+            }
+        }
+
     private lateinit var dataStorageModePreference: ListPreference
     private lateinit var dataPathPreference: Preference
 
@@ -145,6 +266,8 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
         prefs.periodicBackgroundSyncInterval.registerOnChangeListener(onSyncIntervalChange)
         prefs.externalRimeTreeUri.registerOnChangeListener(onDataPathChange)
         prefs.dataStorageMode.registerOnChangeListener(onStorageModeChange)
+        prefs.lastWubiDictUpdateSummary.registerOnChangeListener(onDictUpdateRecorded)
+        prefs.lastWubiDictUpdateTime.registerOnChangeListener(onDictUpdateRecorded)
     }
 
     private fun provideDataPathSummary(): String? {
@@ -386,17 +509,8 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                         isIconSpaceReserved = false
                         setTitle(R.string.wubi_dict_auto_update)
                         setDefaultValue(false)
-                        summaryProvider = Preference.SummaryProvider<SwitchPreferenceCompat> {
-                            if (wubiDictAutoUpdateEnable.getValue() && lastWubiDictUpdateTime != 0L) {
-                                getString(
-                                    R.string.wubi_dict_auto_update_status,
-                                    customFormatTimeInDefault("yyyy-MM-dd HH:mm", lastWubiDictUpdateTime),
-                                    lastDictUpdateStatusText(),
-                                )
-                            } else {
-                                getString(R.string.wubi_dict_auto_update_summary)
-                            }
-                        }
+                        summary = dictAutoUpdateSummaryText()
+                        dictAutoUpdatePreference = this
                         setOnPreferenceChangeListener { preference, newValue ->
                             val enabled = newValue as Boolean
                             if (enabled && !wubiDictAutoUpdateEnable.getValue()) {
@@ -417,6 +531,7 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                                         dictUpdateDependents.forEach {
                                             it.isEnabled = true
                                         }
+                                        refreshCustomDictUrlSummary()
                                         com.osfans.trime.worker.WubiDictUpdateWork
                                             .start(ctx)
                                     }
@@ -428,6 +543,7 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                                 // returns; post to reschedule with the
                                 // new value.
                                 android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                    refreshCustomDictUrlSummary()
                                     com.osfans.trime.worker.WubiDictUpdateWork.start(ctx)
                                 }
                                 true
@@ -565,6 +681,8 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
         prefs.periodicBackgroundSyncInterval.unregisterOnChangeListener(onSyncIntervalChange)
         prefs.externalRimeTreeUri.unregisterOnChangeListener(onDataPathChange)
         prefs.dataStorageMode.unregisterOnChangeListener(onStorageModeChange)
+        prefs.lastWubiDictUpdateSummary.unregisterOnChangeListener(onDictUpdateRecorded)
+        prefs.lastWubiDictUpdateTime.unregisterOnChangeListener(onDictUpdateRecorded)
     }
 
     override fun onResume() {
@@ -631,7 +749,7 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
         if (entries.isEmpty()) {
             container.addView(
                 android.widget.TextView(ctx).apply {
-                    text = getString(R.string.custom_dict_url_preset_summary)
+                    text = customDictUrlSummaryText()
                 },
             )
             return
@@ -645,7 +763,7 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                 setPadding(0, pad, 0, pad)
             }
             val label = android.widget.TextView(ctx).apply {
-                text = entry.name.ifBlank { entry.fileName ?: entry.url }
+                text = entry.displayName
                 setSingleLine()
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 setOnClickListener { onEdit(index) }
@@ -708,6 +826,11 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
             hint = getString(R.string.custom_dict_name_hint)
             setText(existing?.name.orEmpty())
             setSingleLine()
+            filters = arrayOf(
+                android.text.InputFilter.LengthFilter(
+                    com.osfans.trime.worker.CustomDictUrls.MAX_NAME_LENGTH,
+                ),
+            )
         }
         val urlInput = android.widget.EditText(ctx).apply {
             // Placeholder, not a filled value: empty means preset.
@@ -742,6 +865,11 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                 val duplicate = entries.withIndex().any { (i, other) ->
                     i != index && other.fileName == fileName
                 }
+                val candidateName = com.osfans.trime.worker.CustomDictUrls
+                    .displayNameOf(nameInput.text.toString().trim(), url)
+                val duplicateName = entries.withIndex().any { (i, other) ->
+                    i != index && other.displayName == candidateName
+                }
                 val isProtected = fileName != null &&
                     com.osfans.trime.worker.WubiDictUpdateWork
                         .isProtectedDictFileName(
@@ -755,6 +883,8 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
 
                     duplicate -> ctx.toast(R.string.custom_dict_url_duplicate)
 
+                    duplicateName -> ctx.toast(R.string.custom_dict_name_duplicate)
+
                     else -> {
                         val entry = com.osfans.trime.worker.CustomDictUrls.Entry(
                             name = nameInput.text.toString().trim(),
@@ -762,6 +892,11 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                             enabled = existing?.enabled ?: true,
                             hash = if (existing?.url == url) existing.hash else "",
                             etag = if (existing?.url == url) existing.etag else "",
+                            lastOutcome = if (existing?.url == url) {
+                                existing.lastOutcome
+                            } else {
+                                ""
+                            },
                         )
                         if (index >= 0) entries[index] = entry else entries += entry
                         onChanged()
