@@ -10,9 +10,6 @@
     <string name="app_name_release">同文輸入法</string>
     <string name="app_name_debug">同文輸入法（除錯模式）</string>
     <!-- 偏好設定 -->
-    <string name="qq_group_1">同文 QQ 群 1</string>
-    <string name="qq_group_2">同文 QQ 群 2</string>
-    <string name="rime_qq_group">中州韻 QQ 群</string>
     <string name="librime_version">RIME 版本</string>
     <string name="opencc_version">OpenCC 版本</string>
     <string name="current_version">目前版本</string>
@@ -87,7 +84,6 @@
     <string name="hook_ctrl_zy">攔截 Ctrl+Z/Y</string>
     <string name="key_swipe_velocity">最小滑動速度</string>
     <string name="build_info">建構資訊</string>
-    <string name="telegram">Telegram</string>
     <string name="copy_done">已複製到剪貼簿</string>
     <string name="hook_shift_space">按空白鍵時忽略 Shift 鎖定</string>
     <string name="test_input">測試輸入</string>

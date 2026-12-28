@@ -10,9 +10,6 @@
     <string name="app_name_release">Trime</string>
     <string name="app_name_debug">Trime (Debug)</string>
     <!-- Preference settings -->
-    <string name="qq_group_1">Trime QQ group 1</string>
-    <string name="qq_group_2">Trime QQ group 2</string>
-    <string name="rime_qq_group">RIME QQ group</string>
     <string name="librime_version">RIME version</string>
     <string name="opencc_version">OpenCC version</string>
     <string name="current_version">Current version</string>
@@ -87,7 +84,6 @@
     <string name="hook_ctrl_zy">Intercept Ctrl+Z/Y</string>
     <string name="key_swipe_velocity">Minimum swipe velocity</string>
     <string name="build_info">Build info</string>
-    <string name="telegram">Telegram</string>
     <string name="copy_done">Copied to clipboard</string>
     <string name="hook_shift_space">Ignore Shift lock for Space</string>
     <string name="test_input">Test input</string>

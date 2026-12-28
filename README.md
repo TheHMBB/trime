@@ -176,17 +176,6 @@ Other issues:
 3. Check whether an existing issue or pull request covers the problem and try the suggested solution.
 4. If none of the above helps, open an issue with your build logs.
 
-## Acknowledgments
-
-- Developer: [osfans](https://github.com/osfans)
-- Contributors: [boboIqiqi](https://github.com/boboIqiqi), [Bambooin](https://github.com/Bambooin), [senchi96](https://github.com/senchi96), [heiher](https://github.com/heiher), [abay](https://github.com/a342191555), [iovxw](https://github.com/iovxw), [huyz-git](https://github.com/huyz-git), [tumuyan](https://github.com/tumuyan), [WhiredPlanck](https://github.com/WhiredPlanck), [nopdan](https://github.com/nopdan). See [AUTHORS](AUTHORS) for the full list.
-- [Wiki Editors](https://github.com/osfans/trime/wiki): [xiaoqun2016](https://github.com/xiaoqun2016), [boboIqiqi](https://github.com/boboIqiqi)...
-- Translators: 天真可爱的满满 (Chinese Traditional), 点解 (English) ...
-- Keyboard Designers: 天真可爱的满满、皛筱晓小笨鱼、吴琛 11、熊猫阿 Bo、默默ㄇㄛ ˋ...
-- Donations: See QR Code in [Releases](https://github.com/osfans/trime/releases)
-- Community: Everyone who has provided feedback in [Issues](https://github.com/osfans/trime/issues), [QQ Group (811142286)](https://jq.qq.com/?_wv=1027&k=AXdR80HN), [QQ Group (224230445)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=pg_q7UVumWYLq1Rk8kIAqkK1xGt64VnX&authKey=04m9l7OBO5H5vgrEL8IbpsmtnptWM60xy%2FUwYCfyvw9VcRhe8zRzAS1ezoemZdFr&noverify=0&group_code=224230445), [Tieba](http://tieba.baidu.com/f?kw=rime), and [Telegram](https://t.me/trime_dev).
-- Projects: [RIME], [OpenCC], [Android Traditional Chinese IME] and so on.
-
 ## Third-Party Libraries
 
 - [Boost C++ Libraries](https://www.boost.org/) (Boost Software License)

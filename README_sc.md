@@ -171,17 +171,6 @@ make clean
 3. 检查是否有相关的 issue 或 PR，并尝试其中建议的解决方案。
 4. 如果以上方法都无效，请附上构建日志提交 issue。
 
-## 鸣谢
-
-- 开发：[osfans](https://github.com/osfans)
-- 贡献：[boboIqiqi](https://github.com/boboIqiqi)、[Bambooin](https://github.com/Bambooin)、[senchi96](https://github.com/senchi96)、[heiher](https://github.com/heiher)、[abay](https://github.com/a342191555)、[iovxw](https://github.com/iovxw)、[huyz-git](https://github.com/huyz-git)、[tumuyan](https://github.com/tumuyan)、[WhiredPlanck](https://github.com/WhiredPlanck)、[nopdan](https://github.com/nopdan)。完整名单见 [AUTHORS](AUTHORS)。
-- [维基](https://github.com/osfans/trime/wiki)：[xiaoqun2016](https://github.com/xiaoqun2016)、[boboIqiqi](https://github.com/boboIqiqi)......
-- 翻译：天真可爱的满满（繁体中文）、点解（英文）......
-- 键盘：天真可爱的满满、皛筱晓小笨鱼、吴琛 11、熊猫阿 Bo、默默ㄇㄛ ˋ......
-- 捐赠：[Releases](https://github.com/osfans/trime/releases) 中的“打赏”实时更新
-- 社区：在 [Issues](https://github.com/osfans/trime/issues)、[QQ 群 (811142286)](https://jq.qq.com/?_wv=1027&k=AXdR80HN)、[QQ 群 (224230445)](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=pg_q7UVumWYLq1Rk8kIAqkK1xGt64VnX&authKey=04m9l7OBO5H5vgrEL8IbpsmtnptWM60xy%2FUwYCfyvw9VcRhe8zRzAS1ezoemZdFr&noverify=0&group_code=224230445)、[贴吧](http://tieba.baidu.com/f?kw=rime)、[Telegram](https://t.me/trime_dev) 中反馈意见的网友
-- 项目：[RIME]、[OpenCC]、[注音仓颉输入法]等开源项目
-
 ## 第三方库
 
 - [Boost C++ Libraries](https://www.boost.org/) (Boost Software License)
