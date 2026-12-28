@@ -28,14 +28,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 - **词库自动更新**（默认关）：按间隔（每天/3 天/每周/每月）下载词库并静默重新部署；内置词库（[Wubi-Dictionary](https://github.com/TheHMBB/Wubi-Dictionary) 的五笔补充词库与白霜拼音词库）经签名清单更新并强制签名验证，只更新已启用方案用到的词库；也可另外添加自定义 https 词库地址并给词库起名。总闸关闭时定时任务取消、相关设置变灰，后台完全静默。
 - **emoji 候选**：五笔或英文打出词时附带 emoji 候选（如「高兴」、happy），每个方案可单独开关。
 - **词库管理**：列出已安装词库及状态（主词表/被引用/未引用），一键引用、取消引用、移到回收站（30 天自动清理），不用手改 YAML。
-- **图片剪贴板与截图暂存**（截圖暫存默认关）：复制图片或截图后，建议条带缩略图一键贴图，剪贴板页双列瓷砖显示。
+- **图片剪贴板与截图暂存**（截图暂存默认关）：复制图片或截图后，建议条带缩略图一键贴图，剪贴板页双列瓷砖显示。
 - **空格滑动移光标**：空格键上自由滑动上下左右移动光标，长按仍切换方案。
 - **健壮性**：部署失败不崩溃、librime 日志落用户目录 `logs/` 只保留最新 30 个。
 
 ### 权限说明
 
-- `INTERNET`：僅供词库自动更新下載詞庫；功能默认关閉，關閉時不聯網。代碼完全開源，可自行審查。
-- `READ_MEDIA_IMAGES`：僅供截圖暫存監聽新截圖；默认关，打開該功能時才申請。
+- `INTERNET`：仅供词库自动更新下载词库；功能默认关闭，关闭时不联网。代码完全开源，可自行审查。
+- `READ_MEDIA_IMAGES`：仅供截图暂存监听新截图；默认关，打开该功能时才申请。
 
 ### 内置资源致谢与授权
 
@@ -45,7 +45,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 - 五笔86 词库：源自 ibus-table（LGPL），合并 [极点五笔 rime-wubi86-jidian](https://github.com/KyleBing/rime-wubi86-jidian)（MIT，KyleBing）
 - wubi86_frost 五笔补充词库：由白霜词频转换生成（GPL-3.0），見 [Wubi-Dictionary](https://github.com/TheHMBB/Wubi-Dictionary)
 - 遍黑体 Plangothic 子集字体（`fonts/`，仅含内置词库出现的扩展区字）：SIL Open Font License 1.1
-- pinyin_simp 詞庫：Rime 社群（LGPL），含合并讀音擴充
+- pinyin_simp 词库：Rime 社群（LGPL），含合并读音扩充
 - 英文词频：[FrequencyWords](https://github.com/hermitdave/FrequencyWords)（CC BY-SA 4.0，数据源自 OpenSubtitles）
 - 英文 emoji 关键词：[emojilib](https://github.com/muan/emojilib)（MIT）
 
