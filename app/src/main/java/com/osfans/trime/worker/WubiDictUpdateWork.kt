@@ -97,6 +97,111 @@ class WubiDictUpdateWork(
         }
     }
 
+    private fun toast(text: String) {
+        if (!manual) return
+        Handler(Looper.getMainLooper()).post {
+            Toast.makeText(applicationContext, text, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /**
+     * One toast, one line per source, so a failure on one side
+     * never reads as a failure of the other: a user whose network
+     * cannot reach GitHub sees the preset fail and their own
+     * address succeed, not a vague "some dictionaries failed".
+     */
+    private fun summaryText(summary: RunSummary): String {
+        if (allUpToDate(summary)) {
+            return applicationContext.getString(R.string.wubi_dict_up_to_date)
+        }
+        val lines = mutableListOf<String>()
+        lines += applicationContext.getString(
+            R.string.wubi_dict_preset_line,
+            presetOutcomeText(summary),
+        )
+        summary.custom?.let { counts ->
+            lines += applicationContext.getString(
+                R.string.wubi_dict_custom_line,
+                customOutcomeText(counts, summary.deployFailed),
+            )
+        }
+        if (summary.deployFailed) {
+            lines += applicationContext.getString(R.string.wubi_dict_deploy_failed)
+        }
+        return lines.joinToString("\n")
+    }
+
+    private fun presetOutcomeText(summary: RunSummary): String = applicationContext.getString(
+        when (summary.preset) {
+            Outcome.UPDATED ->
+                if (summary.deployFailed) {
+                    R.string.wubi_dict_outcome_downloaded
+                } else {
+                    R.string.wubi_dict_outcome_updated
+                }
+
+            Outcome.UP_TO_DATE -> R.string.wubi_dict_outcome_up_to_date
+
+            Outcome.NOT_INSTALLED -> R.string.wubi_dict_not_installed
+
+            Outcome.FAILED -> R.string.wubi_dict_outcome_failed
+        },
+    )
+
+    private fun customOutcomeText(
+        counts: CustomOutcomeCounts,
+        deployFailed: Boolean,
+    ): String {
+        val parts = mutableListOf<String>()
+        if (counts.updated > 0) {
+            parts += if (counts.total == 1) {
+                applicationContext.getString(
+                    if (deployFailed) {
+                        R.string.wubi_dict_outcome_downloaded
+                    } else {
+                        R.string.wubi_dict_outcome_updated
+                    },
+                )
+            } else {
+                applicationContext.getString(
+                    if (deployFailed) {
+                        R.string.wubi_dict_custom_downloaded_count
+                    } else {
+                        R.string.wubi_dict_custom_updated_count
+                    },
+                    counts.updated,
+                )
+            }
+        }
+        if (counts.upToDate > 0) {
+            parts += if (counts.total == 1) {
+                applicationContext.getString(R.string.wubi_dict_outcome_up_to_date)
+            } else {
+                applicationContext.getString(
+                    R.string.wubi_dict_custom_up_to_date_count,
+                    counts.upToDate,
+                )
+            }
+        }
+        if (counts.failed > 0) {
+            parts += if (counts.total == 1) {
+                applicationContext.getString(R.string.wubi_dict_outcome_failed)
+            } else {
+                applicationContext.getString(
+                    R.string.wubi_dict_custom_failed_count,
+                    counts.failed,
+                )
+            }
+        }
+        if (counts.deferred > 0) {
+            parts += applicationContext.getString(
+                R.string.wubi_dict_custom_deferred_count,
+                counts.deferred,
+            )
+        }
+        return parts.joinToString(applicationContext.getString(R.string.wubi_dict_part_separator))
+    }
+
     override suspend fun doWork(): Result = workMutex.withLock { doWorkLocked() }
 
     private suspend fun doWorkLocked(): Result {
@@ -111,20 +216,20 @@ class WubiDictUpdateWork(
             // the dictionary manager happens to be opened.
             runCatching { DictImportHelper.cleanupOldTrash() }
             // WorkManager stops background work after ten minutes.
-            // Downloads get a four-minute budget (preset first),
-            // leaving room for the deploy; custom rows that do not
-            // fit are deferred to the next run instead of being
-            // cut off mid-file.
-            // The preset gets at most half the budget when custom
-            // rows are enabled (see presetDeadlineMs): a preset
-            // source that fails slowly (for example GitHub on a
-            // network that cannot reach it) must not starve the
-            // user's own addresses, which may be the only ones
-            // that work on that network.
+            // Downloads get a four-minute budget, leaving room for
+            // the deploy; custom rows that do not fit are deferred
+            // to the next run instead of being cut off mid-file.
+            // The preset runs first but, when custom rows are
+            // enabled, may only spend half the budget: a preset
+            // source that is unreachable or crawling (for example
+            // GitHub on a network that cannot reach it) must not
+            // starve the user's own addresses, which may be the
+            // only ones that work on that network.
             val downloadStartMs = SystemClock.elapsedRealtime()
             val downloadDeadlineMs = downloadStartMs + DOWNLOAD_BUDGET_MS
-            val outcomes = mutableListOf<Outcome>()
             var failures = 0
+            var presetOutcome = Outcome.FAILED
+            var customCounts: CustomOutcomeCounts? = null
             val customEntries = CustomDictUrls.load(prefs).filter { it.enabled }
             val customFileNames = customEntries.mapNotNull { it.fileName }.toSet()
             // The built-in preset always updates while the master
@@ -135,7 +240,7 @@ class WubiDictUpdateWork(
             // flow touches import_tables, so references the user set
             // up are never rewritten by an update.
             try {
-                outcomes += updatePreset(
+                presetOutcome = updatePreset(
                     customFileNames,
                     presetDeadlineMs(
                         downloadStartMs,
@@ -145,21 +250,29 @@ class WubiDictUpdateWork(
                 )
             } catch (e: Exception) {
                 failures++
+                presetOutcome = Outcome.FAILED
+                writeFailureLog(e)
                 Timber.e(e, "Preset dictionary update failed")
             }
             if (customEntries.isNotEmpty()) {
+                var counts = CustomOutcomeCounts()
                 val updatedEntries = CustomDictUrls.load(prefs).toMutableList()
                 for ((position, entry) in customEntries.withIndex()) {
                     if (SystemClock.elapsedRealtime() > downloadDeadlineMs) {
                         val deferred = customEntries.size - position
                         failures += deferred
+                        counts = counts.copy(deferred = deferred)
                         Timber.w("Deferred $deferred custom dictionaries: budget spent")
                         break
                     }
                     try {
                         val (outcome, hash, etag) =
                             updateCustom(entry, downloadDeadlineMs)
-                        outcomes += outcome
+                        counts = when (outcome) {
+                            Outcome.UPDATED -> counts.copy(updated = counts.updated + 1)
+                            Outcome.UP_TO_DATE -> counts.copy(upToDate = counts.upToDate + 1)
+                            else -> counts.copy(failed = counts.failed + 1)
+                        }
                         val index = updatedEntries.indexOfFirst { it.url == entry.url }
                         if (index >= 0) {
                             updatedEntries[index] = updatedEntries[index].copy(
@@ -169,13 +282,13 @@ class WubiDictUpdateWork(
                         }
                     } catch (e: Exception) {
                         failures++
+                        counts = counts.copy(failed = counts.failed + 1)
+                        writeFailureLog(e)
                         Timber.e(e, "Custom dictionary update failed: ${entry.fileName}")
                     }
                 }
+                customCounts = counts
                 CustomDictUrls.save(prefs, updatedEntries)
-            }
-            if (failures > 0 && outcomes.isEmpty()) {
-                throw IllegalStateException("All dictionary updates failed")
             }
             // Deploy when files changed, and also when an earlier
             // change never got its deploy (deploy failure, process
@@ -183,7 +296,9 @@ class WubiDictUpdateWork(
             // pending flag every later check would say "up to date"
             // while the build stays stale.
             var deployFailed = false
-            if (Outcome.UPDATED in outcomes || prefs.dictDeployPending.getValue()) {
+            val anyUpdated = presetOutcome == Outcome.UPDATED ||
+                (customCounts?.updated ?: 0) > 0
+            if (anyUpdated || prefs.dictDeployPending.getValue()) {
                 prefs.dictDeployPending.setValue(true)
                 if (deploy()) {
                     prefs.dictDeployPending.setValue(false)
@@ -192,20 +307,9 @@ class WubiDictUpdateWork(
                 }
             }
             val success = failures == 0 && !deployFailed
-            toast(
-                when {
-                    deployFailed -> R.string.wubi_dict_deploy_failed
-
-                    failures > 0 -> R.string.wubi_dict_update_partial
-
-                    Outcome.UPDATED in outcomes -> R.string.wubi_dict_updated
-
-                    outcomes.all { it == Outcome.NOT_INSTALLED } ->
-                        R.string.wubi_dict_not_installed
-
-                    else -> R.string.wubi_dict_up_to_date
-                },
-            )
+            val summary = RunSummary(presetOutcome, customCounts, deployFailed)
+            toast(summaryText(summary))
+            prefs.lastWubiDictUpdateSummary.setValue(encodeSummary(summary))
             prefs.lastWubiDictUpdateStatus.setValue(success)
             prefs.lastWubiDictUpdateTime.setValue(System.currentTimeMillis())
             if (success || manual || runAttemptCount >= MAX_RETRIES) {
@@ -219,6 +323,7 @@ class WubiDictUpdateWork(
             Timber.e(e, "Dictionary update failed")
             writeFailureLog(e)
             toast(R.string.wubi_dict_update_failed)
+            prefs.lastWubiDictUpdateSummary.setValue("")
             prefs.lastWubiDictUpdateStatus.setValue(false)
             prefs.lastWubiDictUpdateTime.setValue(System.currentTimeMillis())
             // Manual runs report once and stop; retrying would re-toast
@@ -234,7 +339,31 @@ class WubiDictUpdateWork(
         }
     }
 
-    private enum class Outcome { UP_TO_DATE, UPDATED, NOT_INSTALLED }
+    enum class Outcome { UP_TO_DATE, UPDATED, NOT_INSTALLED, FAILED }
+
+    /** Per-row outcomes of the custom addresses, aggregated for display. */
+    data class CustomOutcomeCounts(
+        val updated: Int = 0,
+        val upToDate: Int = 0,
+        val failed: Int = 0,
+        val deferred: Int = 0,
+    ) {
+        val total: Int
+            get() = updated + upToDate + failed + deferred
+    }
+
+    /**
+     * What one run did, per source. [custom] is null when no custom
+     * address is enabled, so display code can leave that line out
+     * instead of reporting on a source the user never configured.
+     */
+    data class RunSummary(
+        val preset: Outcome,
+        val custom: CustomOutcomeCounts?,
+        val deployFailed: Boolean,
+    )
+
+    enum class CustomShort { UPDATED, UP_TO_DATE, FAILED, PARTIAL_FAILED, DEFERRED }
 
     // The toast can only say "failed"; keep the reason in the user
     // directory logs/ so a failure is diagnosable from a backup
@@ -640,6 +769,55 @@ class WubiDictUpdateWork(
             budgetMs: Long,
             hasCustomEntries: Boolean,
         ): Long = startMs + if (hasCustomEntries) budgetMs / 2 else budgetMs
+
+        /** True when nothing changed anywhere; one line says it all. */
+        fun allUpToDate(summary: RunSummary): Boolean = !summary.deployFailed &&
+            summary.preset == Outcome.UP_TO_DATE &&
+            (
+                summary.custom == null ||
+                    (
+                        summary.custom.total > 0 &&
+                            summary.custom.upToDate == summary.custom.total
+                        )
+                )
+
+        /** One-word form of the custom counts for the settings summary. */
+        fun customShort(counts: CustomOutcomeCounts): CustomShort = when {
+            counts.failed > 0 && counts.total > counts.failed -> CustomShort.PARTIAL_FAILED
+            counts.failed > 0 -> CustomShort.FAILED
+            counts.deferred > 0 -> CustomShort.DEFERRED
+            counts.updated > 0 -> CustomShort.UPDATED
+            else -> CustomShort.UP_TO_DATE
+        }
+
+        /**
+         * Compact, locale-free form of a run summary for the
+         * settings page, which renders it in the current language
+         * long after the toast is gone.
+         */
+        fun encodeSummary(summary: RunSummary): String {
+            val custom = summary.custom?.let {
+                "${it.updated},${it.upToDate},${it.failed},${it.deferred}"
+            } ?: "-"
+            return "v1|${summary.preset.name}|$custom|${if (summary.deployFailed) 1 else 0}"
+        }
+
+        fun decodeSummary(encoded: String): RunSummary? = runCatching {
+            val parts = encoded.split("|")
+            require(parts.size == 4 && parts[0] == "v1")
+            val custom = if (parts[2] == "-") {
+                null
+            } else {
+                val counts = parts[2].split(",").map { it.toInt() }
+                require(counts.size == 4 && counts.all { it >= 0 })
+                CustomOutcomeCounts(counts[0], counts[1], counts[2], counts[3])
+            }
+            RunSummary(
+                preset = Outcome.valueOf(parts[1]),
+                custom = custom,
+                deployFailed = parts[3] == "1",
+            )
+        }.getOrNull()
 
         // ECDSA P-256 public key (X.509 SubjectPublicKeyInfo) of the
         // maintainer signing key for the preset dictionary. The private

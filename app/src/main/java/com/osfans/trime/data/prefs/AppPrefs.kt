@@ -395,6 +395,7 @@ class AppPrefs(
             const val LAST_WUBI_DICT_SHA = "last_wubi_dict_sha"
             const val LAST_WUBI_DICT_UPDATE_STATUS = "last_wubi_dict_update_status"
             const val LAST_WUBI_DICT_UPDATE_TIME = "last_wubi_dict_update_time"
+            const val LAST_WUBI_DICT_UPDATE_SUMMARY = "last_wubi_dict_update_summary"
             const val DICT_UPDATE_INTERVAL_DAYS = "dict_update_interval_days"
             const val CUSTOM_DICT_URL = "custom_dict_url"
             const val CUSTOM_DICT_URLS = "custom_dict_urls"
@@ -416,6 +417,7 @@ class AppPrefs(
         val lastWubiDictSha = string(LAST_WUBI_DICT_SHA, "")
         val lastWubiDictUpdateStatus = bool(LAST_WUBI_DICT_UPDATE_STATUS, false)
         val lastWubiDictUpdateTime = long(LAST_WUBI_DICT_UPDATE_TIME, 0L)
+        val lastWubiDictUpdateSummary = string(LAST_WUBI_DICT_UPDATE_SUMMARY, "")
         val dictUpdateIntervalDays = string(DICT_UPDATE_INTERVAL_DAYS, "3")
 
         // Legacy single address; empty means built-in preset. Kept for

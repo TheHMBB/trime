@@ -33,6 +33,7 @@ import com.osfans.trime.util.buildDocumentsProviderIntent
 import com.osfans.trime.util.customFormatTimeInDefault
 import com.osfans.trime.util.navigateWithAnim
 import com.osfans.trime.util.toast
+import com.osfans.trime.worker.WubiDictUpdateWork
 import io.github.whiredplanck.storageaccess.StorageAccess
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -49,9 +50,46 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
     private val wubiDictAutoUpdateEnable = prefs.wubiDictAutoUpdate
     private val lastWubiDictUpdateTime by prefs.lastWubiDictUpdateTime
     private val lastWubiDictUpdateStatus by prefs.lastWubiDictUpdateStatus
+    private val lastWubiDictUpdateSummary by prefs.lastWubiDictUpdateSummary
 
     /** Set while the picker runs as part of switching the storage mode to external sync. */
     private var pendingExternalSyncSetup = false
+
+    /**
+     * Per-source form of the last run ("built-in failed, custom
+     * updated"), falling back to plain success/failure for runs
+     * recorded before summaries existed.
+     */
+    private fun lastDictUpdateStatusText(): String {
+        val summary = WubiDictUpdateWork.decodeSummary(lastWubiDictUpdateSummary)
+            ?: return getString(
+                if (lastWubiDictUpdateStatus) R.string.success else R.string.failure,
+            )
+        val parts = mutableListOf<String>()
+        parts += getString(
+            when (summary.preset) {
+                WubiDictUpdateWork.Outcome.UPDATED -> R.string.wubi_dict_summary_preset_updated
+                WubiDictUpdateWork.Outcome.UP_TO_DATE -> R.string.wubi_dict_summary_preset_up_to_date
+                WubiDictUpdateWork.Outcome.NOT_INSTALLED -> R.string.wubi_dict_summary_preset_not_installed
+                WubiDictUpdateWork.Outcome.FAILED -> R.string.wubi_dict_summary_preset_failed
+            },
+        )
+        summary.custom?.let { counts ->
+            parts += getString(
+                when (WubiDictUpdateWork.customShort(counts)) {
+                    WubiDictUpdateWork.CustomShort.UPDATED -> R.string.wubi_dict_summary_custom_updated
+                    WubiDictUpdateWork.CustomShort.UP_TO_DATE -> R.string.wubi_dict_summary_custom_up_to_date
+                    WubiDictUpdateWork.CustomShort.FAILED -> R.string.wubi_dict_summary_custom_failed
+                    WubiDictUpdateWork.CustomShort.PARTIAL_FAILED -> R.string.wubi_dict_summary_custom_partial_failed
+                    WubiDictUpdateWork.CustomShort.DEFERRED -> R.string.wubi_dict_summary_custom_deferred
+                },
+            )
+        }
+        if (summary.deployFailed) {
+            parts += getString(R.string.wubi_dict_summary_deploy_failed)
+        }
+        return parts.joinToString(getString(R.string.wubi_dict_summary_separator))
+    }
 
     private val onBackgroundSyncEnable = PreferenceDelegate.OnChangeListener<Boolean> { _, v ->
         editSyncIntervalPreference.isEnabled = v
@@ -332,7 +370,7 @@ class ProfileSettingsFragment : PaddingPreferenceFragment() {
                                 getString(
                                     R.string.wubi_dict_auto_update_status,
                                     customFormatTimeInDefault("yyyy-MM-dd HH:mm", lastWubiDictUpdateTime),
-                                    getString(if (lastWubiDictUpdateStatus) R.string.success else R.string.failure),
+                                    lastDictUpdateStatusText(),
                                 )
                             } else {
                                 getString(R.string.wubi_dict_auto_update_summary)
