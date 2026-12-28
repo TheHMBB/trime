@@ -32,6 +32,42 @@ class CustomDictUrlsTest :
             }
         }
 
+        given("display names") {
+            `when`("the user named the row") {
+                then("their name wins, capped for display") {
+                    CustomDictUrls.displayNameOf(
+                        "极点五笔",
+                        "https://example.com/wubi86_jidian.dict.yaml",
+                    ) shouldBe "极点五笔"
+                    CustomDictUrls.displayNameOf(
+                        "一二三四五六七八九十甲乙丙",
+                        "https://example.com/a.dict.yaml",
+                    ) shouldBe "一二三四五六七八九十甲乙…"
+                }
+            }
+            `when`("the user left the name blank") {
+                then("the file stem is the name") {
+                    CustomDictUrls.displayNameOf(
+                        "",
+                        "https://example.com/wubi86_jidian.dict.yaml",
+                    ) shouldBe "wubi86_jidian"
+                }
+            }
+            `when`("a row recorded its last outcome") {
+                then("it survives the round trip, old rows parse empty") {
+                    val entry = CustomDictUrls.Entry(
+                        name = "坏地址",
+                        url = "https://example.invalid/bad.dict.yaml",
+                        lastOutcome = "failed",
+                    )
+                    CustomDictUrls.parse(CustomDictUrls.serialize(listOf(entry)))
+                        .single().lastOutcome shouldBe "failed"
+                    CustomDictUrls.parse("1\t旧行\thttps://example.com/a.dict.yaml\thash")
+                        .single().lastOutcome shouldBe ""
+                }
+            }
+        }
+
         given("an empty stored table") {
             `when`("parsing") {
                 then("no entries, meaning built-in preset") {

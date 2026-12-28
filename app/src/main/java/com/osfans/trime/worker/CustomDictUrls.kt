@@ -10,7 +10,8 @@ import com.osfans.trime.data.prefs.AppPrefs
 /**
  * User-supplied dictionary update addresses, as an editable table.
  *
- * Stored one entry per line as `enabled<TAB>name<TAB>url<TAB>hash`
+ * Stored one entry per line as
+ * `enabled<TAB>name<TAB>url<TAB>hash<TAB>etag<TAB>lastOutcome`
  * in a single preference. An empty table means "use the built-in
  * preset dictionaries" (signed manifest); any enabled entry takes
  * precedence over the preset, matching the old single-address rule.
@@ -31,9 +32,38 @@ object CustomDictUrls {
         val hash: String = "",
         /** Last ETag seen, for conditional re-download. */
         val etag: String = "",
+        /**
+         * Result of the last check of this row: "updated",
+         * "up_to_date", "failed", "deferred", or "" when it has
+         * never been checked. Lets the settings summary name the
+         * rows that failed; deleting the row deletes its record.
+         */
+        val lastOutcome: String = "",
     ) {
         val fileName: String? get() = WubiDictUpdateWork.dictFileName(url)
+
+        /**
+         * Name shown to the user: their own name (capped at
+         * [MAX_NAME_LENGTH] on input), else the dictionary file
+         * stem. Display names are unique across rows (enforced
+         * on save), so a name identifies exactly one row.
+         */
+        val displayName: String
+            get() = name.trim().takeIf { it.isNotEmpty() }?.let { truncateName(it) }
+                ?: fileName?.removeSuffix(".dict.yaml")
+                ?: url
     }
+
+    const val MAX_NAME_LENGTH = 12
+
+    fun truncateName(name: String): String = if (name.length <= MAX_NAME_LENGTH) {
+        name
+    } else {
+        name.take(MAX_NAME_LENGTH) + "…"
+    }
+
+    /** Effective display name for a candidate name/url pair. */
+    fun displayNameOf(name: String, url: String): String = Entry(name = name, url = url).displayName
 
     fun parse(stored: String): List<Entry> = stored.lineSequence()
         .filter { it.isNotBlank() }
@@ -46,6 +76,7 @@ object CustomDictUrls {
                 enabled = fields[0] == "1",
                 hash = fields.getOrElse(3) { "" },
                 etag = fields.getOrElse(4) { "" },
+                lastOutcome = fields.getOrElse(5) { "" },
             )
         }
         .filter { it.url.isNotBlank() }
@@ -58,6 +89,7 @@ object CustomDictUrls {
             entry.url.trim(),
             entry.hash,
             entry.etag.replace('\t', ' ').replace('\n', ' '),
+            entry.lastOutcome,
         ).joinToString("\t")
     }
 

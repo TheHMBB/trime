@@ -262,6 +262,13 @@ class WubiDictUpdateWork(
                         val deferred = customEntries.size - position
                         failures += deferred
                         counts = counts.copy(deferred = deferred)
+                        for (rest in customEntries.drop(position)) {
+                            val index = updatedEntries.indexOfFirst { it.url == rest.url }
+                            if (index >= 0) {
+                                updatedEntries[index] =
+                                    updatedEntries[index].copy(lastOutcome = "deferred")
+                            }
+                        }
                         Timber.w("Deferred $deferred custom dictionaries: budget spent")
                         break
                     }
@@ -278,11 +285,21 @@ class WubiDictUpdateWork(
                             updatedEntries[index] = updatedEntries[index].copy(
                                 hash = hash.ifEmpty { updatedEntries[index].hash },
                                 etag = etag,
+                                lastOutcome = when (outcome) {
+                                    Outcome.UPDATED -> "updated"
+                                    Outcome.UP_TO_DATE -> "up_to_date"
+                                    else -> "failed"
+                                },
                             )
                         }
                     } catch (e: Exception) {
                         failures++
                         counts = counts.copy(failed = counts.failed + 1)
+                        val index = updatedEntries.indexOfFirst { it.url == entry.url }
+                        if (index >= 0) {
+                            updatedEntries[index] =
+                                updatedEntries[index].copy(lastOutcome = "failed")
+                        }
                         writeFailureLog(e)
                         Timber.e(e, "Custom dictionary update failed: ${entry.fileName}")
                     }
@@ -364,6 +381,9 @@ class WubiDictUpdateWork(
     )
 
     enum class CustomShort { UPDATED, UP_TO_DATE, FAILED, PARTIAL_FAILED, DEFERRED }
+
+    /** Which preset groups would actually update right now. */
+    data class PresetScope(val wubi: Boolean, val pinyin: Boolean)
 
     // The toast can only say "failed"; keep the reason in the user
     // directory logs/ so a failure is diagnosable from a backup
@@ -1142,6 +1162,23 @@ class WubiDictUpdateWork(
         ): Set<String> = applicablePresetFiles(userDir, customFileNames)
             .map { it.targetPath }
             .toSet()
+
+        /**
+         * Scope for the settings summary, derived from the same
+         * applicable-files decision the update itself uses, so
+         * the text can never promise a group that will not run
+         * (scheme not enabled, data not installed, supplement
+         * unreferenced).
+         */
+        fun presetScope(
+            userDir: File,
+            customFileNames: Set<String>,
+        ): PresetScope = scopeFromPaths(presetAutoFileNames(userDir, customFileNames))
+
+        fun scopeFromPaths(paths: Set<String>): PresetScope = PresetScope(
+            wubi = WUBI_DICT_NAME in paths,
+            pinyin = paths.any { it.startsWith("cn_dicts/") || it == "essay.txt" },
+        )
 
         /**
          * Paths the built-in preset owns, for read-only handling in
