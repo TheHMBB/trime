@@ -5,6 +5,7 @@
 
 package com.osfans.trime.data.clip
 
+import android.content.ClipDescription
 import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +23,10 @@ object FavoriteHelper : CoroutineScope by CoroutineScope(SupervisorJob() + Dispa
 
     private var lastEntity: FavoriteEntity? = null
 
+    private lateinit var appContext: Context
+
     fun init(context: Context) {
+        appContext = context.applicationContext
         ClipDatabaseHolder.init(context)
     }
 
@@ -30,9 +34,25 @@ object FavoriteHelper : CoroutineScope by CoroutineScope(SupervisorJob() + Dispa
 
     fun allEntities() = dao.all()
 
-    suspend fun delete(id: Int) = dao.delete(id)
+    suspend fun delete(id: Int) {
+        val entity = dao.get(id)
+        dao.delete(id)
+        if (entity != null && entity.isImage) {
+            ClipImages.deleteUnreferenced(
+                appContext,
+                database,
+                listOf(ClipImages.fileName(entity.text)),
+            )
+        }
+    }
 
-    suspend fun deleteAll() = dao.deleteAll()
+    suspend fun deleteAll() {
+        val names = dao.getAll()
+            .filter { it.isImage }
+            .map { ClipImages.fileName(it.text) }
+        dao.deleteAll()
+        ClipImages.deleteUnreferenced(appContext, database, names)
+    }
 
     suspend fun updateText(
         id: Int,
@@ -45,31 +65,70 @@ object FavoriteHelper : CoroutineScope by CoroutineScope(SupervisorJob() + Dispa
     }
 
     /**
-     * Stores [text] as a favorite.
+     * Stores [text] as a favorite, keeping its [type]. An image favorite
+     * gets its own copy of the file (see [ClipImages.copyForFavorite]) so
+     * it survives the clipboard row being deleted or pruned; when the copy
+     * fails nothing is stored and false is returned.
      *
-     * Favorites keep plain text only, so callers must never pass the text of a
-     * sensitive clip here; hide the action instead (see `ClipboardAdapter` and
-     * `SegmentsPage`).
+     * Callers must never pass a sensitive clip here; hide the action
+     * instead (see `ClipboardAdapter` and `SegmentsPage`).
      */
-    fun addNewEntity(text: String) {
+    fun addNewEntity(
+        text: String,
+        type: String = ClipDescription.MIMETYPE_TEXT_PLAIN,
+        onResult: ((Boolean) -> Unit)? = null,
+    ) {
         launch {
-            mutex.withLock {
-                if (text.isBlank()) return@withLock
-                val timestamp = System.currentTimeMillis()
-                try {
-                    dao.find(text)?.let {
-                        lastEntity = it.copy(timestamp = timestamp)
-                        dao.updateTimestamp(it.id, timestamp)
-                        return@withLock
-                    }
-                    val entity = FavoriteEntity(text = text)
-                    val rowId = dao.insert(entity)
-                    lastEntity = dao.get(rowId) ?: entity
-                } catch (e: Exception) {
-                    Timber.w("Failed to update favorite database: $e")
-                    lastEntity = FavoriteEntity(text = text, timestamp = timestamp)
+            val ok = mutex.withLock { addNewEntityLocked(text, type) }
+            onResult?.invoke(ok)
+        }
+    }
+
+    private suspend fun addNewEntityLocked(
+        text: String,
+        type: String,
+    ): Boolean {
+        if (text.isBlank()) return false
+        val timestamp = System.currentTimeMillis()
+        // Screenshot clips carry a ";screenshot" marker in the type; a
+        // favorite is just an image.
+        val cleanType = type.substringBefore(';')
+        val storedText = if (cleanType.startsWith("image/")) {
+            ClipImages.copyForFavorite(appContext, text, cleanType) ?: return false
+        } else {
+            text
+        }
+        return try {
+            dao.find(storedText, cleanType)?.let {
+                lastEntity = it.copy(timestamp = timestamp)
+                dao.updateTimestamp(it.id, timestamp)
+                return true
+            }
+            // A legacy favorite still points at the clipboard copy; upgrade
+            // it to the favorite's own copy instead of duplicating the row.
+            if (storedText != text) {
+                dao.find(text, cleanType)?.let {
+                    dao.updateText(it.id, storedText)
+                    dao.updateTimestamp(it.id, timestamp)
+                    lastEntity = it.copy(text = storedText, timestamp = timestamp)
+                    return true
                 }
             }
+            val entity = FavoriteEntity(text = storedText, type = cleanType)
+            val rowId = dao.insert(entity)
+            lastEntity = dao.get(rowId) ?: entity
+            true
+        } catch (e: Exception) {
+            Timber.w("Failed to update favorite database: $e")
+            // The copied file has no row pointing at it; do not orphan it.
+            if (cleanType.startsWith("image/")) {
+                ClipImages.deleteUnreferenced(
+                    appContext,
+                    database,
+                    listOf(ClipImages.fileName(storedText)),
+                )
+            }
+            false
         }
     }
 }

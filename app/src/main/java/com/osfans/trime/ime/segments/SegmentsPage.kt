@@ -107,7 +107,7 @@ class SegmentsPage(
             starButton.apply {
                 isEnabled = false
                 setOnClickListener {
-                    // Favorites are stored as plain text, so a sensitive clip must never get there.
+                    // Favorites are stored unmasked, so a sensitive clip must never get there.
                     if (sensitive) return@setOnClickListener
                     val text = adapter.joinedSegments
                     service.lifecycleScope.launch {

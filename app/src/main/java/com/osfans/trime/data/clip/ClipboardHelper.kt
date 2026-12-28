@@ -143,10 +143,9 @@ object ClipboardHelper :
         val dir = imageDir()
         val files = dir.listFiles() ?: return
         if (files.isEmpty()) return
-        val referenced =
-            (dao.getAllUnpinned() + dao.getAllPinned())
-                .mapNotNull { imageFileName(it) }
-                .toSet()
+        // Favorites keep their own copies in the same directory (and legacy
+        // favorites point at the clipboard copy), so both tables count.
+        val referenced = ClipImages.referencedFileNames(database)
         files.forEach { file ->
             if (file.name !in referenced) file.delete()
         }
@@ -173,19 +172,30 @@ object ClipboardHelper :
     }
 
     suspend fun delete(id: Int) {
-        dao.get(id)?.let { deleteImageFile(it) }
+        val entity = dao.get(id)
         dao.delete(id)
+        if (entity != null) {
+            ClipImages.deleteUnreferenced(
+                appContext,
+                database,
+                listOf(imageFileName(entity)),
+            )
+        }
         updateItemCount()
     }
 
     suspend fun deleteAll(skipUnpinned: Boolean = true) {
+        val names = if (skipUnpinned) {
+            dao.getAllUnpinned().map { imageFileName(it) }
+        } else {
+            (dao.getAllUnpinned() + dao.getAllPinned()).map { imageFileName(it) }
+        }
         if (skipUnpinned) {
-            dao.getAllUnpinned().forEach { deleteImageFile(it) }
             dao.deleteAllUnpinned()
         } else {
-            (dao.getAllUnpinned() + dao.getAllPinned()).forEach { deleteImageFile(it) }
             dao.deleteAll()
         }
+        ClipImages.deleteUnreferenced(appContext, database, names)
         updateItemCount()
     }
 
@@ -369,8 +379,9 @@ object ClipboardHelper :
                     .sortedBy { it.id }
                     .getOrNull(unpinned.size - limit)
             val cutoff = outdated?.timestamp ?: System.currentTimeMillis()
-            unpinned.filter { it.timestamp < cutoff }.forEach { deleteImageFile(it) }
+            val names = unpinned.filter { it.timestamp < cutoff }.map { imageFileName(it) }
             dao.deleteUnpinnedEarlierThan(cutoff)
+            ClipImages.deleteUnreferenced(appContext, database, names)
         }
     }
 }

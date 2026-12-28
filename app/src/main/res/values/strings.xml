@@ -208,6 +208,7 @@
     <string name="custom_dict_url">Dictionary URL</string>
     <string name="screenshot_to_clipboard">Save screenshots to clipboard history</string>
     <string name="clipboard_image_not_accepted">This app does not accept image input</string>
+    <string name="clipboard_image_collect_failed">Could not add to favorites</string>
     <string name="custom_dict_url_summary">https links ending in .dict.yaml, updated on the same schedule as supplements to the built-in dictionaries, which always update. Files download into the user data directory; reference them from a main dictionary in dictionary management to use them.</string>
     <string name="custom_dict_name">Dictionary name (optional)</string>
     <string name="custom_dict_name_hint">Shown in dictionary management; leave empty to use the built-in name</string>

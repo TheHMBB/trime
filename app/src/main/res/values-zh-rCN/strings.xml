@@ -208,6 +208,7 @@
     <string name="custom_dict_url">词库地址</string>
     <string name="screenshot_to_clipboard">截图存入剪贴板历史</string>
     <string name="clipboard_image_not_accepted">当前应用不支持图片输入</string>
+    <string name="clipboard_image_collect_failed">收藏失败，请重试</string>
     <string name="custom_dict_url_summary">以 .dict.yaml 结尾的 https 链接，按相同间隔更新，作为内置词库的补充；内置词库始终更新。文件会下载到用户目录，需在词库管理中引用到主词表后生效。</string>
     <string name="custom_dict_name">词库名称（可选）</string>
     <string name="custom_dict_name_hint">显示在词库管理中；留空则使用原有名称</string>

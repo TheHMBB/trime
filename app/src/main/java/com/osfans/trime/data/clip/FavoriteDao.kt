@@ -43,6 +43,9 @@ interface FavoriteDao {
     @Query("SELECT * FROM ${FavoriteEntity.TABLE_NAME} WHERE id=:rowId LIMIT 1")
     suspend fun get(rowId: Long): FavoriteEntity?
 
-    @Query("SELECT * FROM ${FavoriteEntity.TABLE_NAME} WHERE text=:text LIMIT 1")
-    suspend fun find(text: String): FavoriteEntity?
+    @Query("SELECT * FROM ${FavoriteEntity.TABLE_NAME}")
+    suspend fun getAll(): List<FavoriteEntity>
+
+    @Query("SELECT * FROM ${FavoriteEntity.TABLE_NAME} WHERE text=:text AND type=:type LIMIT 1")
+    suspend fun find(text: String, type: String): FavoriteEntity?
 }

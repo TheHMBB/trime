@@ -63,25 +63,7 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
     private val clipboardEntitiesAdapter by lazy {
         object : ClipboardAdapter(scope, clipboardMaskSensitive) {
             override fun onPaste(item: ClipboardItem) {
-                if (item.isImage) {
-                    val ok = service.commitImage(
-                        android.net.Uri.parse(item.text),
-                        item.type.substringBefore(';'),
-                    )
-                    if (!ok) {
-                        android.widget.Toast.makeText(
-                            context,
-                            R.string.clipboard_image_not_accepted,
-                            android.widget.Toast.LENGTH_SHORT,
-                        ).show()
-                        return
-                    }
-                } else {
-                    service.commitText(item.text)
-                }
-                if (clipboardReturnAfterPaste) {
-                    navigator.resetTo(InputRoute.Keyboard)
-                }
+                pasteItem(item)
             }
 
             override fun onPin(id: Int) {
@@ -97,7 +79,7 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
             }
 
             override fun onShare(item: ClipboardItem) {
-                launchTextSharing(item.text)
+                shareItem(item)
             }
 
             override fun onSegment(item: ClipboardItem) {
@@ -105,7 +87,19 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
             }
 
             override fun onFavorite(item: ClipboardItem) {
-                FavoriteHelper.addNewEntity(item.text)
+                FavoriteHelper.addNewEntity(item.text, item.type) { ok ->
+                    service.lifecycleScope.launch {
+                        android.widget.Toast.makeText(
+                            context,
+                            if (ok) {
+                                R.string.star_success
+                            } else {
+                                R.string.clipboard_image_collect_failed
+                            },
+                            android.widget.Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                }
             }
 
             override fun onDelete(id: Int) {
@@ -119,10 +113,7 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
     private val favoriteEntitiesAdapter by lazy {
         object : ClipboardAdapter(scope, false) {
             override fun onPaste(item: ClipboardItem) {
-                service.commitText(item.text)
-                if (clipboardReturnAfterPaste) {
-                    navigator.resetTo(InputRoute.Keyboard)
-                }
+                pasteItem(item)
             }
 
             override fun onEdit(id: Int) {
@@ -130,7 +121,7 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
             }
 
             override fun onShare(item: ClipboardItem) {
-                launchTextSharing(item.text)
+                shareItem(item)
             }
 
             override fun onSegment(item: ClipboardItem) {
@@ -194,6 +185,36 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
         }
     }
 
+    private fun pasteItem(item: ClipboardItem) {
+        if (item.isImage) {
+            val ok = service.commitImage(
+                android.net.Uri.parse(item.text),
+                item.type.substringBefore(';'),
+            )
+            if (!ok) {
+                android.widget.Toast.makeText(
+                    context,
+                    R.string.clipboard_image_not_accepted,
+                    android.widget.Toast.LENGTH_SHORT,
+                ).show()
+                return
+            }
+        } else {
+            service.commitText(item.text)
+        }
+        if (clipboardReturnAfterPaste) {
+            navigator.resetTo(InputRoute.Keyboard)
+        }
+    }
+
+    private fun shareItem(item: ClipboardItem) {
+        if (item.isImage) {
+            launchImageSharing(item)
+        } else {
+            launchTextSharing(item.text)
+        }
+    }
+
     private fun launchTextSharing(text: String) {
         val target = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
@@ -201,6 +222,20 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
         }
         val chooser = Intent.createChooser(target, null).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        service.startActivity(chooser)
+    }
+
+    private fun launchImageSharing(item: ClipboardItem) {
+        val uri = android.net.Uri.parse(item.text)
+        val target = Intent(Intent.ACTION_SEND).apply {
+            type = item.type.substringBefore(';')
+            putExtra(Intent.EXTRA_STREAM, uri)
+            clipData = android.content.ClipData.newUri(context.contentResolver, "image", uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val chooser = Intent.createChooser(target, null).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
         service.startActivity(chooser)
     }

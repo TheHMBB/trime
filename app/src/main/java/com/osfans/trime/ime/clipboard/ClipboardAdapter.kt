@@ -100,18 +100,23 @@ abstract class ClipboardAdapter(
                 val popup = PopupMenu(ctx, it)
                 val menu = popup.menu
                 val iconTint = ctx.styledColor(android.R.attr.colorControlNormal)
-                menu.item(R.string.edit, R.drawable.ic_baseline_edit_24, iconTint) {
-                    onEdit(item.id)
+                // Editing or segmenting an image would only expose its Uri text.
+                if (!item.isImage) {
+                    menu.item(R.string.edit, R.drawable.ic_baseline_edit_24, iconTint) {
+                        onEdit(item.id)
+                    }
                 }
                 menu.item(R.string.share, R.drawable.ic_baseline_share_24, iconTint) {
                     onShare(item)
                 }
-                menu.item(R.string.word_segment, R.drawable.ic_baseline_view_comfy_24, iconTint) {
-                    onSegment(item)
+                if (!item.isImage) {
+                    menu.item(R.string.word_segment, R.drawable.ic_baseline_view_comfy_24, iconTint) {
+                        onSegment(item)
+                    }
                 }
 
                 if (enableClipActions) {
-                    // Favorites are plain text once stored, so a sensitive clip must never get there.
+                    // Favorites are stored unmasked, so a sensitive clip must never get there.
                     if (!item.mask) {
                         menu.item(R.string.collect, R.drawable.ic_baseline_star_24, iconTint) {
                             onFavorite(item)
