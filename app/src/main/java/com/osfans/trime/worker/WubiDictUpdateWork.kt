@@ -115,8 +115,14 @@ class WubiDictUpdateWork(
             // leaving room for the deploy; custom rows that do not
             // fit are deferred to the next run instead of being
             // cut off mid-file.
-            val downloadDeadlineMs =
-                SystemClock.elapsedRealtime() + DOWNLOAD_BUDGET_MS
+            // The preset gets at most half the budget when custom
+            // rows are enabled (see presetDeadlineMs): a preset
+            // source that fails slowly (for example GitHub on a
+            // network that cannot reach it) must not starve the
+            // user's own addresses, which may be the only ones
+            // that work on that network.
+            val downloadStartMs = SystemClock.elapsedRealtime()
+            val downloadDeadlineMs = downloadStartMs + DOWNLOAD_BUDGET_MS
             val outcomes = mutableListOf<Outcome>()
             var failures = 0
             val customEntries = CustomDictUrls.load(prefs).filter { it.enabled }
@@ -129,7 +135,14 @@ class WubiDictUpdateWork(
             // flow touches import_tables, so references the user set
             // up are never rewritten by an update.
             try {
-                outcomes += updatePreset(customFileNames, downloadDeadlineMs)
+                outcomes += updatePreset(
+                    customFileNames,
+                    presetDeadlineMs(
+                        downloadStartMs,
+                        DOWNLOAD_BUDGET_MS,
+                        customEntries.isNotEmpty(),
+                    ),
+                )
             } catch (e: Exception) {
                 failures++
                 Timber.e(e, "Preset dictionary update failed")
@@ -614,6 +627,19 @@ class WubiDictUpdateWork(
         private const val MAX_SIGNATURE_BYTES = 4 * 1024
         private const val MAX_RETRIES = 3
         private const val DOWNLOAD_BUDGET_MS = 4 * 60 * 1000L
+
+        /**
+         * Deadline for the preset half of a run. With custom rows
+         * enabled the preset gets at most half the download budget
+         * so the custom rows always keep the other half, however
+         * slowly the preset source fails; without custom rows the
+         * preset may use the whole budget.
+         */
+        fun presetDeadlineMs(
+            startMs: Long,
+            budgetMs: Long,
+            hasCustomEntries: Boolean,
+        ): Long = startMs + if (hasCustomEntries) budgetMs / 2 else budgetMs
 
         // ECDSA P-256 public key (X.509 SubjectPublicKeyInfo) of the
         // maintainer signing key for the preset dictionary. The private
