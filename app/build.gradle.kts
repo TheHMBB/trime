@@ -24,8 +24,8 @@ android {
         applicationId = "com.thehmbb.trime"
         minSdk = 26
         targetSdk = 37
-        versionCode = 20270109
-        versionName = "3.3.14-bai3-beta3"
+        versionCode = 20270110
+        versionName = "3.3.14-bai3-beta4"
 
         buildConfigField("String", "BUILDER", "\"${project.builder}\"")
         buildConfigField("long", "BUILD_TIMESTAMP", project.buildTimestamp)
