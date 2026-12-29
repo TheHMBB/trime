@@ -26,13 +26,13 @@ This repository is a fork of [osfans/trime](https://github.com/osfans/trime). It
 
 ### Fork additions
 
-- **Works out of the box**: on first launch, if the user data directory has no schema yet, Wubi86 (with `z` pinyin reverse lookup and the extended charset on by default), Rime Frost pinyin 26-key and 9-key (trimmed), and a dedicated English 26-key schema (word completion, automatic spacing, emoji candidates; not enabled by default) are seeded automatically with the schema list ready — no manual file copying. Existing configurations are never touched; the seed never overwrites existing files. Wubi Simplified-to-Traditional files are included but not enabled by default.
-- **Automatic dictionary updates** (off by default): downloads dictionaries on a schedule (daily / 3 days / weekly / monthly) and redeploys silently. Bundled dictionaries (the Wubi supplement and the Rime Frost pinyin dictionaries from [Wubi-Dictionary](https://github.com/TheHMBB/Wubi-Dictionary)) update via a signed manifest with mandatory signature verification, scoped to the schemas you have enabled; custom https dictionary URLs with display names can be added on top. With the master switch off, the scheduled job is cancelled and related settings are greyed out — fully silent in the background.
-- **Emoji candidates**: typing a word in Wubi or English also offers emoji candidates (e.g. 高兴 / happy), with an on/off switch per schema.
-- **Dictionary management**: lists installed dictionaries with their status (main / referenced / unreferenced); reference, unreference, or trash them (auto-purged after 30 days) without hand-editing YAML.
-- **Image clipboard & screenshot staging** (screenshot staging off by default): copied images and screenshots appear in the suggestion bar with a thumbnail for one-tap pasting; the clipboard page shows a two-column tile grid.
-- **Space-bar cursor swipe**: swipe freely on the space bar to move the cursor in any direction; long-press still switches schema.
-- **Robustness**: deployment failures no longer crash the app; librime logs go to `logs/` in the user data directory, keeping only the latest 30.
+- **Works out of the box**: Wubi86, Rime Frost pinyin (26-key/9-key) and an English 26-key schema are seeded on first launch; existing configurations are never overwritten.
+- **Automatic dictionary updates** (off by default): scheduled downloads with silent redeploy; bundled dictionaries are signature-verified, custom https URLs supported; fully silent and offline while off.
+- **Emoji candidates**: Wubi/English words also offer emoji candidates, switchable per schema.
+- **Dictionary management**: reference, unreference or trash dictionaries (auto-purged after 30 days) without hand-editing YAML.
+- **Image clipboard & screenshot staging** (screenshot staging off by default): one-tap image pasting, two-column clipboard tiles.
+- **Gestures**: space-bar cursor swipe, backspace swipe up to clear / down to restore, swipe paging in emoji and symbol panels.
+- **Robustness**: deployment failures no longer crash the app; logs go to `logs/`, latest 30 kept.
 
 ### Permissions
 
