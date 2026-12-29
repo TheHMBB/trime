@@ -1332,15 +1332,15 @@ preset_keyboards:
     height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: benter, key_text_color: tenter}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '#!?', click: Keyboard_bqfh1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '下页', click: Keyboard_bqrw2, key_text_size: "14"}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '#!?', click: Keyboard_bqfh1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '下页', click: Keyboard_bqrw2, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '😀'}
     - {click: '😁'}
     - {click: '😂'}
@@ -1396,15 +1396,15 @@ preset_keyboards:
     height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: benter, key_text_color: tenter}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqrw1, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqrw3, key_text_size: "14"}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqrw1, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqrw3, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '😓'}
     - {click: '😔'}
     - {click: '😕'}
@@ -1460,15 +1460,15 @@ preset_keyboards:
     height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: benter, key_text_color: tenter}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqrw2, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqrw4, key_text_size: "14"}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqrw2, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqrw4, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '😹'}
     - {click: '😻'}
     - {click: '😼'}
@@ -1524,15 +1524,15 @@ preset_keyboards:
     height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: benter, key_text_color: tenter}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqrw3, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqrw5, key_text_size: "14"}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqrw3, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqrw5, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🗣'}
     - {click: '👤'}
     - {click: '👥'}
@@ -1588,15 +1588,15 @@ preset_keyboards:
     height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: benter, key_text_color: tenter}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqrw4, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqrw6, key_text_size: "14"}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqrw4, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqrw6, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🖕'}
     - {click: '👇'}
     - {click: '✌'}
@@ -1652,15 +1652,15 @@ preset_keyboards:
     height: 30
     keys:
     - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: benter, key_text_color: tenter}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqrw5, key_text_size: "14"}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '下页', click: Keyboard_bqrw7, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '上页', click: Keyboard_bqrw5, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '❣'}
     - {click: '💌'}
     - {click: '💤'}
@@ -1708,6 +1708,71 @@ preset_keyboards:
     - {label: '颜文', click: Keyboard_bqsy4, width: 16.5, key_text_size: "14", key_back_color: bgn, key_text_color: tgn}
     - {click: BackSpace, width: 17, key_text_size: "14", key_back_color: benter, key_text_color: tenter, swipe_up: '{Control+a}{BackSpace}', swipe_down: '{Control+z}{Control+a}{End}'}
 
+
+  bqrw7:
+    author: "风花絮"
+    name: 表情键6
+    ascii_mode: 0
+    width: 10
+    height: 30
+    keys:
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: benter, key_text_color: tenter}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqrw6, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {click: '🥲'}
+    - {click: '🥸'}
+    - {click: '🫠'}
+    - {click: '🫥'}
+    - {click: '🫡'}
+    - {click: '🫣'}
+    - {click: '🫤'}
+    - {click: '🫨'}
+    - {click: '🙂‍↔️'}
+    - {click: '🙂‍↕️'}
+    - {click: '🫩'}
+    - {click: '🫰'}
+    - {click: '🫱'}
+    - {click: '🫲'}
+    - {click: '🫳'}
+    - {click: '🫴'}
+    - {click: '🫵'}
+    - {click: '🫶'}
+    - {click: '🫷'}
+    - {click: '🫸'}
+    - {click: '🫆'}
+    - {click: '🩷'}
+    - {click: '🩵'}
+    - {click: '🩶'}
+    - {width: 10}
+    - {width: 10}
+    - {width: 10}
+    - {width: 10}
+    - {width: 10}
+    - {width: 10}
+    - {width: 10}
+    - {width: 10}
+    - {width: 10}
+    - {width: 10}
+    - {width: 10}
+    - {width: 10}
+    - {width: 10}
+    - {width: 10}
+    - {width: 10}
+    - {width: 10}
+    - {click: Keyboard_default, width: 17, key_text_size: "14", key_back_color: benter, key_text_color: tenter}
+    - {label: '中文', click: Keyboard_bqsy1, width: 16.5, key_text_size: "14", key_back_color: bgn, key_text_color: tgn}
+    - {label: '英文', click: Keyboard_bqsy2, width: 16.5, key_text_size: "14", key_back_color: bgn, key_text_color: tgn}
+    - {label: '表情', click: Keyboard_bqsy3, width: 16.5, key_text_size: "14", key_back_color: benter, key_text_color: tenter}
+    - {label: '颜文', click: Keyboard_bqsy4, width: 16.5, key_text_size: "14", key_back_color: bgn, key_text_color: tgn}
+    - {click: BackSpace, width: 17, key_text_size: "14", key_back_color: benter, key_text_color: tenter, swipe_up: '{Control+a}{BackSpace}', swipe_down: '{Control+z}{Control+a}{End}'}
+
   bqqt1:
     author: "风花絮"
     name: 表情键1
@@ -1715,16 +1780,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🔶', click: Keyboard_bqqt1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '#!?', click: Keyboard_bqfh1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '下页', click: Keyboard_bqqt2, key_text_size: "14"}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '#!?', click: Keyboard_bqfh1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '下页', click: Keyboard_bqqt2, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🏧'}
     - {click: '🚮'}
     - {click: '🚰'}
@@ -1779,16 +1844,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🔶', click: Keyboard_bqqt1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqqt1, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqqt3, key_text_size: "14"}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqqt1, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqqt3, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🔙'}
     - {click: '🔚'}
     - {click: '🔛'}
@@ -1843,16 +1908,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🔶', click: Keyboard_bqqt1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqqt2, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqqt4, key_text_size: "14"}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqqt2, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqqt4, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '❓'}
     - {click: '❔'}
     - {click: '❕'}
@@ -1907,16 +1972,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🔶', click: Keyboard_bqqt1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqqt3, key_text_size: "14"}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqqt3, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🔅'}
     - {click: '🔆'}
     - {click: '📶'}
@@ -1971,16 +2036,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: benter, key_text_color: tenter}
-    - {label: '#!?', click: Keyboard_bqfh1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '下页', click: Keyboard_bqqz2, key_text_size: "14"}
+    - {label: '#!?', click: Keyboard_bqfh1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '下页', click: Keyboard_bqqz2, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🇦🇩'}
     - {click: '🇦🇪'}
     - {click: '🇦🇫'}
@@ -2035,16 +2100,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: benter, key_text_color: tenter}
-    - {label: '上页', click: Keyboard_bqqz1, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqqz3, key_text_size: "14"}
+    - {label: '上页', click: Keyboard_bqqz1, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqqz3, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🇨🇰'}
     - {click: '🇨🇱'}
     - {click: '🇨🇲'}
@@ -2099,16 +2164,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: benter, key_text_color: tenter}
-    - {label: '上页', click: Keyboard_bqqz2, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqqz4, key_text_size: "14"}
+    - {label: '上页', click: Keyboard_bqqz2, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqqz4, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🇬🇶'}
     - {click: '🇬🇷'}
     - {click: '🇬🇹'}
@@ -2163,16 +2228,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: benter, key_text_color: tenter}
-    - {label: '上页', click: Keyboard_bqqz3, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqqz5, key_text_size: "14"}
+    - {label: '上页', click: Keyboard_bqqz3, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqqz5, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🇱🇰'}
     - {click: '🇱🇷'}
     - {click: '🇱🇸'}
@@ -2227,16 +2292,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: benter, key_text_color: tenter}
-    - {label: '上页', click: Keyboard_bqqz4, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqqz6, key_text_size: "14"}
+    - {label: '上页', click: Keyboard_bqqz4, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqqz6, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🇵🇦'}
     - {click: '🇵🇪'}
     - {click: '🇵🇫'}
@@ -2291,16 +2356,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: benter, key_text_color: tenter}
-    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqqz5, key_text_size: "14"}
+    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqqz5, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🇹🇭'}
     - {click: '🇹🇯'}
     - {click: '🇹🇰'}
@@ -2355,16 +2420,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🎂', click: Keyboard_bqpt1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '#!?', click: Keyboard_bqfh1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '下页', click: Keyboard_bqpt2, key_text_size: "14"}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '#!?', click: Keyboard_bqfh1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '下页', click: Keyboard_bqpt2, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🍇'}
     - {click: '🍈'}
     - {click: '🍉'}
@@ -2419,16 +2484,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🎂', click: Keyboard_bqpt1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqpt1, key_text_size: "14"}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqpt1, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🍢'}
     - {click: '🍣'}
     - {click: '🍤'}
@@ -2460,14 +2525,14 @@ preset_keyboards:
     - {click: '🍴'}
     - {click: '🔪'}
     - {click: '🏺'}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
+    - {click: '🫐'}
+    - {click: '🫒'}
+    - {click: '🫑'}
+    - {click: '🥭'}
+    - {click: '🧋'}
+    - {click: '🫖'}
+    - {click: '🫙'}
+    - {click: '🍋‍🟩'}
     - {width: 10}
     - {click: Keyboard_default, width: 17, key_text_size: "14", key_back_color: benter, key_text_color: tenter}
     - {label: '中文', click: Keyboard_bqsy1, width: 16.5, key_text_size: "14", key_back_color: bgn, key_text_color: tgn}
@@ -2483,16 +2548,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🎉', click: Keyboard_bqhd1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '#!?', click: Keyboard_bqfh1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '下页', click: Keyboard_bqhd2, key_text_size: "14"}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '#!?', click: Keyboard_bqfh1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '下页', click: Keyboard_bqhd2, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🎃'}
     - {click: '🎄'}
     - {click: '🎆'}
@@ -2547,16 +2612,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🎉', click: Keyboard_bqhd1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqhd1, key_text_size: "14"}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqhd1, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🎽'}
     - {click: '🎿'}
     - {click: '⛷'}
@@ -2581,16 +2646,16 @@ preset_keyboards:
     - {click: '🃏'}
     - {click: '🀄'}
     - {click: '🎴'}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
+    - {click: '🛝'}
+    - {click: '🛼'}
+    - {click: '🪁'}
+    - {click: '🪀'}
+    - {click: '🧩'}
+    - {click: '🪅'}
+    - {click: '🪆'}
+    - {click: '🪇'}
+    - {click: '🪈'}
+    - {click: '🪉'}
     - {width: 10}
     - {width: 10}
     - {width: 10}
@@ -2611,16 +2676,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '#!?', click: Keyboard_bqfh1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '下页', click: Keyboard_bqhc2, key_text_size: "14"}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '#!?', click: Keyboard_bqfh1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '下页', click: Keyboard_bqhc2, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🐵'}
     - {click: '🐒'}
     - {click: '🐶'}
@@ -2675,16 +2740,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqhc1, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqhc3, key_text_size: "14"}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqhc1, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqhc3, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🦃'}
     - {click: '🐔'}
     - {click: '🐓'}
@@ -2739,16 +2804,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🌼', click: Keyboard_bqhc1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqhc2, key_text_size: "14"}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqhc2, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🌷'}
     - {click: '🌱'}
     - {click: '🌲'}
@@ -2762,23 +2827,23 @@ preset_keyboards:
     - {click: '🍁'}
     - {click: '🍂'}
     - {click: '🍃'}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
+    - {click: '🫎'}
+    - {click: '🫏'}
+    - {click: '🪽'}
+    - {click: '🪿'}
+    - {click: '🪼'}
+    - {click: '🐦‍⬛'}
+    - {click: '🐻‍❄️'}
+    - {click: '🦤'}
+    - {click: '🦫'}
+    - {click: '🪶'}
+    - {click: '🪱'}
+    - {click: '🪲'}
+    - {click: '🪳'}
+    - {click: '🪰'}
+    - {click: '🦟'}
+    - {click: '🪴'}
+    - {click: '🪾'}
     - {width: 10}
     - {width: 10}
     - {width: 10}
@@ -2803,16 +2868,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🚖', click: Keyboard_bqlx1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '#!?', click: Keyboard_bqfh1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '下页', click: Keyboard_bqlx2, key_text_size: "14"}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '#!?', click: Keyboard_bqfh1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '下页', click: Keyboard_bqlx2, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🌍'}
     - {click: '🌎'}
     - {click: '🌏'}
@@ -2867,16 +2932,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🚖', click: Keyboard_bqlx1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqlx1, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqlx3, key_text_size: "14"}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqlx1, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqlx3, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🕌'}
     - {click: '🕍'}
     - {click: '⛩'}
@@ -2931,16 +2996,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🚖', click: Keyboard_bqlx1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqlx2, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqlx4, key_text_size: "14"}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqlx2, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqlx4, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🚐'}
     - {click: '🚑'}
     - {click: '🚒'}
@@ -2995,16 +3060,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🚖', click: Keyboard_bqlx1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqlx3, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqlx5, key_text_size: "14"}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqlx3, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqlx5, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🛎'}
     - {click: '🚪'}
     - {click: '🛌'}
@@ -3059,16 +3124,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🚖', click: Keyboard_bqlx1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqlx4, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqlx6, key_text_size: "14"}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqlx4, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqlx6, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🌒'}
     - {click: '🌓'}
     - {click: '🌔'}
@@ -3123,23 +3188,23 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🚖', click: Keyboard_bqlx1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqlx5, key_text_size: "14"}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔌', click: Keyboard_bqkj1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqlx5, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '☄'}
     - {click: '🔥'}
     - {click: '💧'}
     - {click: '🌊'}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
+    - {click: '🛟'}
+    - {click: '🛜'}
+    - {click: '🛗'}
     - {width: 10}
     - {width: 10}
     - {width: 10}
@@ -3187,16 +3252,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🔌', click: Keyboard_bqkj1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '#!?', click: Keyboard_bqfh1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '下页', click: Keyboard_bqkj2, key_text_size: "14"}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '#!?', click: Keyboard_bqfh1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '下页', click: Keyboard_bqkj2, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '🔇'}
     - {click: '🔈'}
     - {click: '🔉'}
@@ -3251,16 +3316,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 34, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 34, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🔌', click: Keyboard_bqkj1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqkj1, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqkj3, key_text_size: "14"}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqkj1, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqkj3, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '📀'}
     - {click: '🎥'}
     - {click: '🎞'}
@@ -3315,16 +3380,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🔌', click: Keyboard_bqkj1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqkj2, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqkj4, key_text_size: "14"}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqkj2, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqkj4, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '💷'}
     - {click: '💸'}
     - {click: '💳'}
@@ -3379,16 +3444,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🔌', click: Keyboard_bqkj1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqkj3, key_text_size: "14"}
-    - {label: '下页', click: Keyboard_bqkj5, key_text_size: "14"}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqkj3, key_text_size: "14", key_back_color: keyboard_back_color }
+    - {label: '下页', click: Keyboard_bqkj5, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '📍'}
     - {click: '📎'}
     - {click: '🖇'}
@@ -3443,39 +3508,39 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: bgn, key_text_color: tgn}
+    - {label: '🙂', click: Keyboard_bqrw1, height: 26, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🌼', click: Keyboard_bqhc1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎂', click: Keyboard_bqpt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🚖', click: Keyboard_bqlx1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🎉', click: Keyboard_bqhd1, key_back_color: keyboard_back_color, key_text_color: tgn}
     - {label: '🔌', click: Keyboard_bqkj1, key_back_color: benter, key_text_color: tenter}
-    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: bgn, key_text_color: tgn}
-    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqkj4, key_text_size: "14"}
+    - {label: '🔶', click: Keyboard_bqqt1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '🇨🇳', click: Keyboard_bqqz1, key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqkj4, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '⚰'}
     - {click: '⚱'}
     - {click: '🗿'}
     - {click: '🛢'}
     - {click: '🔮'}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
-    - {width: 10}
+    - {click: '🪔'}
+    - {click: '🪑'}
+    - {click: '🪜'}
+    - {click: '🪟'}
+    - {click: '🪞'}
+    - {click: '🪠'}
+    - {click: '🪤'}
+    - {click: '🪣'}
+    - {click: '🪥'}
+    - {click: '🪦'}
+    - {click: '🪧'}
+    - {click: '🪨'}
+    - {click: '🪵'}
+    - {click: '🪢'}
+    - {click: '🫧'}
+    - {click: '🪭'}
+    - {click: '🪮'}
+    - {click: '🪏'}
     - {width: 10}
     - {width: 10}
     - {width: 10}
@@ -3507,16 +3572,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {click: '，', height: 26}
-    - {click: '。'}
-    - {click: '？'}
-    - {click: '！'}
-    - {click: '：'}
-    - {click: '、'}
-    - {click: '……'}
-    - {click: '；'}
-    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: bgn, key_text_color: tgn}
-    - {label: '下页', click: Keyboard_bqfh2, key_text_size: "14"}
+    - {click: '，', height: 26, key_back_color: keyboard_back_color }
+    - {click: '。', key_back_color: keyboard_back_color }
+    - {click: '？', key_back_color: keyboard_back_color }
+    - {click: '！', key_back_color: keyboard_back_color }
+    - {click: '：', key_back_color: keyboard_back_color }
+    - {click: '、', key_back_color: keyboard_back_color }
+    - {click: '……', key_back_color: keyboard_back_color }
+    - {click: '；', key_back_color: keyboard_back_color }
+    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '下页', click: Keyboard_bqfh2, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '+'}
     - {click: '-'}
     - {click: '='}
@@ -3571,16 +3636,16 @@ preset_keyboards:
     width: 10
     height: 30
     keys:
-    - {click: '‰', height: 26}
-    - {click: '‱'}
-    - {click: '℉'}
-    - {click: '€'}
-    - {click: '£'}
-    - {click: '¢'}
-    - {click: '¤'}
-    - {click: '₩'}
-    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: bgn, key_text_color: tgn}
-    - {label: '上页', click: Keyboard_bqfh1, key_text_size: "14"}
+    - {click: '‰', height: 26, key_back_color: keyboard_back_color }
+    - {click: '‱', key_back_color: keyboard_back_color }
+    - {click: '℉', key_back_color: keyboard_back_color }
+    - {click: '€', key_back_color: keyboard_back_color }
+    - {click: '£', key_back_color: keyboard_back_color }
+    - {click: '¢', key_back_color: keyboard_back_color }
+    - {click: '¤', key_back_color: keyboard_back_color }
+    - {click: '₩', key_back_color: keyboard_back_color }
+    - {label: '更多', click: Keyboard_symbols, key_text_size: "14", key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {label: '上页', click: Keyboard_bqfh1, key_text_size: "14", key_back_color: keyboard_back_color }
     - {click: '―'}
     - {click: '﹨'}
     - {click: '˜'}
@@ -3635,16 +3700,16 @@ preset_keyboards:
     width: 20
     height: 30
     keys:
-    - {click: ',', height: 26}
-    - {click: '.'}
-    - {click: '?'}
-    - {click: '!'}
-    - {label: '更多', click: Keyboard_symbols, width: 20, key_text_size: "14", key_back_color: bgn, key_text_color: tgn}
-    - {click: ':'}
-    - {click: '/'}
-    - {click: '@'}
-    - {click: ';'}
-    - {click: '…'}
+    - {click: ',', height: 26, key_back_color: keyboard_back_color }
+    - {click: '.', key_back_color: keyboard_back_color }
+    - {click: '?', key_back_color: keyboard_back_color }
+    - {click: '!', key_back_color: keyboard_back_color }
+    - {label: '更多', click: Keyboard_symbols, width: 20, key_text_size: "14", key_back_color: keyboard_back_color, key_text_color: tgn}
+    - {click: ':', key_back_color: keyboard_back_color }
+    - {click: '/', key_back_color: keyboard_back_color }
+    - {click: '@', key_back_color: keyboard_back_color }
+    - {click: ';', key_back_color: keyboard_back_color }
+    - {click: '…', key_back_color: keyboard_back_color }
 
     - {click: '"'}
     - {click: "'"}
@@ -3705,7 +3770,7 @@ preset_keyboards:
       - {click: "乁( ˙ ω˙乁)", key_text_size: "14"}
       - {click: "✧*｡٩(ˊωˋ*)و✧*｡", key_text_size: "10"}
       - {click: "～(￣▽￣～)(～￣▽￣)～", width: 50, key_text_size: "14"}
-      - {click: Keyboard_default, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
+      - {label: '返回', click: Keyboard_bqsy3, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
       - {click: Keyboard_kaoh, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
       - {click: Keyboard_kaof, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaoa, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
@@ -3744,7 +3809,7 @@ preset_keyboards:
       - {click: "～(^з^)-☆", key_text_size: "14"}
       - {click: "(´∀｀)♡", key_text_size: "14"}
       - {click: "ლ(´ڡ`ლ)", key_text_size: "14"}
-      - {click: Keyboard_default, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
+      - {label: '返回', click: Keyboard_bqsy3, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
       - {click: Keyboard_kaoh, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaof, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
       - {click: Keyboard_kaoa, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
@@ -3783,7 +3848,7 @@ preset_keyboards:
       - {click: "┗( T﹏T )┛", key_text_size: "14"}
       - {click: "QAQ", key_text_size: "14"}
       - {click: "ヘ(_ _ヘ)", key_text_size: "14"}
-      - {click: Keyboard_default, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
+      - {label: '返回', click: Keyboard_bqsy3, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
       - {click: Keyboard_kaoh, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaof, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaoa, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
@@ -3822,7 +3887,7 @@ preset_keyboards:
       - {click: "（▼へ▼メ）", key_text_size: "14"}
       - {click: "☄ฺ(◣д◢)☄ฺ", key_text_size: "14"}
       - {click: "→_→", key_text_size: "14"}
-      - {click: Keyboard_default, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
+      - {label: '返回', click: Keyboard_bqsy3, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
       - {click: Keyboard_kaoh, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaof, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaoa, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
@@ -3859,7 +3924,7 @@ preset_keyboards:
       - {click: "Σ⊙▃⊙川", key_text_size: "14"}
       - {click: "ヽ(*。>Д<)o゜", key_text_size: "14"}
       - {click: "━((*′д｀)爻(′д｀*))━!!!!", width: 50, key_text_size: "14"}
-      - {click: Keyboard_default, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
+      - {label: '返回', click: Keyboard_bqsy3, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
       - {click: Keyboard_kaoh, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaof, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaoa, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
@@ -3898,7 +3963,7 @@ preset_keyboards:
       - {click: "ㄟ( ▔, ▔ )ㄏ", key_text_size: "14"}
       - {click: "( ＿ ＿)ノ｜壁", key_text_size: "14"}
       - {click: "▄█▀█●", key_text_size: "14"}
-      - {click: Keyboard_default, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
+      - {label: '返回', click: Keyboard_bqsy3, height: 24, width: 12.5, key_text_size: "16", key_back_color: benter, key_text_color: tenter}
       - {click: Keyboard_kaoh, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaof, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
       - {click: Keyboard_kaoa, width: 12.5, key_text_size: "16", key_back_color: bgn, key_text_color: tgn}
@@ -4014,7 +4079,7 @@ preset_keys:
   Return1: {label: Enter, preview: '↩', functional: false, send: Return}
   Return2: {label: 回车, send: Return }
   Hide: {label: 隐藏, send: BACK}
-  BackSpace: {label: 退格, preview: '⇦', repeatable: true, functional: false, send: BackSpace}
+  BackSpace: {label: 退格, preview: '⇦', repeatable: true, functional: false, slide_delete: true, send: BackSpace}
   BackSpace2: {label: 退格, preview: '⇦', repeatable: true, functional: false, slide_delete: true, send: BackSpace}
   space: {repeatable: false, preview: ' ', functional: false, slide_cursor: true, label: '_______', send: space}
   space1: {repeatable: false, label: '空格', functional: false, send: space}

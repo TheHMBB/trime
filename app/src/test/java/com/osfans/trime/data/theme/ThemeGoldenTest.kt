@@ -55,8 +55,8 @@ class ThemeGoldenTest :
                     enterLabel.default shouldBe "Enter"
                 }
 
-                Then("all 52 preset keyboards are decoded") {
-                    theme.presetKeyboards.size shouldBe 52
+                Then("all 53 preset keyboards are decoded") {
+                    theme.presetKeyboards.size shouldBe 53
                     theme.presetKeyboards shouldContainKey "default"
                     theme.presetKeyboards shouldContainKey "letter"
                     theme.presetKeyboards shouldContainKey "number"
