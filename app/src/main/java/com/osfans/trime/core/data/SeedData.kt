@@ -8,6 +8,7 @@ package com.osfans.trime.core.data
 import com.osfans.trime.util.appContext
 import timber.log.Timber
 import java.io.File
+import java.security.MessageDigest
 import java.util.zip.ZipInputStream
 
 /**
@@ -36,6 +37,8 @@ object SeedData {
         "lua/autocap_filter.lua",
         "lua/en_spacer.lua",
         "lua/english_spacer.lua",
+        "opencc/emoji.json",
+        "opencc/emoji.txt",
         "opencc/emoji_en.json",
         "opencc/emoji_en.txt",
     )
@@ -46,11 +49,36 @@ object SeedData {
         "lua/english_spacer.lua",
     )
 
+    // Emoji tables carry no version field. They refresh only when the
+    // existing copy is byte-identical to a previously bundled table, so
+    // expansions reach existing users without overwriting a table the
+    // user edited themselves.
+    private val PREVIOUS_EMOJI_TABLE_HASHES = mapOf(
+        "opencc/emoji.txt" to setOf(
+            "bcff9976943d17d1d8783c9339e89c01d4e1ce57de4f3e56801472488b49c4b0",
+        ),
+        "opencc/emoji_en.txt" to setOf(
+            "cce467bb08e3d6c599dd54ad6141bc2293406c9023827aabd1f99c908804ed42",
+        ),
+    )
+
     private val VERSION_PATTERN = Regex("""(?m)^\s*version:\s*"?([^"\s]+)"?\s*$""")
+
+    private fun sha256(text: String): String = MessageDigest.getInstance("SHA-256")
+        .digest(text.toByteArray(Charsets.UTF_8))
+        .joinToString("") { "%02x".format(it) }
 
     internal fun versionOf(text: String): String? = VERSION_PATTERN.find(text)?.groupValues?.get(1)
 
-    internal fun shouldRefresh(name: String, seedText: String, existingText: String): Boolean {
+    internal fun shouldRefresh(
+        name: String,
+        seedText: String,
+        existingText: String,
+        previousHashes: Map<String, Set<String>> = PREVIOUS_EMOJI_TABLE_HASHES,
+    ): Boolean {
+        previousHashes[name]?.let { hashes ->
+            return seedText != existingText && sha256(existingText) in hashes
+        }
         if (name !in REFRESH_FILES) return false
         if (name.endsWith(".lua")) return seedText != existingText
         val seedVersion = versionOf(seedText) ?: return false

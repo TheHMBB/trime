@@ -46,6 +46,28 @@ class SeedDataTest :
                 }
             }
 
+            When("the emoji table is the previous bundled copy") {
+                Then("it refreshes to the expanded table") {
+                    SeedData.shouldRefresh(
+                        "opencc/emoji.txt",
+                        "new table",
+                        "old table",
+                        mapOf("opencc/emoji.txt" to setOf("0456d38536cc9846c3b6adbc2b37cd79c013848303f9fe190827bbe3881a0601")),
+                    ) shouldBe true
+                }
+            }
+
+            When("the emoji table was edited by the user") {
+                Then("it is never overwritten") {
+                    SeedData.shouldRefresh(
+                        "opencc/emoji.txt",
+                        "new table",
+                        "my own table",
+                        mapOf("opencc/emoji.txt" to setOf("0456d38536cc9846c3b6adbc2b37cd79c013848303f9fe190827bbe3881a0601")),
+                    ) shouldBe false
+                }
+            }
+
             When("the Lua helper changed") {
                 Then("it refreshes by content") {
                     SeedData.shouldRefresh(
