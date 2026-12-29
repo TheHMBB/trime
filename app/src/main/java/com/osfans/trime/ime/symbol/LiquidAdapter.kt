@@ -34,7 +34,14 @@ class LiquidAdapter(
             scaleMode = AutoScaleTextView.Mode.Proportional
             gravity = gravityCenter
             updateLayoutParams {
-                width = context.dp(scope.theme.liquidKeyboard.singleWidth)
+                val marginPx = context.dp(scope.theme.liquidKeyboard.marginX).toInt()
+                val availablePx = parent.width.takeIf { it > 0 }
+                    ?: context.resources.displayMetrics.widthPixels
+                width = liquidItemWidthPx(
+                    availablePx,
+                    context.dp(scope.theme.liquidKeyboard.singleWidth),
+                    marginPx,
+                )
             }
         }
         return ViewHolder(ui)
@@ -52,4 +59,24 @@ class LiquidAdapter(
             onItemClick.invoke(item, position)
         }
     }
+}
+
+/**
+ * Width for one liquid-keyboard item. [singleWidthPx] acts as the minimum
+ * key width that decides how many columns fit; the actual width then
+ * stretches so the columns fill the available width exactly instead of
+ * leaving a blank strip on the right when the fixed width does not divide
+ * the screen. Margins are the per-side item decoration, and the list itself
+ * is padded by one margin on each side.
+ */
+internal fun liquidItemWidthPx(
+    availableWidthPx: Int,
+    singleWidthPx: Int,
+    marginPx: Int,
+): Int {
+    if (availableWidthPx <= 0 || singleWidthPx <= 0) return singleWidthPx
+    val innerPx = availableWidthPx - marginPx * 2
+    val cellPx = singleWidthPx + marginPx * 2
+    val columns = maxOf(1, innerPx / cellPx)
+    return maxOf(1, innerPx / columns - marginPx * 2)
 }
