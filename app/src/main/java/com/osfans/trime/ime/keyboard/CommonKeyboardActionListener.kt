@@ -142,13 +142,26 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                 if (shouldHandle) {
                     when (action.code) {
                         KeyEvent.KEYCODE_SWITCH_CHARSET -> handleSwitchCharset(action)
-                        KeyEvent.KEYCODE_EISU -> keyboardPage.switchKeyboard(action.select)
+
+                        KeyEvent.KEYCODE_EISU -> keyboardPage.switchKeyboard(
+                            action.select,
+                            // Toolbar buttons pass no keyboard; keys inside
+                            // a keyboard do, and must not toggle back.
+                            allowToggle = keyboard == null,
+                        )
+
                         KeyEvent.KEYCODE_LANGUAGE_SWITCH -> handleLanguageSwitch(action)
+
                         KeyEvent.KEYCODE_FUNCTION -> handleFunctionCommand(action)
+
                         KeyEvent.KEYCODE_SETTINGS -> handleSettings(action)
+
                         KeyEvent.KEYCODE_PROG_RED -> showColorPicker()
+
                         KeyEvent.KEYCODE_MENU -> showEnabledSchemaPicker()
+
                         KeyEvent.KEYCODE_VOICE_ASSIST -> switchToVoiceInputMethod()
+
                         else -> handleDefaultKeyAction(action, sourceKeyboard)
                     }
                 }

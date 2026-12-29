@@ -101,6 +101,10 @@ class KeyboardPage(di: DI) :
         lateinit var currentKeyboard: Keyboard
 
         private const val MAX_CACHED_KEYBOARDS = 3
+
+        private const val PAGE_TURN_MS = 220L
+
+        private val PAGE_ID_REGEX = Regex("^(.+?)(\\d+)$")
     }
 
     override val route: InputRoute
@@ -123,6 +127,7 @@ class KeyboardPage(di: DI) :
     private var currentKeyboardBaseId = ""
     private var lastKeyboardId = ""
     private var lastLockKeyboardId = ""
+    private val keyboardToggle = KeyboardToggleTracker()
 
     /**
      * Built keyboards are expensive: one [Keyboard] with all its keys plus one [KeyboardView]
@@ -176,13 +181,15 @@ class KeyboardPage(di: DI) :
         return keyboardView
     }
 
-    private fun detachCurrentView() {
-        currentKeyboardView?.also {
+    private fun detachCurrentView(keepForAnimation: Boolean = false): KeyboardView? {
+        val old = currentKeyboardView
+        old?.also {
             it.onDetach()
-            keyboardView.removeView(it)
+            if (!keepForAnimation) keyboardView.removeView(it)
         }
         activeKeyboard?.lastAsciiMode = rime.run { statusCached }.isAsciiMode
         activeKeyboard?.setShiftHooked(false)
+        return old
     }
 
     /** 计算键盘可用宽度：优先使用已测量的容器宽度，否则回退到系统窗口测量。 */
@@ -287,6 +294,10 @@ class KeyboardPage(di: DI) :
             currentKeyboard = it
         }
 
+        view.pageSwipeEnabled = { pageNeighbor(1) != null || pageNeighbor(-1) != null }
+        view.onPageSwipe = { direction ->
+            pageNeighbor(direction)?.let { switchKeyboard(it) }
+        }
         view.let {
             keyboardView.apply {
                 (it.parent as? android.view.ViewGroup)?.removeView(it)
@@ -392,13 +403,75 @@ class KeyboardPage(di: DI) :
         cachedKeyboards[currentKeyboardId] = current
     }
 
-    fun switchKeyboard(to: String) {
-        val baseId = resolveBaseKeyboard(to)
+    /**
+     * Sibling page of a paged keyboard (bqrw3 -> bqrw4), or null when the
+     * current keyboard is not part of a numbered page series. Powers
+     * horizontal swipe paging on emoji/symbol pages, whose 上页/下页
+     * buttons are small targets.
+     */
+    private fun pageNeighbor(direction: Int): String? {
+        val match = PAGE_ID_REGEX.matchEntire(currentKeyboardBaseId) ?: return null
+        val (prefix, page) = match.destructured
+        val target = prefix + (page.toInt() + direction)
+        return target.takeIf { it in theme.presetKeyboards }
+    }
+
+    /** +1/-1 when both ids are pages of the same numbered series, else 0. */
+    private fun pageTurnDirection(from: String, to: String): Int {
+        val a = PAGE_ID_REGEX.matchEntire(from) ?: return 0
+        val b = PAGE_ID_REGEX.matchEntire(to) ?: return 0
+        if (a.groupValues[1] != b.groupValues[1]) return 0
+        return b.groupValues[2].toInt().compareTo(a.groupValues[2].toInt())
+    }
+
+    private fun animatePageTurn(oldView: KeyboardView, direction: Int) {
+        val newView = currentKeyboardView ?: return
+        if (keyboardView.width <= 0) {
+            keyboardView.removeView(oldView)
+            return
+        }
+        // A rapid second turn may leave an older view mid-animation.
+        for (i in keyboardView.childCount - 1 downTo 0) {
+            val child = keyboardView.getChildAt(i)
+            if (child !== oldView && child !== newView) {
+                keyboardView.removeView(child)
+            }
+        }
+        // Only the paged content slides; the category row and the bottom
+        // function row are chrome and stay fixed.
+        oldView.slideMiddleRows(direction, entering = false, PAGE_TURN_MS) {
+            keyboardView.removeView(oldView)
+        }
+        newView.slideMiddleRows(direction, entering = true, PAGE_TURN_MS)
+    }
+
+    fun switchKeyboard(
+        to: String,
+        allowToggle: Boolean = false,
+    ) {
+        val requested = resolveBaseKeyboard(to)
+        // Tapping the toolbar entry again (e.g. the emoji button while the
+        // emoji keyboard is open) returns to the main keyboard. Keys inside
+        // the keyboard itself never toggle: re-tapping the selected emoji
+        // category tab must stay put, like a tab bar.
+        val baseId = keyboardToggle.resolve(
+            requested = requested,
+            current = currentKeyboardBaseId,
+            main = smartMatchKeyboard(),
+            allowToggle = allowToggle,
+        )
         val target = resolveKeyboardId(baseId)
         ContextCompat.getMainExecutor(service).execute {
             if (target == currentKeyboardId && baseId == currentKeyboardBaseId) return@execute
-            detachCurrentView()
+            // Paged keyboards (emoji/symbol pages) slide in from the side
+            // the page turn came from, so the change reads as paging
+            // instead of an unexplained instant swap.
+            val direction = pageTurnDirection(currentKeyboardBaseId, baseId)
+            val oldView = detachCurrentView(keepForAnimation = direction != 0)
             attachKeyboard(target, baseId)
+            if (direction != 0 && oldView != null) {
+                animatePageTurn(oldView, direction)
+            }
         }
         Timber.d("Switched to keyboard: $target")
     }
@@ -579,5 +652,41 @@ class KeyboardPage(di: DI) :
 
     override fun onHidden() {
         currentKeyboardView?.onDetach()
+    }
+}
+
+/**
+ * Remembers how a secondary keyboard (emoji, symbols, number, ...) was
+ * entered so tapping its entry again toggles back to the main keyboard,
+ * the way most IMEs treat their emoji button. Paging inside the secondary
+ * keyboard (emoji page 1 -> 2 -> 3) keeps the original entry, so the
+ * toolbar button still returns home from any page.
+ */
+internal class KeyboardToggleTracker {
+    private var entryKeyboardId = ""
+    private var returnKeyboardId = ""
+
+    fun resolve(
+        requested: String,
+        current: String,
+        main: String,
+        allowToggle: Boolean = true,
+    ): String {
+        if (requested == main) {
+            entryKeyboardId = ""
+            returnKeyboardId = ""
+            return requested
+        }
+        if (allowToggle && current != main && (requested == current || requested == entryKeyboardId)) {
+            val back = returnKeyboardId.ifEmpty { main }
+            entryKeyboardId = ""
+            returnKeyboardId = ""
+            return back
+        }
+        if (current == main) {
+            entryKeyboardId = requested
+            returnKeyboardId = current
+        }
+        return requested
     }
 }

@@ -8,8 +8,10 @@ package com.osfans.trime.ime.keyboard
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
+import android.view.MotionEvent
 import android.view.View
 import android.view.View.MeasureSpec
+import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.children
@@ -49,6 +51,17 @@ class KeyboardView(
     override val hookShiftArrow: Boolean by AppPrefs.defaultInstance().keyboard.hookShiftArrow
     override val hideKeySymbol: Boolean by AppPrefs.defaultInstance().keyboard.hideKeySymbol
     override val hideKeyHint: Boolean by AppPrefs.defaultInstance().keyboard.hideKeyHint
+
+    /** Whether horizontal swipes page through sibling keyboards (emoji/symbol pages). */
+    var pageSwipeEnabled: () -> Boolean = { false }
+
+    /** Called with -1/+1 when a horizontal page swipe is recognized. */
+    var onPageSwipe: (Int) -> Unit = {}
+
+    private var swipeDownX = 0f
+    private var swipeDownY = 0f
+    private var swipeTracking = false
+    private var swipeConsumed = false
 
     private var mCellWidth = 0
     private var mCellHeight = 0
@@ -99,6 +112,52 @@ class KeyboardView(
             keyboard.horizontalGap / 2 + key.extraWidthRight,
             keyboard.verticalGap / 2,
         )
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                swipeConsumed = false
+                swipeTracking = pageSwipeEnabled() && !startKeyHasHorizontalGesture(ev.x, ev.y)
+                swipeDownX = ev.x
+                swipeDownY = ev.y
+            }
+
+            MotionEvent.ACTION_MOVE -> {
+                if (swipeTracking && !swipeConsumed) {
+                    val dx = ev.x - swipeDownX
+                    val dy = ev.y - swipeDownY
+                    val threshold = 48 * resources.displayMetrics.density
+                    if (kotlin.math.abs(dx) > threshold && kotlin.math.abs(dx) > 2 * kotlin.math.abs(dy)) {
+                        swipeConsumed = true
+                        // Cancel the key press so the emoji under the finger
+                        // is not committed by the swipe.
+                        val cancel = MotionEvent.obtain(ev).apply { action = MotionEvent.ACTION_CANCEL }
+                        super.dispatchTouchEvent(cancel)
+                        cancel.recycle()
+                        onPageSwipe(if (dx < 0) 1 else -1)
+                        return true
+                    }
+                }
+            }
+
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                val consumed = swipeConsumed
+                swipeTracking = false
+                swipeConsumed = false
+                if (consumed) return true
+            }
+        }
+        if (swipeConsumed) return true
+        return super.dispatchTouchEvent(ev)
+    }
+
+    private fun startKeyHasHorizontalGesture(x: Float, y: Float): Boolean {
+        val key = keys.firstOrNull { it.isInside(x.toInt(), y.toInt()) } ?: return false
+        return key.keyActions.containsKey(KeyBehavior.SWIPE_LEFT) ||
+            key.keyActions.containsKey(KeyBehavior.SWIPE_RIGHT) ||
+            key.keyActions[KeyBehavior.CLICK]?.isSlideDelete == true ||
+            key.keyActions[KeyBehavior.CLICK]?.isSlideCursor == true
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -176,6 +235,54 @@ class KeyboardView(
                 y += mCellHeight
             }
             x += mCellWidth
+        }
+    }
+
+    /**
+     * Slides only the middle rows (the paged content) for a page turn;
+     * the first and last rows are chrome (category tabs, function row)
+     * and stay fixed. [entering] views start offset by [direction] *
+     * width and settle to 0; leaving views slide out the other way.
+     */
+    fun slideMiddleRows(
+        direction: Int,
+        entering: Boolean,
+        durationMs: Long,
+        onEnd: () -> Unit = {},
+    ) {
+        val rows = keys.map { it.row }
+        val firstRow = rows.minOrNull() ?: return
+        val lastRow = rows.maxOrNull() ?: return
+        val width = layoutResult.minWidth.toFloat()
+        val targets =
+            keyContainer.children.filterIndexed { index, _ ->
+                val row = keys.getOrNull(index)?.row ?: return@filterIndexed false
+                row != firstRow && row != lastRow
+            }.toList()
+        if (targets.isEmpty()) {
+            onEnd()
+            return
+        }
+        var remaining = targets.size
+        targets.forEach { child ->
+            child.animate().cancel()
+            if (entering) {
+                child.translationX = direction * width
+                child.alpha = 0.6f
+            }
+            child.animate()
+                .translationX(if (entering) 0f else -direction * width)
+                .alpha(if (entering) 1f else 0.6f)
+                .setDuration(durationMs)
+                .setInterpolator(DecelerateInterpolator())
+                .withEndAction {
+                    if (!entering) {
+                        child.translationX = 0f
+                        child.alpha = 1f
+                    }
+                    if (--remaining == 0) onEnd()
+                }
+                .start()
         }
     }
 
