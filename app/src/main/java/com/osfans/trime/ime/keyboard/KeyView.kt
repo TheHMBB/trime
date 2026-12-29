@@ -14,6 +14,7 @@ import android.graphics.PorterDuffColorFilter
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.view.KeyEvent
+import android.view.inputmethod.InputConnection
 import com.mikepenz.iconics.IconicsDrawable
 import com.mikepenz.iconics.utils.sizeDp
 import com.osfans.trime.data.theme.Theme
@@ -159,19 +160,16 @@ class KeyView(
             } else if (isSlideDelete) {
                 val ic = service.currentInputConnection
                 when {
-                    delta < 0 -> {
-                        val beforeText = ic.getTextBeforeCursor(1, 0) ?: ""
-                        if (beforeText.isNotEmpty()) {
-                            deletedTextBuffer.addFirst(beforeText.toString())
-                            ic.deleteSurroundingText(1, 0)
+                    delta < 0 ->
+                        repeat(kotlin.math.abs(delta).coerceAtMost(20)) {
+                            if (!deleteLastCluster(ic)) return@repeat
                         }
-                    }
 
-                    delta > 0 -> {
-                        if (deletedTextBuffer.isNotEmpty()) {
+                    delta > 0 ->
+                        repeat(kotlin.math.abs(delta).coerceAtMost(20)) {
+                            if (deletedTextBuffer.isEmpty()) return@repeat
                             ic.commitText(deletedTextBuffer.removeFirst(), 1)
                         }
-                    }
                 }
             }
         }
@@ -199,6 +197,28 @@ class KeyView(
             deletedTextBuffer.clear()
             setPressedState(false)
             dismissPopupPreview()
+        }
+    }
+
+    /**
+     * Deletes the grapheme cluster before the cursor and buffers it for
+     * slide-restore. Editor APIs count UTF-16 code units, so the fetch
+     * window widens until the last cluster is known to start inside it;
+     * deleting a fixed single unit would split surrogate pairs and
+     * emoji sequences and restore as mojibake.
+     */
+    private fun deleteLastCluster(ic: InputConnection): Boolean {
+        var window = 64
+        while (true) {
+            val beforeText = ic.getTextBeforeCursor(window, 0)?.toString().orEmpty()
+            if (beforeText.isEmpty()) return false
+            val cluster = SlideDeleteText.lastCluster(beforeText)
+            if (cluster.length < beforeText.length || beforeText.length < window || window >= 8192) {
+                deletedTextBuffer.addFirst(cluster)
+                ic.deleteSurroundingText(cluster.length, 0)
+                return true
+            }
+            window *= 2
         }
     }
 
