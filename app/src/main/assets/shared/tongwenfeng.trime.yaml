@@ -878,9 +878,9 @@ liquid_keyboard:
   row_land: 5         #横屏每屏最多显示多少行按键
   key_height: 40      #按键高度
   key_height_land: 40 #横屏模式按键高度
-  single_width: 60    #single类型的按键宽度
+  single_width: 32    #single类型的按键宽度
   vertical_gap: 8     #纵向按键间隙
-  margin_x: 5       #左右按键间隙的1/2
+  margin_x: 3       #左右按键间隙的1/2
   fixed_key_bar: # 固定按键条
     position: bottom  # 摆放位置（在滚动区域的……） top|bottom|left|right
     keys: # 按键（显示名称为对应的label，不能放太多）
@@ -890,7 +890,9 @@ liquid_keyboard:
       - Return2
       - clipboard_window
       - liquid_keyboard_tabs
-  keyboards: [emoji, math, ascii, cn, history, symbollist, list, ids, symbol, tabs, pinyin, script_symbols, jp, grease, rusa, korea, lation, yinbiao, unit, yanwenzi, combing, emoji_full]  #tab列表
+  # emoji/颜文字已有專門鍵盤（表情頁/顏文頁），這裡只留符號類分類；
+  # emoji、yanwenzi、emoji_full 的定義保留在下方，需要時加回列表即可
+  keyboards: [history, cn, ascii, math, symbol, symbollist, list, unit, pinyin, script_symbols, jp, grease, rusa, korea, lation, yinbiao, ids, combing, tabs]  #tab列表
   tabs:
     name: 更多
     type: TABS
@@ -4079,10 +4081,10 @@ preset_keys:
   Return1: {label: Enter, preview: '↩', functional: false, send: Return}
   Return2: {label: 回车, send: Return }
   Hide: {label: 隐藏, send: BACK}
-  BackSpace: {label: 退格, preview: '⇦', repeatable: true, functional: false, slide_delete: true, send: BackSpace}
-  BackSpace2: {label: 退格, preview: '⇦', repeatable: true, functional: false, slide_delete: true, send: BackSpace}
+  BackSpace: {label: 退格, preview: '⇦', repeatable: true, functional: false, slide_delete: true, send: BackSpace, swipe_up: '{Control+a}{BackSpace}', swipe_down: '{Control+z}{Control+a}{End}'}
+  BackSpace2: {label: 退格, preview: '⇦', repeatable: true, functional: false, slide_delete: true, send: BackSpace, swipe_up: '{Control+a}{BackSpace}', swipe_down: '{Control+z}{Control+a}{End}'}
   space: {repeatable: false, preview: ' ', functional: false, slide_cursor: true, label: '_______', send: space}
-  space1: {repeatable: false, label: '空格', functional: false, send: space}
+  space1: {repeatable: false, label: '空格', functional: false, slide_cursor: true, send: space}
   Clear: {label: 全清, send: CLEAR}
   Escape: {label: 取消, functional: false, send: Escape}
   Home: {label: 行首, send: Home, functional: false}
