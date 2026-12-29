@@ -239,51 +239,29 @@ class DictManagerFragment : PaddingPreferenceFragment() {
     /**
      * Which main schema this dictionary most likely belongs to,
      * for users who do not know where a downloaded dictionary
-     * should go: Wubi codes are at most four letters, pinyin
-     * codes routinely run longer, so sampling entry codes tells
-     * the families apart well enough for a recommendation.
+     * should go: English entries are ASCII words, Wubi codes are
+     * at most four letters and pinyin codes routinely run longer,
+     * so sampling entries tells the families apart well enough
+     * for a recommendation.
      */
     private fun recommendedCandidate(
         info: DictImportHelper.DictInfo,
         primary: List<DictImportHelper.DictInfo>,
     ): DictImportHelper.DictInfo? {
         if (primary.size < 2) return null
-        val family = dictFamily(info.file) ?: return null
+        val family = DictImportHelper.dictFamily(info.file) ?: return null
         return primary.firstOrNull { candidate ->
             candidate.schemaIds.any { schemaId ->
                 when (family) {
                     "wubi" -> schemaId.startsWith("wubi")
+
+                    "english" -> schemaId == "english"
 
                     else -> schemaId.startsWith("rime_frost") ||
                         schemaId.contains("pinyin")
                 }
             }
         }
-    }
-
-    private fun dictFamily(file: File): String? {
-        var sampled = 0
-        var longCodes = 0
-        var inEntries = false
-        runCatching {
-            file.bufferedReader().useLines { lines ->
-                for (line in lines) {
-                    if (!inEntries) {
-                        if (line.trim() == "...") inEntries = true
-                        continue
-                    }
-                    if (line.isBlank() || line.startsWith("#")) continue
-                    val code = line.split('\t').getOrNull(1)?.trim()
-                        ?: continue
-                    if (code.isEmpty()) continue
-                    sampled++
-                    if (code.length > 4) longCodes++
-                    if (sampled >= 200) break
-                }
-            }
-        }
-        if (sampled < 20) return null
-        return if (longCodes * 4 > sampled) "pinyin" else "wubi"
     }
 
     private fun chooseMainDict(
@@ -333,11 +311,12 @@ class DictManagerFragment : PaddingPreferenceFragment() {
             // variants (26-key and nine-key pinyin both use
             // rime_frost; simplified and trad-output Wubi both use
             // wubi86), so the choice is really just pinyin vs
-            // Wubi. Label it that way; schema display names
+            // Wubi vs English. Label it that way; schema names
             // elsewhere keep telling the variants apart.
             val familyLabel = when (candidate.name) {
                 "rime_frost" -> getString(R.string.dict_import_label_pinyin)
                 "wubi86" -> getString(R.string.dict_import_label_wubi)
+                "english" -> getString(R.string.dict_import_label_english)
                 else -> null
             }
             val base = if (familyLabel != null) {

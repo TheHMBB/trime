@@ -259,7 +259,8 @@
     <string name="dict_import_recommended"> (recommended)</string>
     <string name="dict_import_label_pinyin">Pinyin</string>
     <string name="dict_import_label_wubi">Wubi</string>
-    <string name="dict_import_choose_message">After referencing, this dictionary\'s entries are merged into the chosen schema and become typeable. Pick the schema you type with: a pinyin dictionary goes to a pinyin schema, a Wubi dictionary to a Wubi schema. If unsure, choose the one marked recommended. You can unreference it anytime in Dictionary management.</string>
+    <string name="dict_import_label_english">English</string>
+    <string name="dict_import_choose_message">After referencing, this dictionary\'s entries are merged into the chosen schema and become typeable. Pick the schema you type with: a pinyin dictionary goes to a pinyin schema, a Wubi dictionary to a Wubi schema, an English dictionary to the English schema. If unsure, choose the one marked recommended. You can unreference it anytime in Dictionary management.</string>
     <string name="dict_import_confirm_title">Reference %1$s into %2$s?</string>
     <string name="dict_import_confirm_message">This will redeploy and merge the entries of %1$s into %2$s. Continue?</string>
     <string name="dict_import_done">Imported into %1$s and redeploying</string>

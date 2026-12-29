@@ -237,4 +237,34 @@ class DictImportHelperTest :
                 dicts.first { it.name == "mydict" }.isMain shouldBe true
             }
         }
+
+        Given("dictionaries of each family") {
+            val dir = tempDir()
+
+            fun familyDict(
+                name: String,
+                entry: String,
+                count: Int = 30,
+            ): File = File(dir, "$name.dict.yaml").apply {
+                writeText(
+                    "---\nname: $name\n...\n" +
+                        (1..count).joinToString("\n") { entry } + "\n",
+                )
+            }
+
+            Then("dictFamily tells English, pinyin and Wubi apart") {
+                DictImportHelper.dictFamily(
+                    familyDict("eng", "hello\thello\t100"),
+                ) shouldBe "english"
+                DictImportHelper.dictFamily(
+                    familyDict("pin", "\u4f60\u597d\tnihao\t100"),
+                ) shouldBe "pinyin"
+                DictImportHelper.dictFamily(
+                    familyDict("wub", "\u4f60\u597d\twqvb\t100"),
+                ) shouldBe "wubi"
+                DictImportHelper.dictFamily(
+                    familyDict("few", "hello\thello\t100", count = 5),
+                ) shouldBe null
+            }
+        }
     })

@@ -292,6 +292,51 @@ object DictImportHelper {
     }
 
     /**
+     * Which schema family a dictionary most likely belongs to,
+     * for recommending where a downloaded dictionary should be
+     * referenced: English entries are ASCII words, Wubi codes are
+     * at most four letters and pinyin codes routinely run longer.
+     * English is judged by entry text first, since its long word
+     * codes would otherwise read as pinyin. Null when too few
+     * entries could be sampled to tell.
+     */
+    fun dictFamily(file: File): String? {
+        var sampled = 0
+        var longCodes = 0
+        var englishTexts = 0
+        var inEntries = false
+        runCatching {
+            file.bufferedReader().useLines { lines ->
+                for (line in lines) {
+                    if (!inEntries) {
+                        if (line.trim() == "...") inEntries = true
+                        continue
+                    }
+                    if (line.isBlank() || line.startsWith("#")) continue
+                    val columns = line.split('\t')
+                    val code = columns.getOrNull(1)?.trim() ?: continue
+                    if (code.isEmpty()) continue
+                    sampled++
+                    if (code.length > 4) longCodes++
+                    val text = columns[0].trim()
+                    if (text.any { it in 'a'..'z' || it in 'A'..'Z' } &&
+                        text.all {
+                            it.code < 128 &&
+                                (it.isLetter() || it == '\'' || it == ' ' || it == '-')
+                        }
+                    ) {
+                        englishTexts++
+                    }
+                    if (sampled >= 200) break
+                }
+            }
+        }
+        if (sampled < 20) return null
+        if (englishTexts * 2 > sampled) return "english"
+        return if (longCodes * 4 > sampled) "pinyin" else "wubi"
+    }
+
+    /**
      * True when referencing [dictName] into [mainName] would close
      * an import cycle (the dictionary already imports the main
      * dictionary, directly or through a chain).

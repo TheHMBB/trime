@@ -259,7 +259,8 @@
     <string name="dict_import_recommended">（推薦）</string>
     <string name="dict_import_label_pinyin">拼音</string>
     <string name="dict_import_label_wubi">五筆</string>
-    <string name="dict_import_choose_message">引用後，這個詞庫的詞條會合併進所選方案，打字時就能打出。選你平時打字的方案：拼音詞庫引用到拼音方案，五筆詞庫引用到五筆方案；不確定就選帶「推薦」的。隨時可在詞庫管理里取消引用。</string>
+    <string name="dict_import_label_english">英文</string>
+    <string name="dict_import_choose_message">引用後，這個詞庫的詞條會合併進所選方案，打字時就能打出。選你平時打字的方案：拼音詞庫引用到拼音方案，五筆詞庫引用到五筆方案，英文詞庫引用到英文方案；不確定就選帶「推薦」的。隨時可在詞庫管理里取消引用。</string>
     <string name="dict_import_confirm_title">將 %1$s 引用到 %2$s？</string>
     <string name="dict_import_confirm_message">引用後將重新部署，%1$s 的詞條會合併進 %2$s。確定要引用嗎？</string>
     <string name="dict_import_done">已引用到 %1$s，正在重新部署</string>
