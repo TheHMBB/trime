@@ -158,6 +158,24 @@ class LiquidKeyboardTest :
             }
         }
 
+        Given("preset keys carrying swipe actions for the fixed key bar") {
+            Then("the swipe tokens are decoded on the preset") {
+                val theme = decode(
+                    """
+                name: test
+                preset_keys:
+                  BackSpace: {label: 退格, send: BackSpace, slide_delete: true, swipe_up: "{Control+a}{BackSpace}", swipe_down: "{Control+z}{Control+a}{End}"}
+                  space1: {label: 空格, send: space, slide_cursor: true}
+                """,
+                )
+                theme.presetKeys.getValue("BackSpace").swipeUp shouldBe
+                    com.osfans.trime.data.theme.model.KeyActionToken.Plain("{Control+a}{BackSpace}")
+                theme.presetKeys.getValue("BackSpace").swipeDown shouldBe
+                    com.osfans.trime.data.theme.model.KeyActionToken.Plain("{Control+z}{Control+a}{End}")
+                theme.presetKeys.getValue("space1").slideCursor shouldBe true
+            }
+        }
+
         Given("a liquid keyboard section that is missing, empty or unrelated") {
             Then("the defaults are used instead of failing the theme") {
                 decode("name: test").liquidKeyboard shouldBe LiquidKeyboard()

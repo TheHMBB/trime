@@ -36,14 +36,22 @@ class Key(
             token.orAbsent?.let { put(behavior, theme.resolveAction(it)) }
         }
 
+        // Swipe actions may live on the click preset (BackSpace clear /
+        // restore); the layout binding wins when both are present. This is
+        // what gives the liquid keyboard fixed key bar, whose keys only
+        // name a preset, the same swipes as the main keyboards.
+        val clickPreset = (keyDef.click as? KeyActionToken.Plain)
+            ?.token
+            ?.let { theme.presetKeys[it] }
+
         bind(KeyBehavior.CLICK, keyDef.click)
         bind(KeyBehavior.DOUBLE_CLICK, keyDef.doubleClick)
         bind(KeyBehavior.LAZY_DOUBLE_CLICK, keyDef.lazyDoubleClick)
         bind(KeyBehavior.LONG_CLICK, keyDef.longClick)
-        bind(KeyBehavior.SWIPE_UP, keyDef.swipeUp)
-        bind(KeyBehavior.SWIPE_DOWN, keyDef.swipeDown)
-        bind(KeyBehavior.SWIPE_LEFT, keyDef.swipeLeft)
-        bind(KeyBehavior.SWIPE_RIGHT, keyDef.swipeRight)
+        bind(KeyBehavior.SWIPE_UP, keyDef.swipeUp ?: clickPreset?.swipeUp)
+        bind(KeyBehavior.SWIPE_DOWN, keyDef.swipeDown ?: clickPreset?.swipeDown)
+        bind(KeyBehavior.SWIPE_LEFT, keyDef.swipeLeft ?: clickPreset?.swipeLeft)
+        bind(KeyBehavior.SWIPE_RIGHT, keyDef.swipeRight ?: clickPreset?.swipeRight)
         bind(KeyBehavior.COMPOSING, keyDef.composing)
         bind(KeyBehavior.HAS_MENU, keyDef.hasMenu)
         bind(KeyBehavior.PAGING, keyDef.paging)

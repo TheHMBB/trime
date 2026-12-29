@@ -22,6 +22,14 @@ data class PresetKey(
     val repeatable: Boolean = false,
     val slideCursor: Boolean = false,
     val slideDelete: Boolean = false,
+    // Swipe actions defined once on the preset (e.g. BackSpace swipe up to
+    // clear, swipe down to restore) so every layout using the preset, and
+    // the liquid keyboard fixed key bar which only names presets, share
+    // them. A layout key swipe_* binding overrides the preset one.
+    val swipeUp: KeyActionToken? = null,
+    val swipeDown: KeyActionToken? = null,
+    val swipeLeft: KeyActionToken? = null,
+    val swipeRight: KeyActionToken? = null,
     val functional: Boolean = false,
     @Serializable(with = LenientStringListSerializer::class)
     val states: List<String> = emptyList(),
