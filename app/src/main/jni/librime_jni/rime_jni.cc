@@ -87,9 +87,9 @@ class Rime {
     // Marker proving the JNI startup path ran and where librime was told
     // to log; an empty logs folder with no marker means startup never got
     // here, a marker with no .log files means librime logging itself is
-    // not writing.
+    // not writing. Overwritten on each startup so the file stays bounded.
     {
-      std::ofstream marker(log_dir + "/jni-startup.txt", std::ios::app);
+      std::ofstream marker(log_dir + "/jni-startup.txt", std::ios::trunc);
       marker << "startup fullCheck=" << fullCheck
              << " userDir=" << (userDir ? userDir : "(null)")
              << " sharedDir=" << (sharedDir ? sharedDir : "(null)")
