@@ -363,6 +363,7 @@
         <item quantity="other">Exported %1$d entries</item>
     </plurals>
     <string name="backed_up_x_to_sync_dir">Backed up %1$s to the sync folder</string>
+    <string name="backup_x_failed">Failed to back up %1$s</string>
     <string name="restored_from_x">Restored from %1$s</string>
     <string name="backup">Backup</string>
     <string name="clipboard_listening">Record clipboard history</string>

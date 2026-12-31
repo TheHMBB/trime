@@ -129,6 +129,30 @@ object UserDictManager {
         }
     }
 
+    /**
+     * Back up [dictName] to a snapshot in the sync folder.
+     *
+     * librime's backup fails while an input session holds the userdb lock,
+     * and crashes if called after the engine has exited, so on failure the
+     * engine is restarted (releasing the lock, with no session active yet)
+     * and the backup is retried once it is ready again.
+     */
+    suspend fun backupUserDictReliably(dictName: String): Boolean = withContext(Dispatchers.IO) {
+        // Snapshots go under sync/<installation_id>/, but librime does not
+        // create the sync directory itself.
+        File(UserDataManager.userDataDir, "sync").mkdirs()
+        if (backupUserDict(dictName)) return@withContext true
+        Timber.w("Backup of '$dictName' failed, restarting engine and retrying")
+        val connection = RimeDaemon.connect("userdict-backup")
+        try {
+            RimeDaemon.restartRime()
+            connection.runOnReady { }
+            backupUserDict(dictName)
+        } finally {
+            RimeDaemon.disconnect("userdict-backup")
+        }
+    }
+
     @JvmStatic
     external fun getUserDictList(): Array<String>
 

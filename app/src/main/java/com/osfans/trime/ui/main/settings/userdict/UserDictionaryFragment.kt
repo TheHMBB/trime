@@ -42,17 +42,17 @@ class UserDictionaryFragment : Fragment() {
                 val menu = popup.menu
                 menu.item(R.string.backup) {
                     lifecycleScope.launch {
-                        val success = withContext(Dispatchers.IO) {
-                            UserDictManager.backupUserDict(dictName)
-                        }
-                        if (success) {
-                            ui.showSnackBar(
-                                requireContext().getString(
-                                    R.string.backed_up_x_to_sync_dir,
-                                    dictName,
-                                ),
-                            )
-                        }
+                        val success = UserDictManager.backupUserDictReliably(dictName)
+                        ui.showSnackBar(
+                            requireContext().getString(
+                                if (success) {
+                                    R.string.backed_up_x_to_sync_dir
+                                } else {
+                                    R.string.backup_x_failed
+                                },
+                                dictName,
+                            ),
+                        )
                     }
                 }
                 menu.item(R.string.import_) {

@@ -354,6 +354,7 @@
         <item quantity="other">已导出 %1$d 个词条</item>
     </plurals>
     <string name="backed_up_x_to_sync_dir">已备份 %1$s 到同步目录</string>
+    <string name="backup_x_failed">备份 %1$s 失败</string>
     <string name="import_">导入</string>
     <string name="import_error">导入错误</string>
     <plurals name="import_n_entries">
