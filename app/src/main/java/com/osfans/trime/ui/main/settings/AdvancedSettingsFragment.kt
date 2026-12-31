@@ -10,10 +10,18 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.annotation.Keep
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.lifecycle.lifecycleScope
+import androidx.preference.Preference
+import androidx.preference.PreferenceScreen
+import com.osfans.trime.R
 import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.data.prefs.PreferenceDelegate
 import com.osfans.trime.data.prefs.PreferenceDelegateFragment
+import com.osfans.trime.data.userdict.UserDictManager
+import com.osfans.trime.util.toast
+import kotlinx.coroutines.launch
 
 class AdvancedSettingsFragment : PreferenceDelegateFragment(AppPrefs.defaultInstance().advanced) {
 
@@ -40,6 +48,35 @@ class AdvancedSettingsFragment : PreferenceDelegateFragment(AppPrefs.defaultInst
         super.onCreate(savedInstanceState)
         uiMode.registerOnChangeListener(onUiModeChange)
         showAppIcon.registerOnChangeListener(onShowAppIconChange)
+    }
+
+    override fun onPreferenceUiCreated(screen: PreferenceScreen) {
+        screen.findPreference<Preference>(AppPrefs.Advanced.CLEAR_LEARNING_RECORDS)
+            ?.setOnPreferenceClickListener {
+                showClearLearningRecordsDialog()
+                true
+            }
+    }
+
+    private fun showClearLearningRecordsDialog() {
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.clear_learning_records)
+            .setMessage(R.string.clear_learning_records_message)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.clear_learning_records) { _, _ ->
+                lifecycleScope.launch {
+                    val result = UserDictManager.clearLearningRecords()
+                    val ctx = context ?: return@launch
+                    ctx.toast(
+                        if (result.isSuccess) {
+                            R.string.learning_records_cleared
+                        } else {
+                            R.string.learning_records_clear_failed
+                        },
+                    )
+                }
+            }
+            .show()
     }
 
     override fun onDestroy() {

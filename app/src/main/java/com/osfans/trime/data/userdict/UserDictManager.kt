@@ -5,12 +5,67 @@
 
 package com.osfans.trime.data.userdict
 
+import com.osfans.trime.core.data.UserDataManager
+import com.osfans.trime.daemon.RimeDaemon
 import com.osfans.trime.util.appContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import timber.log.Timber
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 object UserDictManager {
+    /** The userdb directory for [dictName], or null if it would escape [userDataDir]. */
+    internal fun userDbDir(userDataDir: File, dictName: String): File? {
+        if (dictName.isBlank() || dictName.startsWith("/") || dictName.contains('\\')) return null
+        val root = userDataDir.canonicalFile
+        val dir = File(root, "$dictName.userdb").canonicalFile
+        return dir.takeIf { it.path.startsWith(root.path + File.separator) }
+    }
+
+    /**
+     * Clear the learning records of every user dictionary: back up a snapshot
+     * of each one first, then delete its userdb while the engine is stopped
+     * and restart the engine. Deletions are synced to the external tree (when
+     * enabled) so old records are not imported back on the next sync.
+     *
+     * @return the number of user dictionaries cleared
+     */
+    suspend fun clearLearningRecords(): Result<Int> = withContext(Dispatchers.IO) {
+        runCatching {
+            val userDataDir = UserDataManager.userDataDir
+            val targets = getUserDictList()
+                .mapNotNull { name -> userDbDir(userDataDir, name)?.let { name to it } }
+                .filter { (_, dir) -> dir.exists() }
+            if (targets.isEmpty()) return@runCatching 0
+            // librime's own backup cannot be used here: it fails while the
+            // engine holds the userdb lock and crashes once the engine has
+            // exited. Copy the userdb directories instead, while stopped.
+            // Abort before deleting anything if a backup copy fails.
+            val stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))
+            val backupDir = File(userDataDir, "sync/clear-backup-$stamp")
+            RimeDaemon.stopRime()
+            try {
+                targets.forEach { (name, dir) ->
+                    val dest = File(backupDir, "$name.userdb")
+                    check(dir.copyRecursively(dest)) { "Failed to back up user dictionary '$name'" }
+                }
+                targets.forEach { (name, dir) ->
+                    check(dir.deleteRecursively()) { "Failed to delete user dictionary '$name'" }
+                }
+                if (!UserDataManager.sync()) {
+                    Timber.w("External sync failed after clearing learning records")
+                }
+            } finally {
+                RimeDaemon.restartRime()
+            }
+            targets.size
+        }.onFailure { Timber.e(it, "Failed to clear learning records") }
+    }
+
     fun restoreUserDict(stream: InputStream, snapshotFile: String): Result<Unit> {
         val tempFile = File(appContext.cacheDir, snapshotFile)
         try {

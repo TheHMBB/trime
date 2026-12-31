@@ -382,6 +382,11 @@
     <string name="respect_private_input_summary">在應用程式標記為私密的輸入框（如無痕視窗）中不學習。密碼輸入框一律不學習。</string>
     <string name="vocabulary_learning">詞彙學習</string>
     <string name="vocabulary_learning_summary">依選詞調整候選順序。關閉後順序保持不變，已學到的順序仍然有效。</string>
+    <string name="clear_learning_records">清除學習記錄</string>
+    <string name="clear_learning_records_summary">關閉詞彙學習後可用。候選順序將恢復為詞庫原始順序。</string>
+    <string name="clear_learning_records_message">將清除所有方案的學習記錄（包括自動造詞），候選順序恢復為詞庫原始順序。自訂短語不受影響。\n\n清除前會在 sync 資料夾儲存一份備份副本，但無法在應用程式內恢復。</string>
+    <string name="learning_records_cleared">學習記錄已清除</string>
+    <string name="learning_records_clear_failed">清除學習記錄失敗</string>
     <string name="update_config">更新設定</string>
     <string name="share">分享</string>
     <string name="word_segment">分詞</string>

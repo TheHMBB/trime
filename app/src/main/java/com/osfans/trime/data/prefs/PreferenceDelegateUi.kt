@@ -42,6 +42,27 @@ abstract class PreferenceDelegateUi<T : Preference>(
         }
     }
 
+    /** A clickable row that triggers an action instead of holding a value. */
+    class Action(
+        @StringRes
+        val title: Int,
+        key: String,
+        @StringRes
+        val summary: Int? = null,
+        enableUiOn: (() -> Boolean)? = null,
+    ) : PreferenceDelegateUi<Preference>(key, enableUiOn) {
+        override fun createUi(context: Context) = Preference(context).apply {
+            key = this@Action.key
+            isIconSpaceReserved = false
+            isSingleLineTitle = false
+            isPersistent = false
+            if (this@Action.summary != null) {
+                setSummary(this@Action.summary)
+            }
+            setTitle(this@Action.title)
+        }
+    }
+
     class Switch(
         @StringRes
         val title: Int,

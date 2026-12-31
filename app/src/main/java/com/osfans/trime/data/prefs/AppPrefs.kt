@@ -514,6 +514,7 @@ class AppPrefs(
     ) : PreferenceDelegateOwner(shared, R.string.advanced) {
         companion object {
             const val VOCABULARY_LEARNING = "vocabulary_learning"
+            const val CLEAR_LEARNING_RECORDS = "clear_learning_records"
             const val UI_MODE = "ui_mode"
             const val SHOW_APP_ICON = "show_app_icon"
             const val IGNORE_SYSTEM_GESTURE_INSETS = "ignore_system_gesture_insets"
@@ -531,6 +532,17 @@ class AppPrefs(
             true,
             R.string.vocabulary_learning_summary,
         )
+
+        init {
+            // Only available while learning is off, so records cannot be
+            // cleared and immediately relearned.
+            action(
+                R.string.clear_learning_records,
+                CLEAR_LEARNING_RECORDS,
+                R.string.clear_learning_records_summary,
+            ) { !vocabularyLearning.getValue() }
+        }
+
         val uiMode = enum(R.string.ui_mode, UI_MODE, UiMode.AUTO)
         val showAppIcon = switch(
             R.string.show_app_icon,

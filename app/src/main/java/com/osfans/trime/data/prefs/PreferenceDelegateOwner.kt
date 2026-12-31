@@ -55,6 +55,17 @@ abstract class PreferenceDelegateOwner(
         return pref
     }
 
+    protected fun action(
+        @StringRes
+        title: Int,
+        key: String,
+        @StringRes
+        summary: Int? = null,
+        enableUiOn: (() -> Boolean)? = null,
+    ) {
+        PreferenceDelegateUi.Action(title, key, summary, enableUiOn).registerUi()
+    }
+
     protected fun switch(
         @StringRes
         title: Int,
