@@ -117,7 +117,17 @@ class Rime :
      * activation fails.
      */
     private suspend inline fun <T> withInputSession(default: T, crossinline block: suspend () -> T): T = withRimeContext {
-        if (ensureInputSession()) block() else default
+        if (ensureInputSession()) {
+            // The app's private-mode decision (vocabulary learning switch,
+            // password/private fields) outranks user configuration: schema
+            // switches, key bindings, app_options and Lua can all set the
+            // private_mode option inside the session, so re-assert it before
+            // every operation instead of only when the session activates.
+            applyPrivateMode()
+            block()
+        } else {
+            default
+        }
     }
 
     override suspend fun isEmpty(): Boolean = withInputSession(true) {
@@ -318,7 +328,7 @@ class Rime :
     }
 
     override suspend fun selectSchema(schemaId: String) = withInputSession(false) {
-        selectRimeSchema(schemaId)
+        selectRimeSchema(schemaId).also { applyPrivateMode() }
     }
 
     override suspend fun currentSchema(): RimeSchema = withInputSession(RimeSchema(".default")) {
@@ -342,7 +352,9 @@ class Rime :
         option: String,
         value: Boolean,
     ): Unit = withInputSession(Unit) {
-        setRimeOption(option, value)
+        // private_mode is owned by the app (see withInputSession); generic
+        // runtime-option callers such as theme key toggles must not flip it.
+        if (option != PRIVATE_MODE) setRimeOption(option, value)
     }
 
     override suspend fun getRuntimeOption(option: String): Boolean = withInputSession(false) {
