@@ -383,6 +383,8 @@
     <string name="shared_input_state_per_app">Separate for each app</string>
     <string name="respect_private_input">Skip learning in private fields</string>
     <string name="respect_private_input_summary">Skip learning in fields that apps mark as private, such as incognito windows. Password fields are always skipped.</string>
+    <string name="vocabulary_learning">Vocabulary learning</string>
+    <string name="vocabulary_learning_summary">Adjust candidate order based on the words you pick. Turn off to keep the current order fixed; words already learned still apply.</string>
     <string name="update_config">Update configuration</string>
     <string name="share">Share</string>
     <string name="word_segment">Word segmentation</string>

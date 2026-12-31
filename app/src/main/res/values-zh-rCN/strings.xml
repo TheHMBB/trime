@@ -380,6 +380,8 @@
     <string name="shared_input_state_per_app">各应用互不影响</string>
     <string name="respect_private_input">不从私密输入框学习</string>
     <string name="respect_private_input_summary">在应用标记为私密的输入框（如无痕窗口）中不学习。密码输入框始终不学习。</string>
+    <string name="vocabulary_learning">词汇学习</string>
+    <string name="vocabulary_learning_summary">根据选词调整候选顺序。关闭后顺序保持不变，已学到的顺序仍然有效。</string>
     <string name="update_config">更新配置</string>
     <string name="share">分享</string>
     <string name="word_segment">分词</string>

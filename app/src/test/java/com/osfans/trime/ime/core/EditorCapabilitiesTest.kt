@@ -12,36 +12,57 @@ private fun text(variation: Int = 0): Int = InputType.TYPE_CLASS_TEXT or variati
 
 private fun number(variation: Int): Int = InputType.TYPE_CLASS_NUMBER or variation
 
+private fun EditorCapabilities.shouldSkip(
+    respectAppRequest: Boolean = true,
+    vocabularyLearningEnabled: Boolean = true,
+): Boolean = shouldSkipLearning(respectAppRequest, vocabularyLearningEnabled)
+
 class EditorCapabilitiesTest :
     StringSpec({
         "honors the app request when it is respected" {
-            EditorCapabilities.fromEditorInfo(NO_LEARNING, text()).shouldSkipLearning(true) shouldBe true
+            EditorCapabilities.fromEditorInfo(NO_LEARNING, text()).shouldSkip() shouldBe true
         }
 
         "ignores the app request when the preference is off" {
-            EditorCapabilities.fromEditorInfo(NO_LEARNING, text()).shouldSkipLearning(false) shouldBe false
+            EditorCapabilities.fromEditorInfo(NO_LEARNING, text())
+                .shouldSkip(respectAppRequest = false) shouldBe false
         }
 
         "an ordinary field is not private" {
-            EditorCapabilities.fromEditorInfo(0, text()).shouldSkipLearning(true) shouldBe false
-            EditorCapabilities.fromEditorInfo(0, InputType.TYPE_NULL).shouldSkipLearning(true) shouldBe false
+            EditorCapabilities.fromEditorInfo(0, text()).shouldSkip() shouldBe false
+            EditorCapabilities.fromEditorInfo(0, InputType.TYPE_NULL).shouldSkip() shouldBe false
         }
 
         "password fields are private even when the preference is off" {
             EditorCapabilities.fromEditorInfo(0, text(InputType.TYPE_TEXT_VARIATION_PASSWORD))
-                .shouldSkipLearning(false) shouldBe true
+                .shouldSkip(respectAppRequest = false) shouldBe true
             EditorCapabilities.fromEditorInfo(0, text(InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD))
-                .shouldSkipLearning(false) shouldBe true
+                .shouldSkip(respectAppRequest = false) shouldBe true
             EditorCapabilities.fromEditorInfo(0, text(InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD))
-                .shouldSkipLearning(false) shouldBe true
+                .shouldSkip(respectAppRequest = false) shouldBe true
             EditorCapabilities.fromEditorInfo(0, number(InputType.TYPE_NUMBER_VARIATION_PASSWORD))
-                .shouldSkipLearning(false) shouldBe true
+                .shouldSkip(respectAppRequest = false) shouldBe true
         }
 
         "email fields are not private" {
             EditorCapabilities.fromEditorInfo(0, text(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS))
-                .shouldSkipLearning(true) shouldBe false
+                .shouldSkip() shouldBe false
             EditorCapabilities.fromEditorInfo(0, text(InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS))
-                .shouldSkipLearning(true) shouldBe false
+                .shouldSkip() shouldBe false
+        }
+
+        "disabling vocabulary learning skips learning in ordinary fields" {
+            EditorCapabilities.fromEditorInfo(0, text())
+                .shouldSkip(vocabularyLearningEnabled = false) shouldBe true
+            EditorCapabilities.fromEditorInfo(0, text(InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS))
+                .shouldSkip(vocabularyLearningEnabled = false) shouldBe true
+        }
+
+        "disabling vocabulary learning wins over other preferences" {
+            EditorCapabilities.fromEditorInfo(NO_LEARNING, text())
+                .shouldSkip(
+                    respectAppRequest = false,
+                    vocabularyLearningEnabled = false,
+                ) shouldBe true
         }
     })

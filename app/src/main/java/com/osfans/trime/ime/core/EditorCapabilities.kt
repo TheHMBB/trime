@@ -10,7 +10,10 @@ internal data class EditorCapabilities(
     val requestsNoPersonalizedLearning: Boolean,
     val isNullInputType: Boolean,
 ) {
-    fun shouldSkipLearning(respectAppRequest: Boolean): Boolean = isPassword || (respectAppRequest && requestsNoPersonalizedLearning)
+    fun shouldSkipLearning(
+        respectAppRequest: Boolean,
+        vocabularyLearningEnabled: Boolean,
+    ): Boolean = !vocabularyLearningEnabled || isPassword || (respectAppRequest && requestsNoPersonalizedLearning)
 
     companion object {
         fun fromEditorInfo(info: EditorInfo): EditorCapabilities = fromEditorInfo(info.imeOptions, info.inputType)

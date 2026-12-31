@@ -229,7 +229,10 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         }
     }
 
-    private fun privateModeOf(capabilities: EditorCapabilities): Boolean = capabilities.shouldSkipLearning(prefs.general.respectPrivateInput.getValue())
+    private fun privateModeOf(capabilities: EditorCapabilities): Boolean = capabilities.shouldSkipLearning(
+        respectAppRequest = prefs.general.respectPrivateInput.getValue(),
+        vocabularyLearningEnabled = prefs.advanced.vocabularyLearning.getValue(),
+    )
 
     private fun registerReceiver() {
         val intentFilter =
