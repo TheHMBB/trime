@@ -403,6 +403,13 @@ class KeyboardPage(di: DI) :
         cachedKeyboards[currentKeyboardId] = current
     }
 
+    /** Drops drawables cached by every built keyboard's keys. */
+    fun releaseKeyDrawables() {
+        cachedKeyboards.values.forEach { (keyboard, _) ->
+            keyboard.keys.forEach { it.clearCachedDrawables() }
+        }
+    }
+
     /**
      * Sibling page of a paged keyboard (bqrw3 -> bqrw4), or null when the
      * current keyboard is not part of a numbered page series. Powers

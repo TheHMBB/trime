@@ -243,15 +243,18 @@ class InputBarDelegate(override val di: DI) :
         view.displayedChild = index
     }
 
+    private fun barBackground() = scope.decorDrawable(
+        colorKey = "candidate_background",
+        borderColorKey = "candidate_border_color",
+        borderPx = context.dp(theme.style.candidateBorder),
+        cornerRadius = context.dp(theme.style.candidateBorderRound),
+        targetWidth = context.resources.displayMetrics.widthPixels,
+        targetHeight = context.dp(themedHeight),
+    )
+
     val view by lazy {
         ViewAnimator(context).apply {
-            background =
-                scope.decorDrawable(
-                    "candidate_background",
-                    "candidate_border_color",
-                    dp(theme.style.candidateBorder),
-                    dp(theme.style.candidateBorderRound),
-                )
+            background = barBackground()
             add(alwaysUi.root, lParams(matchParent, matchParent))
             add(candidateUi.root, lParams(matchParent, matchParent))
             add(tabUi.root, lParams(matchParent, matchParent))
@@ -266,15 +269,14 @@ class InputBarDelegate(override val di: DI) :
         alwaysUi.setFloatingActive(active)
     }
 
+    /** Clears the background drawable so its bitmap can be reclaimed while hidden. */
+    fun releaseDrawables() {
+        view.background = null
+    }
+
     /** Restyles the bar after a scheme switch without rebuilding its views. */
     fun refreshColors() {
-        view.background =
-            scope.decorDrawable(
-                "candidate_background",
-                "candidate_border_color",
-                context.dp(theme.style.candidateBorder),
-                context.dp(theme.style.candidateBorderRound),
-            )
+        view.background = barBackground()
         alwaysUi.refreshColors()
         candidateUi.refreshColors()
         // the compact candidate rows live inside candidateUi and re-bind via the delegate
