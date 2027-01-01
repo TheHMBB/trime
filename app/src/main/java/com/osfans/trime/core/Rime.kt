@@ -135,6 +135,7 @@ class Rime :
     private var isNullInputType = true
     private var lastAsciiTipsText = ""
     private var pagingMode = false
+    private var rawInputBeforeKey = ""
 
     init {
         if (lifecycle.currentState != RimeLifecycle.State.STOPPED) {
@@ -631,6 +632,7 @@ class Rime :
 
     private fun processKeyInner(value: Int, modifiers: Int, isVirtual: Boolean): Boolean {
         lastAsciiTipsText = asciiTipsText(getRimeStatus())
+        rawInputBeforeKey = runCatching { getRimeRawInput() }.getOrDefault("")
         val handled = processRimeKey(value, modifiers)
         emitResponse()
         if (!handled) {
@@ -653,7 +655,10 @@ class Rime :
 
     private fun emitResponse(commit: CommitProto? = null) {
         val response = getRimeResponse(pagingMode)
-        handleRimeMessage(4, arrayOf(commit ?: response.commit))
+        val rawCommit = commit ?: response.commit
+        val commitText = PreeditDelimiter.stripRawCommit(rawCommit.text, rawInputBeforeKey)
+        rawInputBeforeKey = ""
+        handleRimeMessage(4, arrayOf(CommitProto(commitText)))
         handlePreedit(response.composition)
         if (response.composition.length <= 0 && lastAsciiTipsText != asciiTipsText(response.status)) {
             showAsciiSwitchTips(response.status)
@@ -665,7 +670,20 @@ class Rime :
         handleRimeMessage(8, arrayOf(response.status))
     }
 
-    private fun handlePreedit(composition: CompositionProto) {
+    private fun handlePreedit(originalComposition: CompositionProto) {
+        val rawInput = runCatching { getRimeRawInput() }.getOrDefault("")
+        val displayPreedit = PreeditDelimiter.displayPreedit(originalComposition.preedit, rawInput)
+        val delta = (displayPreedit?.length ?: 0) - (originalComposition.preedit?.length ?: 0)
+        val composition = if (delta == 0) {
+            originalComposition
+        } else {
+            originalComposition.copy(
+                length = originalComposition.length + delta,
+                cursorPos = originalComposition.cursorPos + delta,
+                selEnd = originalComposition.selEnd + delta,
+                preedit = displayPreedit,
+            )
+        }
         val mode = if (isNullInputType) {
             InlinePreeditMode.DISABLE
         } else {
@@ -676,13 +694,13 @@ class Rime :
             InlinePreeditMode.COMPOSING_TEXT -> composition.preedit ?: ""
             InlinePreeditMode.COMMIT_TEXT_PREVIEW -> composition.commitTextPreview ?: ""
         }
-        val composition = if (mode == InlinePreeditMode.COMPOSING_TEXT) {
+        val shownComposition = if (mode == InlinePreeditMode.COMPOSING_TEXT) {
             CompositionProto()
         } else {
             composition
         }
         handleRimeMessage(5, arrayOf(inlinePreedit))
-        handleRimeMessage(6, arrayOf(composition))
+        handleRimeMessage(6, arrayOf(shownComposition))
     }
 
     private fun handleRimeMessage(it: RimeMessage<*>) {

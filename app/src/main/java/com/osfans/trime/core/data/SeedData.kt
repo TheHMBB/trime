@@ -37,6 +37,7 @@ object SeedData {
         "lua/autocap_filter.lua",
         "lua/en_spacer.lua",
         "lua/english_spacer.lua",
+        "lua/t9_preedit.lua",
         "opencc/emoji.json",
         "opencc/emoji.txt",
         "opencc/emoji_en.json",
@@ -54,6 +55,11 @@ object SeedData {
     // expansions reach existing users without overwriting a table the
     // user edited themselves.
     private val PREVIOUS_EMOJI_TABLE_HASHES = mapOf(
+        // t9_preedit gained delimiter display; refresh only the previous
+        // bundled copy so a user-edited helper is never overwritten.
+        "lua/t9_preedit.lua" to setOf(
+            "5cc4b77f35f2aee89edb3c28ccd8249225f7938f88066b7f2e5f1b1db3f70849",
+        ),
         "opencc/emoji.txt" to setOf(
             "bcff9976943d17d1d8783c9339e89c01d4e1ce57de4f3e56801472488b49c4b0",
         ),

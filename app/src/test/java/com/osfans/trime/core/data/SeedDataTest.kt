@@ -68,6 +68,18 @@ class SeedDataTest :
                 }
             }
 
+            When("the t9 preedit helper is the previous bundled copy") {
+                Then("it refreshes, but a user-edited copy is kept") {
+                    val hashes = mapOf(
+                        "lua/t9_preedit.lua" to setOf(
+                            "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                        ),
+                    )
+                    SeedData.shouldRefresh("lua/t9_preedit.lua", "new", "hello", hashes) shouldBe true
+                    SeedData.shouldRefresh("lua/t9_preedit.lua", "new", "mine", hashes) shouldBe false
+                }
+            }
+
             When("the Lua helper changed") {
                 Then("it refreshes by content") {
                     SeedData.shouldRefresh(
