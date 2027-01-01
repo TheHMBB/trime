@@ -214,6 +214,7 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                     "apply" -> handleApplyCommand(arg)
                     "share_text" -> service.shareText()
                     "select_candidate" -> handleSelectCandidate(arg)
+                    "confirm_delimiter" -> handleConfirmDelimiter()
                     "switch_hide_key_symbol" -> switchHideKeySymbol()
                     "switch_hide_key_hint" -> switchHideKeyHint()
                     else -> handleIntentAction(action.command, arg)
@@ -317,6 +318,14 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                 buildIntentFromAction(command, arg)?.let { intent ->
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_HISTORY
                     service.startActivity(intent)
+                }
+            }
+
+            private fun handleConfirmDelimiter() {
+                rime.launchOnReady { api ->
+                    service.lifecycleScope.launch {
+                        api.confirmDelimiter()
+                    }
                 }
             }
 

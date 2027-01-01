@@ -79,6 +79,13 @@ interface RimeApi {
 
     suspend fun selectCandidate(idx: Int, global: Boolean): Boolean
 
+    /**
+     * Delimiter （分词） key: locks the highlighted word as a confirmed
+     * segment (without committing it) so later input cannot change it,
+     * or inserts a plain delimiter when there is nothing to lock.
+     */
+    suspend fun confirmDelimiter(): Boolean
+
     suspend fun deleteCandidate(idx: Int, global: Boolean): Boolean
 
     suspend fun changeCandidatePage(backward: Boolean): Boolean

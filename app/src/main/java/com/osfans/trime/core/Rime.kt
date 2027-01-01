@@ -365,6 +365,45 @@ class Rime :
         selectRimeCandidate(idx, global).also { emitResponse() }
     }
 
+    override suspend fun confirmDelimiter(): Boolean = withInputSession(false) {
+        val apostrophe = '\''.code
+        val rawInput = getRimeRawInput()
+        val response = getRimeResponse(pagingMode)
+        val candidates = response.candidates
+        val highlighted = candidates.highlighted
+        val candidate = candidates.candidates.getOrNull(highlighted)
+        val lock = !response.status.isAsciiMode &&
+            getRimeCaretPos() == rawInput.length &&
+            DelimiterConfirmPolicy.decide(highlighted, candidate?.text) ==
+            DelimiterConfirmPolicy.Action.LOCK
+        if (!lock) {
+            // Already delimiter-terminated with nothing left to lock
+            // (e.g. pressing 分词 again right after locking): a plain
+            // apostrophe here would commit the composition plus "'".
+            if (candidate == null && rawInput.endsWith('\'')) {
+                return@withInputSession true
+            }
+            processKeyInner(apostrophe, 0, true)
+            return@withInputSession true
+        }
+        // Append the delimiter first so the candidate ends before the end
+        // of the input; then confirm it with auto-commit temporarily off,
+        // otherwise express_editor would commit the whole composition
+        // instead of leaving a locked segment to continue composing after.
+        if (!rawInput.endsWith('\'')) {
+            processRimeKey(apostrophe, 0)
+        }
+        val autoCommit = getRimeOption(AUTO_COMMIT)
+        val selected = try {
+            if (autoCommit) setRimeOption(AUTO_COMMIT, false)
+            selectRimeCandidate(highlighted, candidates is Candidates.Bulk)
+        } finally {
+            if (autoCommit) setRimeOption(AUTO_COMMIT, true)
+        }
+        emitResponse()
+        selected
+    }
+
     override suspend fun deleteCandidate(idx: Int, global: Boolean): Boolean = withInputSession(false) {
         deleteRimeCandidate(idx, global).also { emitResponse() }
     }
@@ -775,6 +814,10 @@ class Rime :
         private const val DEPLOY_TIMEOUT_SUPPRESSION_MS = 10 * 60 * 1000L
 
         private const val ASCII_MODE = "ascii_mode"
+
+        /** Set by librime's express_editor; selecting a candidate that
+         * reaches the end of the input commits it while this is on. */
+        private const val AUTO_COMMIT = "_auto_commit"
 
         /** Runtime option checked by librime's memory gear to skip learning. */
         private const val PRIVATE_MODE = "private_mode"
