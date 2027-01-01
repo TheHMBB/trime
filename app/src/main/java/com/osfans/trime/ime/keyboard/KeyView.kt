@@ -100,8 +100,10 @@ class KeyView(
                     popup.listener.onPopupAction(triggerAction)
                     triggerAction.outAction?.let { action ->
                         keyboardActionListener.onAction(theme.resolveAction(action), keyboard)
-                        dismissPopupPreview()
                     }
+                    // Always close the menu on release, even when the
+                    // finger slid outside it and nothing was triggered.
+                    dismissPopupPreview()
                     setPressedState(false)
                 } else if (isRepeatable) {
                     key.getAction(KeyBehavior.CLICK)?.let { processKeyAction(it, KeyBehavior.CLICK) }

@@ -167,7 +167,12 @@ class PopupKeyboardUi(
      * `2.` parts of both offset transform it from `p` to `c`.
      */
     override val offsetX = ((triggerBounds.width() - keyWidth) / 2) - (keyWidth * focusColumn)
-    override val offsetY = (triggerBounds.height() - popupHeight) - (keyHeight * (rowCount - 1))
+
+    // Lift the menu one popup-key height above its original position so the
+    // finger does not occlude it; selection is relative, see onChangeFocus.
+    private val liftY = keyHeight
+    override val offsetY =
+        (triggerBounds.height() - popupHeight) - (keyHeight * (rowCount - 1)) - liftY
 
     private val columnOrder = createColumnOrder(columnCount, focusColumn)
 
@@ -189,6 +194,18 @@ class PopupKeyboardUi(
     }
 
     private var focusedIndex = keyOrders[focusRow][focusColumn]
+
+    // Relative slide-to-select state: selection follows finger movement
+    // deltas, not absolute position, so it stays controllable wherever
+    // the finger is on screen.
+    private var focusRowCurrent = focusRow
+    private var focusColumnCurrent = focusColumn
+    private var lastFocusX: Float? = null
+    private var lastFocusY: Float? = null
+    private var accumulatedX = 0f
+    private var accumulatedY = 0f
+    private val columnStep = keyWidth * 0.8f
+    private val rowStep = keyHeight * 0.8f
 
     private val keyUis = labels.map { label ->
         val displayLabel =
@@ -251,20 +268,61 @@ class PopupKeyboardUi(
     }
 
     override fun onChangeFocus(x: Float, y: Float): Boolean {
-        // move to next row when gesture moves above 30% from bottom of current row
-        var newRow = rowCount - (y / keyHeight - 0.2).roundToInt()
-        // move to next column when gesture moves out of current column
-        var newColumn = floor(x / keyWidth).toInt()
-        // retain focus when gesture moves between ±2 rows/columns of range
-        if (newRow < -2 || newRow > rowCount + 1 || newColumn < -2 || newColumn > columnCount + 1) {
-            onDismissSelf(this)
-            return true
+        // Relative mapping: accumulate finger movement and step the focus
+        // one item per step-size travelled. Movement past an edge is
+        // discarded instead of banked, so reversing direction anywhere on
+        // screen -- top, bottom, far left or right -- immediately moves
+        // the selection back; there is no dead zone to travel through and
+        // no slide-away cancel. Only releasing ends the long-press.
+        val lastX = lastFocusX
+        val lastY = lastFocusY
+        lastFocusX = x
+        lastFocusY = y
+        if (lastX == null || lastY == null) return false
+        accumulatedX += x - lastX
+        accumulatedY += y - lastY
+        while (accumulatedX >= columnStep) {
+            if (focusColumnCurrent >= columnCount - 1) {
+                accumulatedX = 0f
+                break
+            }
+            focusColumnCurrent++
+            accumulatedX -= columnStep
         }
-        newRow = limitIndex(newRow, rowCount)
-        newColumn = limitIndex(newColumn, columnCount)
-        val newFocus = keyOrders[newRow][newColumn]
-        if (newFocus < keyUis.size) {
-            markInactive(focusedIndex)
+        while (accumulatedX <= -columnStep) {
+            if (focusColumnCurrent <= 0) {
+                accumulatedX = 0f
+                break
+            }
+            focusColumnCurrent--
+            accumulatedX += columnStep
+        }
+        while (accumulatedY <= -rowStep) {
+            if (focusRowCurrent >= rowCount - 1) {
+                accumulatedY = 0f
+                break
+            }
+            focusRowCurrent++
+            accumulatedY += rowStep
+        }
+        while (accumulatedY >= rowStep) {
+            if (focusRowCurrent <= 0) {
+                accumulatedY = 0f
+                break
+            }
+            focusRowCurrent--
+            accumulatedY -= rowStep
+        }
+        // The focus cell may be an empty slot in a short last row; settle
+        // on the nearest real item in that row.
+        if (keyOrders[focusRowCurrent][focusColumnCurrent] >= keyUis.size) {
+            focusColumnCurrent = (0 until columnCount)
+                .sortedBy { kotlin.math.abs(it - focusColumnCurrent) }
+                .first { keyOrders[focusRowCurrent][it] < keyUis.size }
+        }
+        val newFocus = keyOrders[focusRowCurrent][focusColumnCurrent]
+        if (newFocus != focusedIndex) {
+            if (focusedIndex >= 0) markInactive(focusedIndex)
             markFocus(newFocus)
             focusedIndex = newFocus
         }

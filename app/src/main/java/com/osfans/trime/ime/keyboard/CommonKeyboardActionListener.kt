@@ -133,6 +133,11 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
 
                     text.isNotEmpty() -> {
                         onText(text)
+                        // Prototype: a preset may name a layout to switch
+                        // to after sending its text (two-stage keyboards).
+                        if (action.select.isNotEmpty()) {
+                            keyboardPage.switchKeyboard(action.select)
+                        }
                         false
                     }
 
@@ -179,6 +184,17 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                         val isEnabled = api.getRuntimeOption(option)
                         val isComposing = api.statusCached.isComposing
                         api.setRuntimeOption(option, !isEnabled)
+                        // Big-key schema: En mode is the plain 26-key letter
+                        // layout (the two-stage pages cannot type arbitrary
+                        // letters); back to Chinese returns to the initial
+                        // segment. Other schemas keep their layout.
+                        if (option == "ascii_mode" &&
+                            api.statusCached.schemaId == "rime_frost_bigkey"
+                        ) {
+                            keyboardPage.switchKeyboard(
+                                if (!isEnabled) "letter" else "rime_frost_bigkey",
+                            )
+                        }
                         if (option == "ascii_mode" && isComposing) {
                             api.getRawInput().takeIf { it.isNotEmpty() }?.let {
                                 service.commitText(it)
@@ -215,6 +231,10 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                     "share_text" -> service.shareText()
                     "select_candidate" -> handleSelectCandidate(arg)
                     "confirm_delimiter" -> handleConfirmDelimiter()
+                    "bigkey_backspace" -> handleBigkeyBackspace()
+                    "bigkey_edit" -> handleBigkeyEdit(arg)
+                    "bigkey_reinput" -> handleBigkeyReinput()
+                    "bigkey_at" -> handleBigkeyAt()
                     "switch_hide_key_symbol" -> switchHideKeySymbol()
                     "switch_hide_key_hint" -> switchHideKeyHint()
                     else -> handleIntentAction(action.command, arg)
@@ -326,6 +346,88 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                     service.lifecycleScope.launch {
                         api.confirmDelimiter()
                     }
+                }
+            }
+
+            /**
+             * Big-key two-stage backspace: one tap deletes one input unit --
+             * the whole final segment (group letter, or precise final plus
+             * its delimiter) or the whole initial -- matching the two taps
+             * that entered the syllable. The layout then returns to the
+             * segment the remaining input awaits. With no composition (or
+             * input this scheme did not generate) it is a plain BackSpace.
+             * Slide-delete, swipe gestures and long-press repeat are kept
+             * from the standard backspace preset.
+             */
+            private fun handleBigkeyBackspace() {
+                rime.launchOnReady { api ->
+                    service.lifecycleScope.launch {
+                        val input = api.getRawInput()
+                        val unit = bigkeyLastUnit(input)
+                        if (!api.statusCached.isComposing || unit == null) {
+                            onKey(KeyEvent.KEYCODE_DEL, 0)
+                            return@launch
+                        }
+                        // Not simulateKeySequence: a sequence that empties
+                        // the composition is emitted as a literal commit.
+                        repeat(unit) {
+                            api.processKey(RimeKeyEvent.getKeycodeByName("BackSpace"), 0u)
+                        }
+                        val remaining = input.dropLast(unit)
+                        keyboardPage.switchKeyboard(
+                            if (bigkeyAwaitingFinal(remaining)) {
+                                "bigkey_final"
+                            } else {
+                                "rime_frost_bigkey"
+                            },
+                        )
+                    }
+                }
+            }
+
+            /**
+             * Big-key top-row editing shortcuts (long-press b/p/m/f/d =
+             * select all / paste / copy / cut / undo). Ignored while
+             * composing: editing happens between sentences, and a paused
+             * initial tap must not turn into a destructive edit mid-word.
+             */
+            private fun handleBigkeyEdit(arg: String) {
+                val keyCode = when (arg) {
+                    "a" -> KeyEvent.KEYCODE_A
+                    "v" -> KeyEvent.KEYCODE_V
+                    "c" -> KeyEvent.KEYCODE_C
+                    "x" -> KeyEvent.KEYCODE_X
+                    "z" -> KeyEvent.KEYCODE_Z
+                    else -> return
+                }
+                rime.launchOnReady { api ->
+                    if (!api.statusCached.isComposing) {
+                        onKey(keyCode, KeyEvent.META_CTRL_ON)
+                    }
+                }
+            }
+
+            /**
+             * Big-key 重输 key (replaces 。): clears the whole composition
+             * and returns to the initial segment. No-op when not composing,
+             * so it never hides the keyboard by accident.
+             */
+            private fun handleBigkeyReinput() {
+                rime.launchOnReady { api ->
+                    service.lifecycleScope.launch {
+                        if (api.statusCached.isComposing) {
+                            api.clearComposition()
+                        }
+                        keyboardPage.switchKeyboard("rime_frost_bigkey")
+                    }
+                }
+            }
+
+            /** Big-key h long-press @: commit literally, after any composition. */
+            private fun handleBigkeyAt() {
+                service.postRimeJob {
+                    if (rime.run { statusCached }.isComposing) commitComposition()
+                    service.commitText("@")
                 }
             }
 
@@ -539,4 +641,70 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
 
         private val ASCII_BRACKET_PAIRS = listOf("()", "[]", "{}", "<>")
     }
+}
+
+// --- Big-key two-stage input parsing (prototype) ---
+// A syllable is [initial] + final segment, where the final segment is
+// either one group letter (a/o/e/i/u, optional delimiter) or a precise
+// final followed by a delimiter. Zero-initial syllables have no initial.
+private val bigkeyInitials = listOf(
+    "zh", "ch", "sh",
+    "b", "p", "m", "f", "d", "t", "n", "l", "g", "k", "h",
+    "j", "q", "x", "r", "z", "c", "s", "y", "w",
+)
+private val bigkeyPreciseFinals = listOf(
+    "iang", "iong", "uang", "iao", "ian", "ing", "uan", "uai",
+    "ang", "eng", "ong", "ian", "uan",
+    "ao", "an", "ai", "ou", "ei", "er", "en", "ia", "ie", "iu", "in",
+    "uo", "ui", "ua", "un", "ve", "vn",
+    "a", "o", "e", "i", "u", "v",
+).distinct().sortedByDescending { it.length }
+private const val BIGKEY_GROUP_LETTERS = "aoeiu"
+
+/** One parsed syllable: initial length and final-segment length. */
+private data class BigkeySyllable(val initialLength: Int, val finalLength: Int)
+
+private fun bigkeyParse(input: String): List<BigkeySyllable>? {
+    if (input.isEmpty()) return emptyList()
+    // Try syllable parses at this position, longest initial first.
+    val initialOptions = bigkeyInitials.filter { input.startsWith(it) } + listOf("")
+    for (initial in initialOptions) {
+        val rest = input.drop(initial.length)
+        // Precise final + delimiter.
+        for (final in bigkeyPreciseFinals) {
+            if (rest.startsWith(final + "'")) {
+                val tail = bigkeyParse(rest.drop(final.length + 1))
+                if (tail != null) {
+                    return listOf(BigkeySyllable(initial.length, final.length + 1)) + tail
+                }
+            }
+        }
+        // Group letter, optional delimiter.
+        if (rest.isNotEmpty() && rest[0] in BIGKEY_GROUP_LETTERS) {
+            val delim = if (rest.length > 1 && rest[1] == '\'') 1 else 0
+            val tail = bigkeyParse(rest.drop(1 + delim))
+            if (tail != null) {
+                return listOf(BigkeySyllable(initial.length, 1 + delim)) + tail
+            }
+        }
+        // Incomplete syllable: initial only, at end of input.
+        if (initial.isNotEmpty() && rest.isEmpty()) {
+            return listOf(BigkeySyllable(initial.length, 0))
+        }
+    }
+    return null
+}
+
+/** Length of the unit one backspace tap deletes, or null if unparseable. */
+private fun bigkeyLastUnit(input: String): Int? {
+    val syllables = bigkeyParse(input) ?: return null
+    val last = syllables.lastOrNull() ?: return null
+    return if (last.finalLength > 0) last.finalLength else last.initialLength
+}
+
+/** True when the remaining input ends with an initial awaiting its final. */
+private fun bigkeyAwaitingFinal(input: String): Boolean {
+    val syllables = bigkeyParse(input) ?: return false
+    val last = syllables.lastOrNull() ?: return false
+    return last.finalLength == 0 && last.initialLength > 0
 }
