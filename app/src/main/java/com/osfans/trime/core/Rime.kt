@@ -11,6 +11,7 @@ import com.osfans.trime.core.data.UserDataManager
 import com.osfans.trime.data.opencc.OpenCCDictManager
 import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.ime.core.InlinePreeditMode
+import com.osfans.trime.util.DeployNotification
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -23,9 +24,11 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.minutes
 
 /**
@@ -93,6 +96,37 @@ class Rime :
 
     private val lock = Mutex()
 
+    /**
+     * Deployment failures already accounted for by [deployWithAttempts]: its
+     * handler runs synchronously before the message reaches the daemon's
+     * collector, so the daemon can consume one token per such failure instead
+     * of notifying (or scheduling another retry) for an attempt that the
+     * deploy loop is already handling.
+     */
+    private val suppressedDeployFailures = AtomicInteger(0)
+
+    /**
+     * A deployment that timed out may still report Failure afterwards; that
+     * late message belongs to the timed-out attempt (already reported, and
+     * deliberately not retried), so it is suppressed until this deadline.
+     */
+    @Volatile
+    private var deployTimeoutSuppressionUntil = 0L
+
+    /** Returns true when a Failure message is one [deployWithAttempts] owns. */
+    internal fun consumeSuppressedDeployFailure(): Boolean {
+        while (true) {
+            val count = suppressedDeployFailures.get()
+            if (count <= 0) break
+            if (suppressedDeployFailures.compareAndSet(count, count - 1)) return true
+        }
+        if (System.currentTimeMillis() < deployTimeoutSuppressionUntil) {
+            deployTimeoutSuppressionUntil = 0L
+            return true
+        }
+        return false
+    }
+
     private val inlinePreeditMode by AppPrefs.defaultInstance().general.inlinePreeditMode
     private val showAsciiSwitchTips by AppPrefs.defaultInstance().general.asciiSwitchTips
 
@@ -134,56 +168,93 @@ class Rime :
         getCurrentRimeSchema() == ".default" // 無方案
     }
 
-    override suspend fun deploy(): Boolean = lock.withLock {
-        UserDataManager.sync()
-        // A schema file deleted by hand must not fail the whole deployment:
-        // drop dead schema_list entries before librime reads them.
-        val staleRemoved = UserDataManager.cleanupStaleSchemas()
-        if (staleRemoved.isNotEmpty()) {
-            Timber.w("Cleaned stale schemas before deploy: %s", staleRemoved)
-        }
-        val deployFinished = CompletableDeferred<Boolean>()
-        val deployHandler: (RimeMessage<*>) -> Unit = { message ->
-            if (message is RimeMessage.DeployMessage) {
-                when (message.data) {
-                    RimeMessage.DeployMessage.State.Start -> Unit
+    override suspend fun deploy(): Boolean = deployWithAttempts(MAX_DEPLOY_ATTEMPTS)
 
-                    RimeMessage.DeployMessage.State.Success -> {
-                        deployFinished.complete(true)
-                    }
-
-                    RimeMessage.DeployMessage.State.Failure -> {
-                        deployFinished.complete(false)
-                    }
-                }
-            }
-        }
-        registerRimeMessageHandler(deployHandler)
+    /**
+     * Deploys, retrying a failed attempt after re-syncing (see
+     * [DeployRetryPolicy]). The failure notification is shown only when the
+     * last attempt fails; intermediate failures are suppressed for the daemon
+     * through [consumeSuppressedDeployFailure]. A timeout counts as failure
+     * without retrying and without letting the timeout exception escape.
+     */
+    internal suspend fun deployWithAttempts(maxAttempts: Int): Boolean = lock.withLock {
         var engineRunning = false
         var deploySucceeded = false
+        var staleRemovedAny = false
         try {
-            withRimeContext {
-                exitRimeAndDropSessions()
-                startRime(true)
-                engineRunning = true
-            }
-            val success =
-                withContext(Dispatchers.IO) {
-                    withTimeout(5.minutes) {
-                        deployFinished.await()
+            for (attempt in 1..maxAttempts) {
+                UserDataManager.sync()
+                // A schema file deleted by hand must not fail the whole deployment:
+                // drop dead schema_list entries before librime reads them.
+                val staleRemoved = UserDataManager.cleanupStaleSchemas()
+                if (staleRemoved.isNotEmpty()) {
+                    staleRemovedAny = true
+                    Timber.w("Cleaned stale schemas before deploy: %s", staleRemoved)
+                }
+                val deployFinished = CompletableDeferred<Boolean>()
+                val deployHandler: (RimeMessage<*>) -> Unit = { message ->
+                    if (message is RimeMessage.DeployMessage) {
+                        when (message.data) {
+                            RimeMessage.DeployMessage.State.Start -> Unit
+
+                            RimeMessage.DeployMessage.State.Success -> {
+                                deployFinished.complete(true)
+                            }
+
+                            RimeMessage.DeployMessage.State.Failure -> {
+                                suppressedDeployFailures.incrementAndGet()
+                                deployFinished.complete(false)
+                            }
+                        }
                     }
                 }
-            // A failed deploy is reported through the deploy notification
-            // (which opens the log page); it must not crash the app.
-            deploySucceeded = success
-            if (!success) Timber.e("Rime deploy failed")
-            writeDeployDiagnostic(success)
+                registerRimeMessageHandler(deployHandler)
+                val outcome =
+                    try {
+                        withRimeContext {
+                            exitRimeAndDropSessions()
+                            startRime(true)
+                            engineRunning = true
+                        }
+                        when (
+                            withContext(Dispatchers.IO) {
+                                withTimeoutOrNull(5.minutes) {
+                                    deployFinished.await()
+                                }
+                            }
+                        ) {
+                            true -> DeployOutcome.SUCCESS
+                            false -> DeployOutcome.FAILURE
+                            null -> DeployOutcome.TIMEOUT
+                        }
+                    } finally {
+                        unregisterRimeMessageHandler(deployHandler)
+                    }
+                deploySucceeded = outcome == DeployOutcome.SUCCESS
+                if (deploySucceeded) break
+                if (outcome == DeployOutcome.TIMEOUT) {
+                    deployTimeoutSuppressionUntil =
+                        System.currentTimeMillis() + DEPLOY_TIMEOUT_SUPPRESSION_MS
+                    Timber.e("Rime deploy timed out; not retrying")
+                    break
+                }
+                Timber.e("Rime deploy failed (attempt %d of %d)", attempt, maxAttempts)
+                if (DeployRetryPolicy.shouldRetry(outcome, attempt, maxAttempts)) {
+                    Timber.w("Retrying deploy after re-sync")
+                }
+            }
+            writeDeployDiagnostic(deploySucceeded)
             // Push the cleaned schema list back to the external tree so the
             // dead entries do not return on the next sync.
-            if (staleRemoved.isNotEmpty()) UserDataManager.sync()
+            if (staleRemovedAny) UserDataManager.sync()
         } finally {
             if (engineRunning) withRimeContext { restoreRequestedSession() }
-            unregisterRimeMessageHandler(deployHandler)
+        }
+        // A failed deploy is reported through the deploy notification (which
+        // opens the log page); it must not crash the app.
+        if (!deploySucceeded) {
+            runCatching { DeployNotification.showFailureWithLog() }
+                .onFailure { Timber.w(it, "Failed to show deploy failure notification") }
         }
         deploySucceeded
     }
@@ -697,6 +768,11 @@ class Rime :
     companion object {
         /** `SessionPool::kActivateCreated` */
         private const val SESSION_CREATED = 2
+
+        /** One initial deployment plus one retry after re-syncing. */
+        private const val MAX_DEPLOY_ATTEMPTS = 2
+
+        private const val DEPLOY_TIMEOUT_SUPPRESSION_MS = 10 * 60 * 1000L
 
         private const val ASCII_MODE = "ascii_mode"
 

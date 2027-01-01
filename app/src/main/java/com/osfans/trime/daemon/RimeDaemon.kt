@@ -4,8 +4,6 @@
 
 package com.osfans.trime.daemon
 
-import android.app.PendingIntent
-import android.content.Intent
 import androidx.core.app.NotificationCompat
 import com.osfans.trime.R
 import com.osfans.trime.TrimeApplication
@@ -15,10 +13,8 @@ import com.osfans.trime.core.RimeLifecycle
 import com.osfans.trime.core.RimeMessage
 import com.osfans.trime.core.lifecycleScope
 import com.osfans.trime.core.whenReady
-import com.osfans.trime.ui.main.LogActivity
 import com.osfans.trime.util.DeployNotification
 import com.osfans.trime.util.appContext
-import com.osfans.trime.util.readText
 import com.osfans.trime.util.subprocess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +23,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import splitties.systemservices.notificationManager
 import timber.log.Timber
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
@@ -141,6 +138,16 @@ object RimeDaemon {
 
     private var restartId = 0
 
+    /**
+     * Guards the one automatic sync+deploy retry after a maintenance failure
+     * that no explicit deploy owns (e.g. the engine's startup maintenance ran
+     * before the external sync had landed every file). Set when the retry is
+     * scheduled and cleared by the next successful deployment, so a persistently
+     * failing configuration cannot loop, while a later, unrelated failure after
+     * a success gets its own retry.
+     */
+    private val autoDeployRetryUsed = AtomicBoolean(false)
+
     init {
         DeployNotification.ensureChannel()
         TrimeApplication.getInstance().coroutineScope.launch {
@@ -199,27 +206,37 @@ object RimeDaemon {
                 }
 
                 RimeMessage.DeployMessage.State.Success -> {
+                    autoDeployRetryUsed.set(false)
                     DeployNotification.showSuccess()
                 }
 
                 RimeMessage.DeployMessage.State.Failure -> {
-                    val intent =
-                        Intent(appContext, LogActivity::class.java).apply {
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                            val log =
-                                subprocess("logcat", "-v", "brief", "-s", "rime.trime:W", "-d")
-                                    .readText()
-                            putExtra(LogActivity.FROM_DEPLOY, true)
-                            putExtra(LogActivity.DEPLOY_FAILURE_TRACE, log)
+                    // Failures from an explicit deploy are owned by that
+                    // deploy: it retries once and notifies only if the retry
+                    // also fails, so neither notify nor retry here.
+                    if (realRime.consumeSuppressedDeployFailure()) {
+                        Timber.w("Deploy attempt failed; deploy retry/notification owns it")
+                        return
+                    }
+                    val hasConnection = lock.withLock { connections.isNotEmpty() }
+                    if (hasConnection && autoDeployRetryUsed.compareAndSet(false, true)) {
+                        // Maintenance failed outside an explicit deploy (the
+                        // classic case is startup maintenance racing the
+                        // external sync after data was cleared). Re-sync and
+                        // deploy once instead of alarming the user about a
+                        // failure that the retry usually fixes; the deploy
+                        // itself notifies if it still fails.
+                        Timber.w("Maintenance failed; scheduling one sync+deploy retry")
+                        TrimeApplication.getInstance().coroutineScope.launch {
+                            runCatching { realRime.deployWithAttempts(1) }
+                                .onFailure { e ->
+                                    Timber.e(e, "Automatic deploy retry failed")
+                                    DeployNotification.showFailureWithLog()
+                                }
                         }
-                    val pendingIntent =
-                        PendingIntent.getActivity(
-                            appContext,
-                            0,
-                            intent,
-                            PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE,
-                        )
-                    DeployNotification.showFailure(pendingIntent)
+                    } else {
+                        DeployNotification.showFailureWithLog()
+                    }
                 }
             }
         }

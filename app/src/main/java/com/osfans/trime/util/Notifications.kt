@@ -12,6 +12,7 @@ import android.content.Intent
 import android.graphics.Color
 import androidx.core.app.NotificationCompat
 import com.osfans.trime.R
+import com.osfans.trime.ui.main.LogActivity
 import com.osfans.trime.ui.main.MainActivity
 import com.osfans.trime.ui.main.NavigationRoute
 import splitties.systemservices.notificationManager
@@ -83,6 +84,32 @@ object DeployNotification {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .build()
             .let { notificationManager.notify(MESSAGE_ID, it) }
+    }
+
+    /**
+     * Shows the deployment-failure notification, opening the log page with the
+     * recent librime warnings attached. Shared by the daemon (failures outside
+     * an explicit deploy) and [com.osfans.trime.core.Rime.deploy], which only
+     * reports once its retry has also failed.
+     */
+    suspend fun showFailureWithLog() {
+        val intent =
+            Intent(appContext, LogActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                val log =
+                    subprocess("logcat", "-v", "brief", "-s", "rime.trime:W", "-d")
+                        .readText()
+                putExtra(LogActivity.FROM_DEPLOY, true)
+                putExtra(LogActivity.DEPLOY_FAILURE_TRACE, log)
+            }
+        val pendingIntent =
+            PendingIntent.getActivity(
+                appContext,
+                0,
+                intent,
+                PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        showFailure(pendingIntent)
     }
 
     fun cancel() {

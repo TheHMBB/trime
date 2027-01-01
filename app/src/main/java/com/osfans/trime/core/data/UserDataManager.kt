@@ -244,6 +244,8 @@ object UserDataManager {
             return@withLock false
         }
 
+        val failures = mutableListOf<SyncFailureLog.Entry>()
+        var syncCompleted = false
         withContext(Dispatchers.IO) {
             val manifestFile = File(dataDir, SYNC_MANIFEST_NAME)
             val oldManifest = manifestFile
@@ -277,6 +279,7 @@ object UserDataManager {
                     createSyncManifest(preview).sha256 == oldManifest.sha256
                 ) {
                     Timber.d("No changes detected, skipping sync")
+                    syncCompleted = true
                     return@withContext
                 }
             }
@@ -295,6 +298,7 @@ object UserDataManager {
                     // the recorded state, and let the rest sync. The next
                     // sync retries it.
                     Timber.w(e, "Failed to sync $path, skipping")
+                    failures += SyncFailureLog.Entry(path, e)
                     oldManifest.files[path]?.let { newMap[path] = it }
                 }
             }
@@ -303,6 +307,17 @@ object UserDataManager {
                 val newManifest = createSyncManifest(newMap)
                 it.write(serializeSyncManifest(newManifest))
             }
+            syncCompleted = true
+        }
+
+        // Leave the per-file failures where the user (and a later diagnosis)
+        // can see them; a clean sync clears any stale record. Only a sync
+        // that ran to completion may clear it: an aborted sync proves nothing
+        // about the files it never reached.
+        if (syncCompleted) {
+            runCatching {
+                SyncFailureLog.write(File(userDataDir, "logs"), failures)
+            }.onFailure { Timber.w(it, "Failed to write sync failure log") }
         }
 
         Timber.d("Synced")
