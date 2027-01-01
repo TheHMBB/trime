@@ -381,6 +381,8 @@
     <string name="shared_input_state_per_app">各應用程式互不影響</string>
     <string name="respect_private_input">不從私密輸入框學習</string>
     <string name="respect_private_input_summary">在應用程式標記為私密的輸入框（如無痕視窗）中不學習。密碼輸入框一律不學習。</string>
+    <string name="force_delimiter_confirm">強制分詞</string>
+    <string name="force_delimiter_confirm_summary">開啟後，按分詞鍵會鎖定目前的詞，後續輸入不會改變它；關閉時分詞鍵只插入分隔符。</string>
     <string name="vocabulary_learning">詞彙學習</string>
     <string name="vocabulary_learning_summary">依選詞調整候選順序。關閉後順序保持不變，已學到的順序仍然有效。</string>
     <string name="clear_learning_records">清除學習記錄</string>

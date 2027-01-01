@@ -101,6 +101,7 @@ class AppPrefs(
             const val PREFERRED_VOICE_INPUT = "preferred_voice_input"
             const val SHARED_INPUT_STATE = "shared_input_state"
             const val RESPECT_PRIVATE_INPUT = "respect_private_input"
+            const val FORCE_DELIMITER_CONFIRM = "force_delimiter_confirm"
         }
 
         enum class SharedInputState(override val stringRes: Int) : PreferenceDelegateEnum {
@@ -121,6 +122,13 @@ class AppPrefs(
                 RESPECT_PRIVATE_INPUT,
                 true,
                 R.string.respect_private_input_summary,
+            )
+        val forceDelimiterConfirm =
+            switch(
+                R.string.force_delimiter_confirm,
+                FORCE_DELIMITER_CONFIRM,
+                false,
+                R.string.force_delimiter_confirm_summary,
             )
 
         val preferredVoiceInput = list(

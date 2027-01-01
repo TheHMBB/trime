@@ -129,6 +129,7 @@ class Rime :
 
     private val inlinePreeditMode by AppPrefs.defaultInstance().general.inlinePreeditMode
     private val showAsciiSwitchTips by AppPrefs.defaultInstance().general.asciiSwitchTips
+    private val forceDelimiterConfirm by AppPrefs.defaultInstance().general.forceDelimiterConfirm
 
     private var asciiSwitchTipsJob: Job? = null
     private var isNullInputType = true
@@ -374,7 +375,7 @@ class Rime :
         val candidate = candidates.candidates.getOrNull(highlighted)
         val lock = !response.status.isAsciiMode &&
             getRimeCaretPos() == rawInput.length &&
-            DelimiterConfirmPolicy.decide(highlighted, candidate?.text) ==
+            DelimiterConfirmPolicy.decide(forceDelimiterConfirm, highlighted, candidate?.text) ==
             DelimiterConfirmPolicy.Action.LOCK
         if (!lock) {
             // Already delimiter-terminated with nothing left to lock
