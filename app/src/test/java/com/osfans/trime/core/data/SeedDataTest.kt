@@ -95,4 +95,20 @@ class SeedDataTest :
                 }
             }
         }
+
+        Given("seed top-up skip marker") {
+            When("the marker matches this version and all files are present") {
+                Then("the zip scan is skipped") {
+                    SeedData.shouldSkipTopUp("20270113", 20270113, true) shouldBe true
+                }
+            }
+
+            When("the app was updated or a top-up file is missing") {
+                Then("the scan runs again") {
+                    SeedData.shouldSkipTopUp("20270112", 20270113, true) shouldBe false
+                    SeedData.shouldSkipTopUp("20270113", 20270113, false) shouldBe false
+                    SeedData.shouldSkipTopUp(null, 20270113, true) shouldBe false
+                }
+            }
+        }
     })

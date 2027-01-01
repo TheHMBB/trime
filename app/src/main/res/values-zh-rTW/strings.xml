@@ -41,6 +41,7 @@
     <string name="reset_success">恢復預設成功</string>
     <string name="reset_failure">恢復預設失敗</string>
     <string name="deploy_progress">正在部署…</string>
+    <string name="schema_loading_deploying">正在部署方案…\n首次部署需編譯詞庫，可能需要幾分鐘，請稍候。</string>
     <string name="other_ime">其他輸入法</string>
     <string name="ui_mode">使用者介面模式</string>
     <string name="advanced">進階</string>

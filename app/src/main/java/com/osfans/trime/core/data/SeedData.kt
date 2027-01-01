@@ -5,6 +5,7 @@
 
 package com.osfans.trime.core.data
 
+import com.osfans.trime.BuildConfig
 import com.osfans.trime.util.appContext
 import timber.log.Timber
 import java.io.File
@@ -19,6 +20,12 @@ import java.util.zip.ZipInputStream
  */
 object SeedData {
     private const val SEED_ASSET = "seed.zip"
+
+    // Records the app version whose seed top-up already ran. Scanning the
+    // seed means inflating the whole 23 MB zip on every engine start just
+    // to reach a handful of top-up files; within one app version the seed
+    // cannot change, so a matching marker plus all files present skips it.
+    private const val TOP_UP_MARKER = ".seed-topup-version"
 
     // Schemas added to the seed after the first release. Existing users
     // never re-run the first-run seed, so these are topped up individually:
@@ -92,9 +99,16 @@ object SeedData {
         return seedVersion > existingVersion
     }
 
+    internal fun shouldSkipTopUp(marker: String?, versionCode: Int, allPresent: Boolean): Boolean = allPresent && marker?.trim() == versionCode.toString()
+
     fun ensureBundledSchemas(userDataDir: File) {
         runCatching {
             userDataDir.mkdirs()
+            // Outside the user data dir so external sync never mirrors it.
+            val marker = File(appContext.filesDir, TOP_UP_MARKER)
+            val allPresent = TOP_UP_FILES.all { File(userDataDir, it).exists() }
+            val markerText = if (marker.exists()) marker.readText() else null
+            if (shouldSkipTopUp(markerText, BuildConfig.VERSION_CODE, allPresent)) return
             ZipInputStream(appContext.assets.open(SEED_ASSET)).use { zip ->
                 var entry = zip.nextEntry
                 while (entry != null) {
@@ -117,6 +131,7 @@ object SeedData {
                     entry = zip.nextEntry
                 }
             }
+            marker.writeText(BuildConfig.VERSION_CODE.toString())
         }.onFailure {
             Timber.w(it, "Failed to top up bundled schemas")
         }

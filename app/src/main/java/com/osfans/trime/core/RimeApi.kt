@@ -18,6 +18,9 @@ interface RimeApi {
 
     val isReady: Boolean
 
+    /** True while startup maintenance / deployment is still compiling schemas. */
+    val isDeploying: Boolean
+
     val schemaCached: RimeSchema
 
     val statusCached: StatusProto

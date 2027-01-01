@@ -7,13 +7,20 @@ package com.osfans.trime.ui.main.settings.schema
 
 import android.view.View
 import androidx.lifecycle.viewModelScope
+import com.osfans.trime.R
+import com.osfans.trime.core.RimeMessage
 import com.osfans.trime.core.SchemaItem
 import com.osfans.trime.core.data.UserDataManager
 import com.osfans.trime.ui.common.OnItemChangedListener
 import com.osfans.trime.ui.main.settings.ProgressFragment
 import com.osfans.trime.util.NaiveDustman
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
+import kotlin.time.Duration.Companion.minutes
 
 class SchemaListFragment :
     ProgressFragment(),
@@ -22,9 +29,32 @@ class SchemaListFragment :
 
     private val dustman = NaiveDustman<SchemaItem>()
 
+    override val loadingTextRes: Int = R.string.schema_loading_deploying
+
     override suspend fun initialize(): View {
-        val available = rime.runOnReady { availableSchemata().toSet() }
-        val enabled = rime.runOnReady { enabledSchemata().map { it.id } }
+        // During a first deployment (dictionary compilation can take
+        // minutes) the schema list reads empty. Subscribe before reading
+        // so the terminal deploy message cannot slip past, then wait it
+        // out and re-read instead of leaving a blank page behind.
+        val (available, enabled) = coroutineScope {
+            val deployFinished = async {
+                rime.run { messageFlow }.first {
+                    it is RimeMessage.DeployMessage &&
+                        it.data != RimeMessage.DeployMessage.State.Start
+                }
+            }
+            var available = rime.runOnReady { availableSchemata().toSet() }
+            var enabled = rime.runOnReady { enabledSchemata().map { it.id } }
+            if (available.isEmpty() && rime.run { isDeploying }) {
+                Timber.i("Schema list empty while deploying; waiting for deployment")
+                withTimeoutOrNull(5.minutes) { deployFinished.await() }
+                available = rime.runOnReady { availableSchemata().toSet() }
+                enabled = rime.runOnReady { enabledSchemata().map { it.id } }
+            } else {
+                deployFinished.cancel()
+            }
+            available to enabled
+        }
         val entries = available.filter { enabled.contains(it.id) }
         ui =
             SchemaListUi(

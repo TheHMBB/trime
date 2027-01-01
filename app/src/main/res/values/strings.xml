@@ -41,6 +41,7 @@
     <string name="reset_success">Reset succeeded</string>
     <string name="reset_failure">Reset failed</string>
     <string name="deploy_progress">Deploying…</string>
+    <string name="schema_loading_deploying">Deploying schemas…\nFirst deployment compiles dictionaries and may take a few minutes.</string>
     <string name="other_ime">Other IMEs</string>
     <string name="ui_mode">UI mode</string>
     <string name="advanced">Advanced</string>

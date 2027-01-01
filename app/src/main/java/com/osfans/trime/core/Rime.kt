@@ -28,6 +28,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration.Companion.minutes
 
@@ -46,6 +47,9 @@ class Rime :
 
     override val isReady: Boolean
         get() = lifecycle.currentState == RimeLifecycle.State.READY
+
+    override val isDeploying: Boolean
+        get() = deploying.get()
 
     override var schemaCached = RimeSchema(".default")
         private set
@@ -315,6 +319,7 @@ class Rime :
         registerRimeMessageHandler(syncHandler)
         val syncOk =
             try {
+                deploying.set(true)
                 val started = withRimeContext { syncAndDropSessions() }
                 started && withContext(Dispatchers.IO) {
                     withTimeout(5.minutes) {
@@ -581,6 +586,7 @@ class Rime :
     }
 
     private fun exitRimeAndDropSessions() {
+        deploying.set(false)
         exitRime()
         onSessionsDropped()
     }
@@ -610,6 +616,7 @@ class Rime :
     }
 
     private fun startRime(fullCheck: Boolean) {
+        deploying.set(true)
         DataManager.sync()
         UserDataManager.ensureDefaultCustomConfig()
         val sharedDataDir = DataManager.sharedDataDir.absolutePath
@@ -849,6 +856,15 @@ class Rime :
 
         private val rimeMessageHandlers = CopyOnWriteArrayList<(RimeMessage<*>) -> Unit>()
 
+        /**
+         * Set when maintenance/deployment starts (see startRime) and cleared
+         * by its terminal DeployMessage. Startup maintenance emits no Start
+         * message, so the flag cannot be driven by messages alone. The
+         * schema list uses it to wait out a first deployment instead of
+         * showing an empty page that never refreshes.
+         */
+        private val deploying = AtomicBoolean(false)
+
         init {
             System.loadLibrary("rime_jni")
         }
@@ -978,6 +994,11 @@ class Rime :
             params: Array<Any>,
         ) {
             val message = RimeMessage.nativeCreate(type, params)
+            if (message is RimeMessage.DeployMessage &&
+                message.data != RimeMessage.DeployMessage.State.Start
+            ) {
+                deploying.set(false)
+            }
             Timber.d("Handling $message")
             rimeMessageHandlers.forEach { it.invoke(message) }
             messageFlow_.tryEmit(message)

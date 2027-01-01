@@ -5,10 +5,13 @@
 package com.osfans.trime.ui.main.settings
 
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
@@ -32,6 +35,9 @@ abstract class ProgressFragment : Fragment() {
 
     abstract suspend fun initialize(): View
 
+    /** Optional explanation shown under the spinner while [initialize] runs. */
+    protected open val loadingTextRes: Int? = null
+
     protected val viewModel: MainViewModel by activityViewModels()
 
     protected val rime
@@ -45,11 +51,32 @@ abstract class ProgressFragment : Fragment() {
         .frameLayout {
             val androidStyles = AndroidStyles(requireContext())
             add(
-                androidStyles.progressBar.default { isIndeterminate = true },
+                LinearLayout(requireContext()).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    addView(
+                        androidStyles.progressBar.default { isIndeterminate = true },
+                        LinearLayout.LayoutParams(matchParent, dp(20)).apply {
+                            horizontalMargin = dp(26)
+                        },
+                    )
+                    loadingTextRes?.let { res ->
+                        addView(
+                            TextView(requireContext()).apply {
+                                setText(res)
+                                gravity = Gravity.CENTER
+                            },
+                            LinearLayout.LayoutParams(matchParent, ViewGroup.LayoutParams.WRAP_CONTENT)
+                                .apply {
+                                    horizontalMargin = dp(26)
+                                    verticalMargin = dp(12)
+                                },
+                        )
+                    }
+                },
                 lParams {
                     width = matchParent
                     verticalMargin = dp(20)
-                    horizontalMargin = dp(26)
                 },
             )
         }.also { root = it }
