@@ -146,7 +146,7 @@ class ColorTableTest :
                 }
             }
 
-            for (themeName in listOf("trime.yaml", "tongwenfeng.trime.yaml")) {
+            for (themeName in listOf("tongwenfeng.trime.yaml")) {
                 val theme = ThemeTestSupport.decodeBuiltinTheme(themeName)
                 When("the theme $themeName is loaded") {
                     for ((id, colors) in theme.presetColorSchemes) {
@@ -168,7 +168,7 @@ class ColorTableTest :
         }
         Given("candidate_border_color, which UI code requests but the built-in themes never define") {
             When("a built-in theme is resolved") {
-                val theme = ThemeTestSupport.decodeBuiltinTheme("trime.yaml")
+                val theme = ThemeTestSupport.decodeFixtureTheme("trime.yaml")
                 val colors = theme.presetColorSchemes.values.first()
                 val table = ColorTable.resolve(colors, theme.fallbackColors, parseHex)
                 Then("the key is reported unresolved and resolves to None") {

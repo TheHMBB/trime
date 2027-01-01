@@ -17,7 +17,7 @@ import io.kotest.matchers.shouldBe
  */
 class KeyActionTest :
     BehaviorSpec({
-        val presetKeys = ThemeTestSupport.decodeBuiltinTheme("trime.yaml").presetKeys
+        val presetKeys = ThemeTestSupport.decodeFixtureTheme("trime.yaml").presetKeys
 
         fun plain(token: String) = KeyAction(KeyActionToken.Plain(token), presetKeys)
 

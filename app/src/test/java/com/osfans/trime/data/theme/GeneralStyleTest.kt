@@ -16,14 +16,14 @@ import io.kotest.matchers.shouldBe
 import kotlinx.serialization.SerializationException
 
 /**
- * GeneralStyle decode baseline: field-level values from the built-in trime.yaml
+ * GeneralStyle decode baseline: field-level values from the classic trime.yaml fixture
  * (golden values taken from the file itself), and graceful fallback to defaults
  * for malformed values (empty / wrong types / unknown enums) in incorrect.yaml.
  */
 class GeneralStyleTest :
     BehaviorSpec({
-        Given("the built-in trime.yaml") {
-            val theme = ThemeTestSupport.decodeBuiltinTheme("trime.yaml")
+        Given("the classic trime.yaml fixture") {
+            val theme = ThemeTestSupport.decodeFixtureTheme("trime.yaml")
 
             When("its style section is decoded") {
                 val style = theme.style

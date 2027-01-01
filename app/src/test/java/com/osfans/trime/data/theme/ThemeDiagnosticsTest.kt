@@ -370,7 +370,7 @@ class ThemeDiagnosticsTest :
             }
         }
 
-        Given("the shipped themes") {
+        Given("the shipped theme and the classic fixture") {
             // The settings the shipped themes carry but the runtime never reads.
             val trimeYamlFindings =
                 listOf(
@@ -383,17 +383,17 @@ class ThemeDiagnosticsTest :
             // Anchor containers were inlined, so no unknown top-level keys remain.
             val tongwenfengFindings = emptyList<String>()
 
-            fun lintBuiltin(file: String): List<ThemeDiagnostics.Finding> {
-                val (theme, node) = ThemeTestSupport.themeAndNode("src/main/assets/shared/$file")
+            fun lintTheme(path: String): List<ThemeDiagnostics.Finding> {
+                val (theme, node) = ThemeTestSupport.themeAndNode(path)
                 return ThemeDiagnostics.lint(theme, node, ThemeTestSupport::parseHexColor)
             }
 
             Then("only the documented findings are reported") {
                 listOf(
-                    "trime.yaml" to trimeYamlFindings,
-                    "tongwenfeng.trime.yaml" to tongwenfengFindings,
+                    "src/test/resources/themes/trime.yaml" to trimeYamlFindings,
+                    "src/main/assets/shared/tongwenfeng.trime.yaml" to tongwenfengFindings,
                 ).forEach { (file, expected) ->
-                    val findings = lintBuiltin(file)
+                    val findings = lintTheme(file)
                     // Send values are platform key names: a device resolves them,
                     // the JVM cannot, so they are summarised instead of listed.
                     val sends = findings.filter { it.code == Code.UNRESOLVABLE_PRESET_SEND }

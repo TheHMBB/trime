@@ -18,7 +18,7 @@ import io.kotest.matchers.shouldNotBe
  */
 class ThemeScopeTest :
     BehaviorSpec({
-        val theme = ThemeTestSupport.decodeBuiltinTheme("trime.yaml")
+        val theme = ThemeTestSupport.decodeFixtureTheme("trime.yaml")
 
         fun scope() = ThemeScope(theme, ThemeTestSupport::parseHexColor)
 

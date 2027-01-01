@@ -153,8 +153,8 @@ class ThemeGoldenTest :
             }
         }
 
-        Given("the built-in trime.yaml (with its three __include entries expanded)") {
-            val theme = ThemeTestSupport.decodeBuiltinTheme("trime.yaml")
+        Given("the classic trime.yaml fixture (with its three __include entries expanded)") {
+            val theme = ThemeTestSupport.decodeFixtureTheme("trime.yaml")
 
             When("the whole file is decoded") {
                 Then("color schemes and preset keys are decoded") {

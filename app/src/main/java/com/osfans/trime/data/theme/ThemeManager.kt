@@ -17,6 +17,9 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 object ThemeManager {
+    /** The sole built-in theme; also the out-of-the-box selection. */
+    const val DEFAULT_THEME_ID = "tongwenfeng.trime"
+
     fun interface OnThemeChangeListener {
         fun onThemeChange(theme: Theme)
     }
@@ -87,11 +90,15 @@ object ThemeManager {
             is ThemeLoader.ThemeLoadResult.Failure -> Timber.w(result.error)
         }
 
-        if (id != "trime") {
-            when (val result = ThemeLoader.loadTheme("trime")) {
+        // The classic built-in theme (trime) was removed; a selection
+        // pointing at it (or any unavailable theme) falls back to the
+        // sole built-in theme. A user-supplied trime.yaml still loads
+        // above, since user data is read first.
+        if (id != DEFAULT_THEME_ID) {
+            when (val result = ThemeLoader.loadTheme(DEFAULT_THEME_ID)) {
                 is ThemeLoader.ThemeLoadResult.Success -> {
-                    Timber.w("Theme '$id' is unavailable, fallback to default theme 'trime'")
-                    return ResolvedTheme("trime", result.theme, result.findings)
+                    Timber.w("Theme '$id' is unavailable, fallback to default theme '$DEFAULT_THEME_ID'")
+                    return ResolvedTheme(DEFAULT_THEME_ID, result.theme, result.findings)
                 }
 
                 is ThemeLoader.ThemeLoadResult.Failure -> Timber.w(result.error)

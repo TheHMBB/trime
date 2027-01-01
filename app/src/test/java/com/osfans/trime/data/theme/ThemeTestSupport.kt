@@ -40,6 +40,13 @@ object ThemeTestSupport {
     fun decodeBuiltinTheme(fileName: String): Theme = decodeThemeFile("src/main/assets/shared/$fileName")
 
     /**
+     * Decodes a test-fixture theme (app/src/test/resources/themes/). The
+     * classic trime.yaml lives there since the built-in copy was removed;
+     * it still covers librime DSL expansion for user-supplied themes.
+     */
+    fun decodeFixtureTheme(fileName: String): Theme = decodeThemeFile("src/test/resources/themes/$fileName")
+
+    /**
      * Expands the librime DSL subset in [node] and decodes the result, without
      * touching files: the source-file lookup is replaced by [loadResource].
      */
