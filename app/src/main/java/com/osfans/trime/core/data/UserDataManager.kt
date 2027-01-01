@@ -107,9 +107,11 @@ object UserDataManager {
 
     fun useExternalSync(): Boolean = dataStorageMode == DataStorageMode.EXTERNAL_SYNC
 
-    fun hasExternalAccess(): Boolean = StorageAccess.persistedPermissions().any {
-        it.uri == externalRimeDir && it.read && it.write
-    }
+    fun hasExternalAccess(): Boolean = runCatching {
+        StorageAccess.persistedPermissions().any {
+            it.uri == externalRimeDir && it.read && it.write
+        }
+    }.getOrDefault(false)
 
     fun isStorageAvailable(): Boolean = isDirectBootMode || !useExternalSync() || hasExternalAccess()
 
@@ -122,7 +124,7 @@ object UserDataManager {
 
     fun isStorageChoiceDone(): Boolean = when (dataStorageMode) {
         DataStorageMode.APP_STORAGE -> true
-        DataStorageMode.EXTERNAL_SYNC -> externalRimeTreeUri.isNotEmpty()
+        DataStorageMode.EXTERNAL_SYNC -> externalRimeTreeUri.isNotEmpty() && hasExternalAccess()
     }
 
     /**
