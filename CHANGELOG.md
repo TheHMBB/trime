@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.3.14-bai4-beta2] - 2027-01-01
+
+### 🚀 Features
+
+- *(keyboard)* Add opt-in force word segmentation setting (off by default): the delimiter key locks the highlighted word so later input cannot re-optimise it
+- *(theme)* Remove the built-in classic theme; Tongwenfeng is now the sole built-in theme, and selections pointing at the removed theme fall back to it
+
+### 🐛 Bug Fixes
+
+- *(deploy)* Retry a failed deployment after re-syncing and log per-file sync failures
+- *(keyboard)* Show the delimiter in the nine-key preedit and keep it out of the Enter commit
+
 ## [3.3.13] - 2026-11-01
 
 ### 🚀 Features
