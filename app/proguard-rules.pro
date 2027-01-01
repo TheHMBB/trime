@@ -10,17 +10,13 @@
 
 # Keep JNI interface
 -keep class com.osfans.trime.core.* { *; }
-
-# remove kotlin null checks
--assumenosideeffects class kotlin.jvm.internal.Intrinsics {
-    static void checkNotNull(...);
-    static void checkExpressionValueIsNotNull(...);
-    static void checkNotNullExpressionValue(...);
-    static void checkReturnedValueIsNotNull(...);
-    static void checkFieldIsNotNull(...);
-    static void checkParameterIsNotNull(...);
-    static void checkNotNullParameter(...);
+-keepclasseswithmembernames,includedescriptorclasses class * {
+    native <methods>;
 }
+
+# Keep Kotlin generated null checks in release builds: JNI boundaries must
+# not receive nulls that the Kotlin signatures promise are non-null.
+# (Do not strip kotlin.jvm.internal.Intrinsics checks.)
 
 # Uncomment this to preserve the line number information for
 # debugging stack traces.

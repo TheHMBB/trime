@@ -5,9 +5,11 @@
 
 package com.osfans.trime.data.userdict
 
+import androidx.annotation.Keep
 import com.osfans.trime.core.data.UserDataManager
 import com.osfans.trime.daemon.RimeDaemon
 import com.osfans.trime.util.appContext
+import com.osfans.trime.util.safeChildFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -67,12 +69,17 @@ object UserDictManager {
     }
 
     fun restoreUserDict(stream: InputStream, snapshotFile: String): Result<Unit> {
-        val tempFile = File(appContext.cacheDir, snapshotFile)
+        val tempFile =
+            try {
+                cacheFile(snapshotFile, "snapshot file name")
+            } catch (e: Exception) {
+                return Result.failure(e)
+            }
         try {
             tempFile.outputStream().use {
                 stream.copyTo(it)
             }
-            val success = restoreUserDict(tempFile.absolutePath)
+            val success = restoreUserDictNative(tempFile.absolutePath)
             return if (success) {
                 Result.success(Unit)
             } else {
@@ -86,12 +93,17 @@ object UserDictManager {
     }
 
     fun importUserDict(stream: InputStream, dictName: String, textFile: String): Result<Int> {
-        val tempFile = File(appContext.cacheDir, textFile)
+        val tempFile =
+            try {
+                cacheFile(textFile, "import file name")
+            } catch (e: Exception) {
+                return Result.failure(e)
+            }
         try {
             tempFile.outputStream().use {
                 stream.copyTo(it)
             }
-            val count = importUserDict(dictName, tempFile.absolutePath)
+            val count = importUserDictNative(dictName, tempFile.absolutePath)
             return if (count >= 0) {
                 Result.success(count)
             } else {
@@ -107,9 +119,14 @@ object UserDictManager {
     }
 
     fun exportUserDict(dest: OutputStream, dictName: String, textFile: String): Result<Int> {
-        val tempFile = File(appContext.cacheDir, textFile)
+        val tempFile =
+            try {
+                cacheFile(textFile, "export file name")
+            } catch (e: Exception) {
+                return Result.failure(e)
+            }
         try {
-            val count = exportUserDict(dictName, tempFile.absolutePath)
+            val count = exportUserDictNative(dictName, tempFile.absolutePath)
             if (count >= 0 && tempFile.exists()) {
                 tempFile.inputStream().use {
                     it.copyTo(dest)
@@ -153,18 +170,31 @@ object UserDictManager {
         }
     }
 
-    @JvmStatic
-    external fun getUserDictList(): Array<String>
+    private fun cacheFile(fileName: String, what: String): File = safeChildFile(appContext.cacheDir, fileName, what)
 
     @JvmStatic
-    external fun backupUserDict(dictName: String): Boolean
+    fun getUserDictList(): Array<String> = getUserDictListNative()
 
     @JvmStatic
-    external fun restoreUserDict(snapshotFile: String): Boolean
+    fun backupUserDict(dictName: String): Boolean = backupUserDictNative(dictName)
 
+    @Keep
     @JvmStatic
-    external fun exportUserDict(dictName: String, textFile: String): Int
+    private external fun getUserDictListNative(): Array<String>
 
+    @Keep
     @JvmStatic
-    external fun importUserDict(dictName: String, textFile: String): Int
+    private external fun backupUserDictNative(dictName: String): Boolean
+
+    @Keep
+    @JvmStatic
+    private external fun restoreUserDictNative(snapshotFile: String): Boolean
+
+    @Keep
+    @JvmStatic
+    private external fun exportUserDictNative(dictName: String, textFile: String): Int
+
+    @Keep
+    @JvmStatic
+    private external fun importUserDictNative(dictName: String, textFile: String): Int
 }
