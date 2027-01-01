@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.3.14-bai4-beta3] - 2027-01-01
+
+### 🚀 Features
+
+- *(keyboard)* Support two-stage big-key layouts: compound text+select actions, whole-segment backspace, editing shortcuts, re-input and literal-symbol function commands, and English-mode layout switching for schemas that opt in
+- *(popup)* Lift the long-press menu above the fingertip, keep it open until release, and select by relative finger movement with no dead zone at the screen edges
+
+### 🐛 Bug Fixes
+
+- *(theme)* Reduce bitmap memory in keyboard rendering (upstream)
+
 ## [3.3.14-bai4-beta2] - 2027-01-01
 
 ### 🚀 Features
