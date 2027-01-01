@@ -38,6 +38,7 @@ object SeedData {
     private val TOP_UP_FILES = listOf(
         "rime_frost_t9.schema.yaml",
         "melt_eng_t9.schema.yaml",
+        "melt_eng_algebra_common.yaml",
         "custom_phrase_t9.txt",
         "english.schema.yaml",
         "english.dict.yaml",
@@ -57,11 +58,21 @@ object SeedData {
         "lua/english_spacer.lua",
     )
 
-    // Emoji tables carry no version field. They refresh only when the
-    // existing copy is byte-identical to a previously bundled table, so
-    // expansions reach existing users without overwriting a table the
-    // user edited themselves.
-    private val PREVIOUS_EMOJI_TABLE_HASHES = mapOf(
+    // Files without a usable version comparison (emoji tables, the Lua
+    // helper, the English algebra rules) refresh only when the existing
+    // copy is byte-identical to a previously bundled one, so updates
+    // reach existing users without overwriting a copy the user edited.
+    private val PREVIOUS_BUNDLED_HASHES = mapOf(
+        // Prefix-capitalization derivations (first 2-10 letters upper)
+        // multiplied melt_eng spellings and slowed first deployment;
+        // dropped, keeping lower/upper/capitalized. Also fixes the
+        // malformed "derive / slash" rule in the common file.
+        "melt_eng_algebra_common.yaml" to setOf(
+            "821e7e80e889f5e51983364d4e81cd96975f236aaf65639b93603c64a1207ee5",
+        ),
+        "melt_eng_t9.schema.yaml" to setOf(
+            "fabbc5846d840751da26507b85c2769c72d86e62267377221ba8bbf70399218b",
+        ),
         // t9_preedit gained delimiter display; refresh only the previous
         // bundled copy so a user-edited helper is never overwritten.
         "lua/t9_preedit.lua" to setOf(
@@ -87,7 +98,7 @@ object SeedData {
         name: String,
         seedText: String,
         existingText: String,
-        previousHashes: Map<String, Set<String>> = PREVIOUS_EMOJI_TABLE_HASHES,
+        previousHashes: Map<String, Set<String>> = PREVIOUS_BUNDLED_HASHES,
     ): Boolean {
         previousHashes[name]?.let { hashes ->
             return seedText != existingText && sha256(existingText) in hashes

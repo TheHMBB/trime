@@ -80,6 +80,25 @@ class SeedDataTest :
                 }
             }
 
+            When("the English algebra files are the previous bundled copies") {
+                Then("they refresh, but user-edited copies are kept") {
+                    // sha256("hello"), standing in for the registered
+                    // hash of the previous bundled content.
+                    val hashes = mapOf(
+                        "melt_eng_algebra_common.yaml" to setOf(
+                            "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                        ),
+                        "melt_eng_t9.schema.yaml" to setOf(
+                            "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+                        ),
+                    )
+                    SeedData.shouldRefresh("melt_eng_algebra_common.yaml", "new", "hello", hashes) shouldBe true
+                    SeedData.shouldRefresh("melt_eng_algebra_common.yaml", "new", "mine", hashes) shouldBe false
+                    SeedData.shouldRefresh("melt_eng_t9.schema.yaml", "new", "hello", hashes) shouldBe true
+                    SeedData.shouldRefresh("melt_eng_t9.schema.yaml", "new", "mine", hashes) shouldBe false
+                }
+            }
+
             When("the Lua helper changed") {
                 Then("it refreshes by content") {
                     SeedData.shouldRefresh(
