@@ -8,11 +8,21 @@ All notable changes to this project will be documented in this file.
 
 - *(keyboard)* Add opt-in force word segmentation setting (off by default): the delimiter key locks the highlighted word so later input cannot re-optimise it
 - *(theme)* Remove the built-in classic theme; Tongwenfeng is now the sole built-in theme, and selections pointing at the removed theme fall back to it
+- *(seed)* Enable Wubi, Pinyin 26-key, Pinyin nine-key and English 26-key schemas by default on first run
 
 ### 🐛 Bug Fixes
 
 - *(deploy)* Retry a failed deployment after re-syncing and log per-file sync failures
 - *(keyboard)* Show the delimiter in the nine-key preedit and keep it out of the Enter commit
+- *(schema)* Wait out the first deployment on the schema list with a loading hint and refresh automatically when it finishes, instead of showing a blank page
+- *(seed)* Skip the repeat seed-archive scan on startup when the bundled top-up files are already current
+- *(seed)* Drop the prefix-capitalisation algebra derivations from the English dictionary, cutting first-deployment time dramatically
+- *(seed)* Fix the slash derivation escaping in the English nine-key schema so the rule actually takes effect
+- *(prefs)* Avoid writing preferences back from getters on read errors (upstream)
+- *(storage)* Require valid external storage access for sync mode instead of trusting a stale selection (upstream)
+- *(ime)* Detect enabled and selected input method reliably via the enabled list and secure settings (upstream)
+- *(composition)* Decouple the preedit overlay from the floating keyboard so its touch layer stays in sync (upstream)
+- *(jni)* Harden native JNI boundaries and lifecycle, including config-handle double-release and path-traversal guards (upstream)
 
 ## [3.3.13] - 2026-11-01
 
