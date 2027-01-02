@@ -73,6 +73,9 @@ class RimeConfig private constructor(
 
     fun setBool(key: String, value: Boolean) = handle.withPeer { setRimeConfigBool(it, key, value) }
 
+    /** Writes pending changes to the config file; [setBool] alone only marks it modified. */
+    fun save(): Boolean = handle.withPeer { saveRimeConfig(it) }
+
     override fun close() = handle.close()
 
     companion object {
@@ -108,6 +111,9 @@ class RimeConfig private constructor(
 
         @JvmStatic
         private external fun setRimeConfigBool(peer: Long, key: String, value: Boolean)
+
+        @JvmStatic
+        private external fun saveRimeConfig(peer: Long): Boolean
 
         @JvmStatic
         private external fun closeRimeConfig(peer: Long)

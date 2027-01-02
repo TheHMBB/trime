@@ -14,6 +14,7 @@ All notable changes to this project will be documented in this file.
 - *(keyboard)* Virtual edit keys (big-key long-press select-all/copy/cut/paste, theme Control+c presets) no longer depend on the physical-keyboard Ctrl hook preferences, which are off by default and made copy silently do nothing; Ctrl+Shift+Z now redoes instead of undoing
 - *(clipboard)* The search box now behaves like a real input field: blinking cursor, select-all highlight and composing underline, and the edit keys act on the query instead of the host editor — backspace swipe up clears the whole query, swipe down undoes and restores it, and copy/cut/paste, cursor keys and word jumps work in the search box
 - *(keyboard)* A lock keyboard remembered under one schema no longer pulls the user back after switching schemas: visiting the big-key pinyin layout and then switching to Wubi (or 26-key, nine-key, English) kept landing back on the big-key layout on focus changes and returns from secondary pages
+- *(keyboard)* Toolbar and theme toggle keys (full/half shape, punctuation, simplification, charset) now persist saved options to user.yaml like the switches page already did, so a full-shape choice made with the toolbar moon button survives redeploy instead of reverting
 
 ## [3.3.14-bai4-beta4] - 2027-01-02
 

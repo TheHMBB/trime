@@ -18,7 +18,6 @@ import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import com.osfans.trime.R
 import com.osfans.trime.core.RimeApi
-import com.osfans.trime.core.RimeConfig
 import com.osfans.trime.core.RimeMessage
 import com.osfans.trime.core.SchemaItem
 import com.osfans.trime.daemon.RimeConnection
@@ -167,25 +166,6 @@ class SwitchOptionPage(di: DI) :
         }
     }
 
-    private val saveOptions by lazy {
-        RimeConfig.openConfig("default").use {
-            it.getList("switcher/save_options", RimeConfig::getString).toSet()
-        }
-    }
-
-    private val sharedInputState by AppPrefs.defaultInstance().general.sharedInputState
-
-    private suspend fun RimeApi.applyOption(option: String, value: Boolean) {
-        setRuntimeOption(option, value)
-        // librime restores `var/option/*` into every new session, so writing it
-        // would hand this app's choice to every other app.
-        if (!sharedInputState.isPerApp() && option in saveOptions) {
-            RimeConfig.openUserConfig("user").use {
-                it.setBool("var/option/$option", value)
-            }
-        }
-    }
-
     private fun showDialog(builder: suspend (RimeApi) -> Dialog) {
         rime.launchOnReady { api ->
             service.lifecycleScope.launch {
@@ -251,7 +231,7 @@ class SwitchOptionPage(di: DI) :
                         if (options.isEmpty()) {
                             rime.launchOnReady {
                                 val oldValue = it.getRuntimeOption(entry.switch.name)
-                                it.applyOption(entry.switch.name, !oldValue)
+                                it.applySavedOption(entry.switch.name, !oldValue)
                             }
                         } else {
                             val popup = PopupMenu(context, view)
@@ -261,7 +241,7 @@ class SwitchOptionPage(di: DI) :
                                     setOnMenuItemClickListener {
                                         rime.launchOnReady {
                                             options.forEachIndexed { j, option ->
-                                                it.applyOption(option, i == j)
+                                                it.applySavedOption(option, i == j)
                                             }
                                         }
                                         true

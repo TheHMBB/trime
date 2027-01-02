@@ -1,3 +1,4 @@
+#include <rime/config/config_component.h>
 #include <rime_api.h>
 
 #include <string>
@@ -164,6 +165,19 @@ Java_com_osfans_trime_core_RimeConfig_getRimeConfigMapItemPath(
   }
   return stringVectorToJStringArray(env, paths);
   TRIME_JNI_CATCH_RETURN(env, nullptr)
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_osfans_trime_core_RimeConfig_saveRimeConfig(JNIEnv* env,
+                                                     jclass /* thiz */,
+                                                     jlong peer) {
+  TRIME_JNI_TRY
+  // The C API has no config_save: SetBool only marks the config modified,
+  // and config_close deletes it without writing, so persist explicitly.
+  auto* config = reinterpret_cast<RimeConfig*>(peer);
+  auto* c = reinterpret_cast<rime::Config*>(config->ptr);
+  return c && c->Save() ? JNI_TRUE : JNI_FALSE;
+  TRIME_JNI_CATCH_RETURN(env, JNI_FALSE)
 }
 
 extern "C" JNIEXPORT void JNICALL

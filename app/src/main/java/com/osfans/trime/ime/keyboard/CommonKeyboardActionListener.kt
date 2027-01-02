@@ -29,6 +29,7 @@ import com.osfans.trime.ime.feedback.InputFeedbackManager
 import com.osfans.trime.ime.keyboard.KeyboardPage
 import com.osfans.trime.ime.page.InputNavigator
 import com.osfans.trime.ime.page.InputRoute
+import com.osfans.trime.ime.switches.applySavedOption
 import com.osfans.trime.ime.symbol.LiquidPage
 import com.osfans.trime.ui.main.settings.ColorPickerDialog
 import com.osfans.trime.ui.main.settings.SoundEffectPickerDialog
@@ -184,7 +185,7 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                     service.lifecycleScope.launch {
                         val isEnabled = api.getRuntimeOption(option)
                         val isComposing = api.statusCached.isComposing
-                        api.setRuntimeOption(option, !isEnabled)
+                        api.applySavedOption(option, !isEnabled)
                         // Big-key schema: En mode is the plain 26-key letter
                         // layout (the two-stage pages cannot type arbitrary
                         // letters); back to Chinese returns to the initial
