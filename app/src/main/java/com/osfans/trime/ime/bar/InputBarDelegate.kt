@@ -128,8 +128,13 @@ class InputBarDelegate(override val di: DI) :
     private fun evalAlwaysUiState() {
         val newState =
             when {
+                com.osfans.trime.ime.clipboard.ClipboardSearchSession.active ->
+                    AlwaysUi.State.Search
+
                 isClipboardFresh -> AlwaysUi.State.Clipboard
+
                 isInlineSuggestionPresent -> AlwaysUi.State.InlineSuggestion
+
                 else -> AlwaysUi.State.Toolbar
             }
         if (newState == alwaysUi.currentState) return
@@ -182,6 +187,15 @@ class InputBarDelegate(override val di: DI) :
             }
             clipboardUi.dismiss.setOnClickListener {
                 dismissClipboardSuggestion()
+            }
+            searchUi.cancelButton.setOnClickListener {
+                com.osfans.trime.ime.clipboard.ClipboardSearchSession.cancel()
+            }
+            searchUi.clearButton.setOnClickListener {
+                com.osfans.trime.ime.clipboard.ClipboardSearchSession.clear()
+            }
+            searchUi.doneButton.setOnClickListener {
+                com.osfans.trime.ime.clipboard.ClipboardSearchSession.finish()
             }
         }
     }
@@ -261,6 +275,13 @@ class InputBarDelegate(override val di: DI) :
 
             evalAlwaysUiState()
             ClipboardHelper.addOnUpdateListener(onClipboardUpdateListener)
+            com.osfans.trime.ime.clipboard.ClipboardSearchSession.onChanged = {
+                service.lifecycleScope.launch {
+                    alwaysUi.searchUi.queryLabel.text =
+                        com.osfans.trime.ime.clipboard.ClipboardSearchSession.displayText
+                    evalAlwaysUiState()
+                }
+            }
             syncToolbarOptionStates()
         }
     }

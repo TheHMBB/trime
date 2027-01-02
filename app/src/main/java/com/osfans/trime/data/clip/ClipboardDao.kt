@@ -58,6 +58,16 @@ interface ClipboardDao {
     @Query("SELECT * FROM ${ClipboardEntity.TABLE_NAME} ORDER BY pinned DESC, timestamp DESC")
     fun all(): PagingSource<Int, ClipboardEntity>
 
+    // Sensitive entries stay searchable: masking guards against shoulder
+    // surfing, not against the owner looking up their own clips. Image
+    // rows store a Uri, never match text.
+    @Query(
+        "SELECT * FROM ${ClipboardEntity.TABLE_NAME} " +
+            "WHERE text LIKE :pattern ESCAPE '\\' AND type NOT LIKE 'image/%' " +
+            "ORDER BY pinned DESC, timestamp DESC",
+    )
+    fun search(pattern: String): PagingSource<Int, ClipboardEntity>
+
     @Query("SELECT * FROM ${ClipboardEntity.TABLE_NAME} WHERE id=:id LIMIT 1")
     suspend fun get(id: Int): ClipboardEntity?
 

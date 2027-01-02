@@ -39,6 +39,7 @@ class AlwaysUi(
         Toolbar,
         Clipboard,
         InlineSuggestion,
+        Search,
     }
 
     var currentState = State.Toolbar
@@ -70,6 +71,8 @@ class AlwaysUi(
 
     val inlineSuggestionsUi = InlineSuggestionsUi(ctx)
 
+    val searchUi = ClipboardSearchUi(ctx, scope)
+
     val hideKeyboardButton = ToolButton(ctx, R.drawable.ic_baseline_arrow_drop_down_24, scope)
 
     val floatingToggleButton = ToolButton(ctx, R.drawable.ic_baseline_picture_in_picture_alt_24, scope)
@@ -90,6 +93,7 @@ class AlwaysUi(
             add(buttonsUi.root, lParams(matchParent, matchParent))
             add(clipboardUi.root, lParams(matchParent, matchParent))
             add(inlineSuggestionsUi.root, lParams(matchParent, matchParent))
+            add(searchUi.root, lParams(matchParent, matchParent))
         }
 
     override val root: ConstraintLayout = constraintLayout {
@@ -157,6 +161,7 @@ class AlwaysUi(
         floatingToggleButton.refreshColors()
         buttonsUi.refreshColors()
         clipboardUi.refreshColors()
+        searchUi.refreshColors()
     }
 
     /**

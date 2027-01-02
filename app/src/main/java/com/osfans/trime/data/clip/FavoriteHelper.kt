@@ -34,6 +34,8 @@ object FavoriteHelper : CoroutineScope by CoroutineScope(SupervisorJob() + Dispa
 
     fun allEntities() = dao.all()
 
+    fun searchEntities(query: String) = dao.search(likePattern(query))
+
     suspend fun delete(id: Int) {
         val entity = dao.get(id)
         dao.delete(id)

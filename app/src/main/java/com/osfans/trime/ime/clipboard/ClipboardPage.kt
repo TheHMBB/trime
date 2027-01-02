@@ -27,7 +27,10 @@ import com.osfans.trime.ime.page.InputPage
 import com.osfans.trime.ime.page.InputRoute
 import com.osfans.trime.ui.main.ClipEditActivity
 import com.osfans.trime.util.AppUtils
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.kodein.di.DI
@@ -51,11 +54,30 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
     private val clipboardReturnAfterPaste by prefs.clipboardReturnAfterPaste
     private val clipboardMaskSensitive by prefs.clipboardMaskSensitive
 
-    private val clipboardEntitiesPager by lazy {
-        Pager(PagingConfig(pageSize = 16)) { ClipboardHelper.allEntities() }
+    // Per-tab search filter; empty means unfiltered. Each tab keeps its own.
+    private val clipboardQuery = MutableStateFlow("")
+    private val favoriteQuery = MutableStateFlow("")
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun clipboardPagerFlow() = clipboardQuery.flatMapLatest { query ->
+        Pager(PagingConfig(pageSize = 16)) {
+            if (query.isEmpty()) {
+                ClipboardHelper.allEntities()
+            } else {
+                ClipboardHelper.searchEntities(query)
+            }
+        }.flow
     }
-    private val favoriteEntitiesPager by lazy {
-        Pager(PagingConfig(pageSize = 16)) { FavoriteHelper.allEntities() }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun favoritePagerFlow() = favoriteQuery.flatMapLatest { query ->
+        Pager(PagingConfig(pageSize = 16)) {
+            if (query.isEmpty()) {
+                FavoriteHelper.allEntities()
+            } else {
+                FavoriteHelper.searchEntities(query)
+            }
+        }.flow
     }
     private var clipboardEntitiesSubmitJob: Job? = null
     private var favoriteEntitiesSubmitJob: Job? = null
@@ -177,6 +199,18 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
                     else -> promptDeleteAll { FavoriteHelper.deleteAll() }
                 }
             }
+            searchButton.setOnClickListener {
+                ClipboardSearchSession.start(viewPager.currentItem)
+                navigator.open(InputRoute.Keyboard)
+            }
+            filterLabel.setOnClickListener {
+                if (viewPager.currentItem == 0) {
+                    clipboardQuery.value = ""
+                } else {
+                    favoriteQuery.value = ""
+                }
+                syncFilterTitle()
+            }
             selectButton.setOnClickListener { currentAdapter().setSelecting(true) }
             cancelSelectButton.setOnClickListener { currentAdapter().setSelecting(false) }
             selectAllButton.setOnClickListener {
@@ -211,11 +245,19 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
                     clipboardEntitiesAdapter.setSelecting(false)
                     favoriteEntitiesAdapter.setSelecting(false)
                     syncSelectionTitle()
+                    syncFilterTitle()
                 }
             },
         )
         clipboardEntitiesAdapter.onSelectionChanged = { syncSelectionTitle() }
         favoriteEntitiesAdapter.onSelectionChanged = { syncSelectionTitle() }
+        ClipboardSearchSession.onFinish = { tab, query ->
+            if (tab == 0) clipboardQuery.value = query else favoriteQuery.value = query
+            navigator.open(InputRoute.Clipboard(tab))
+        }
+        ClipboardSearchSession.onCancel = { tab ->
+            navigator.open(InputRoute.Clipboard(tab))
+        }
     }
 
     private fun pasteItem(item: ClipboardItem) {
@@ -279,6 +321,15 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
         favoriteEntitiesAdapter
     }
 
+    private fun syncFilterTitle() {
+        val query = if (clipboardLayout.viewPager.currentItem == 0) {
+            clipboardQuery.value
+        } else {
+            favoriteQuery.value
+        }
+        clipboardLayout.titleUi.setFilter(query)
+    }
+
     private fun syncSelectionTitle() {
         val adapter = currentAdapter()
         clipboardLayout.titleUi.setSelecting(adapter.selecting, adapter.selectedIds.size)
@@ -332,15 +383,16 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
             everShown = true
             clipboardLayout.viewPager.setCurrentItem(initialTab, false)
         }
+        syncFilterTitle()
         clipboardEntitiesSubmitJob = service.lifecycleScope.launch {
-            clipboardEntitiesPager.flow
+            clipboardPagerFlow()
                 .map { pagingData -> pagingData.map { it.toClipboardItem() } }
                 .collect {
                     clipboardEntitiesAdapter.submitData(it)
                 }
         }
         favoriteEntitiesSubmitJob = service.lifecycleScope.launch {
-            favoriteEntitiesPager.flow
+            favoritePagerFlow()
                 .map { pagingData -> pagingData.map { it.toClipboardItem() } }
                 .collect {
                     favoriteEntitiesAdapter.submitData(it)

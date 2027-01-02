@@ -30,6 +30,7 @@ class ClipboardTitleUi(override val ctx: Context, private val scope: ThemeScope)
 
     val tabLayout = InputTabLayout(ctx)
 
+    val searchButton = ToolButton(ctx, R.drawable.ic_baseline_search_24, scope)
     val selectButton = ToolButton(ctx, R.drawable.ic_baseline_check_circle_24, scope)
     val deleteAllButton = ToolButton(ctx, R.drawable.ic_baseline_delete_sweep_24, scope)
 
@@ -42,6 +43,16 @@ class ClipboardTitleUi(override val ctx: Context, private val scope: ThemeScope)
     }
     val selectAllButton = ToolButton(ctx, R.drawable.ic_baseline_select_all_24, scope)
     val deleteSelectedButton = ToolButton(ctx, R.drawable.ic_baseline_delete_24, scope)
+
+    // Active search filter for the current tab; tap clears it.
+    val filterLabel = textView {
+        visibility = View.GONE
+        isSingleLine = true
+        ellipsize = android.text.TextUtils.TruncateAt.END
+        textSize = theme.style.candidateTextSize
+        typeface = theme.fonts.candidate
+        setTextColor(scope.colors.keyTextColor)
+    }
 
     private val size = theme.style.run { candidateViewHeight + commentHeight }
 
@@ -65,6 +76,22 @@ class ClipboardTitleUi(override val ctx: Context, private val scope: ThemeScope)
             lParams(dp(size), dp(size)) {
                 centerVertically()
                 before(deleteAllButton)
+            },
+        )
+        add(
+            searchButton,
+            lParams(dp(size), dp(size)) {
+                centerVertically()
+                before(selectButton)
+            },
+        )
+        add(
+            filterLabel,
+            lParams(wrapContent, wrapContent) {
+                centerVertically()
+                after(tabLayout, dp(8))
+                before(searchButton)
+                constrainedWidth = true
             },
         )
         add(
@@ -98,6 +125,7 @@ class ClipboardTitleUi(override val ctx: Context, private val scope: ThemeScope)
     }
 
     init {
+        searchButton.contentDescription = ctx.getString(R.string.clipboard_search)
         selectButton.contentDescription = ctx.getString(R.string.clipboard_multi_select)
         deleteAllButton.contentDescription = ctx.getString(R.string.delete_all)
         cancelSelectButton.contentDescription = ctx.getString(R.string.cancel)
@@ -108,6 +136,7 @@ class ClipboardTitleUi(override val ctx: Context, private val scope: ThemeScope)
 
     fun setSelecting(selecting: Boolean, count: Int) {
         tabLayout.visibility = if (selecting) View.GONE else View.VISIBLE
+        searchButton.visibility = if (selecting) View.GONE else View.VISIBLE
         selectButton.visibility = if (selecting) View.GONE else View.VISIBLE
         deleteAllButton.visibility = if (selecting) View.GONE else View.VISIBLE
         cancelSelectButton.visibility = if (selecting) View.VISIBLE else View.GONE
@@ -120,7 +149,17 @@ class ClipboardTitleUi(override val ctx: Context, private val scope: ThemeScope)
         }
     }
 
+    fun setFilter(query: String) {
+        filterLabel.visibility = if (query.isEmpty()) View.GONE else View.VISIBLE
+        if (query.isNotEmpty()) {
+            filterLabel.text = ctx.getString(R.string.clipboard_search_filter, query)
+            filterLabel.setTextColor(scope.colors.keyTextColor)
+        }
+    }
+
     fun refreshColors() {
+        filterLabel.setTextColor(scope.colors.keyTextColor)
+        searchButton.refreshColors()
         selectButton.refreshColors()
         deleteAllButton.refreshColors()
         cancelSelectButton.refreshColors()

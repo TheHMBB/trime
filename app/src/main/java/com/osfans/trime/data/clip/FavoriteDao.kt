@@ -46,6 +46,13 @@ interface FavoriteDao {
     @Query("SELECT * FROM ${FavoriteEntity.TABLE_NAME} ORDER BY timestamp DESC")
     fun all(): PagingSource<Int, FavoriteEntity>
 
+    @Query(
+        "SELECT * FROM ${FavoriteEntity.TABLE_NAME} " +
+            "WHERE text LIKE :pattern ESCAPE '\\' AND type NOT LIKE 'image/%' " +
+            "ORDER BY timestamp DESC",
+    )
+    fun search(pattern: String): PagingSource<Int, FavoriteEntity>
+
     @Query("SELECT * FROM ${FavoriteEntity.TABLE_NAME} WHERE id=:id LIMIT 1")
     suspend fun get(id: Int): FavoriteEntity?
 

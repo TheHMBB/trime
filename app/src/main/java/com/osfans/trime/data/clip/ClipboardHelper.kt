@@ -157,6 +157,8 @@ object ClipboardHelper :
 
     fun allEntities() = dao.all()
 
+    fun searchEntities(query: String) = dao.search(likePattern(query))
+
     suspend fun pin(id: Int) = dao.updatePinned(id, true)
 
     suspend fun unpin(id: Int) = dao.updatePinned(id, false)

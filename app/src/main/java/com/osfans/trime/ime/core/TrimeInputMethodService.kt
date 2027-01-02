@@ -49,6 +49,7 @@ import com.osfans.trime.data.prefs.PreferenceDelegateProvider
 import com.osfans.trime.data.theme.ColorManager
 import com.osfans.trime.data.theme.ThemeManager
 import com.osfans.trime.data.theme.ThemeScope
+import com.osfans.trime.ime.clipboard.ClipboardSearchSession
 import com.osfans.trime.ime.composition.CandidatesView
 import com.osfans.trime.ime.feedback.InputFeedbackManager
 import com.osfans.trime.receiver.RimeIntentReceiver
@@ -301,6 +302,10 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
                     if (it.isVirtual) {
                         when (it.value.value) {
                             RimeKeyMapping.RimeKey_Return -> {
+                                if (ClipboardSearchSession.active) {
+                                    ClipboardSearchSession.finish()
+                                    return@msg
+                                }
                                 val modifiers = it.modifiers
                                 if (modifiers.shift || modifiers.ctrl || modifiers.alt || modifiers.meta) {
                                     sendDownUpKeyEvent(
@@ -319,6 +324,12 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
 
                             else -> {
                                 val keyCode = it.value.keyCode
+                                if (ClipboardSearchSession.active &&
+                                    keyCode == KeyEvent.KEYCODE_DEL
+                                ) {
+                                    ClipboardSearchSession.backspace()
+                                    return@msg
+                                }
                                 val metaState =
                                     it.modifiers.metaState or meta(
                                         alt = it.modifiers.alt,
@@ -825,6 +836,12 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     }
 
     fun commitText(text: String) {
+        // A clipboard search captures typing instead of the host editor.
+        if (ClipboardSearchSession.active) {
+            ClipboardSearchSession.append(text)
+            composingText = ""
+            return
+        }
         val ic = currentInputConnection ?: return
 
         // when composing text equals commit content, finish composing text as-is
@@ -1191,6 +1208,11 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
 
     /** Returns false when there is no editor to write to, so a caller can retry later. */
     internal fun updateComposingText(text: String): Boolean {
+        if (ClipboardSearchSession.active) {
+            ClipboardSearchSession.setComposing(text)
+            composingText = text
+            return true
+        }
         val ic = currentInputConnection ?: return false
         ic.beginBatchEdit()
         if (composingText.isNotEmpty() || text.isNotEmpty()) {
