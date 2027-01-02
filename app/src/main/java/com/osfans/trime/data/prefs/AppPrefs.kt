@@ -151,6 +151,7 @@ class AppPrefs(
         companion object {
             const val LANDSCAPE_MODE = "keyboard_landscape_mode"
             const val SPLIT_SPACE_PERCENT = "keyboard_split_space"
+            const val KEYBOARD_HEIGHT_SCALE = "keyboard_height_scale"
 
             const val USE_SOFT_CURSOR = "use_soft_cursor"
             const val HIDE_INPUT_BAR = "hide_input_bar"
@@ -206,6 +207,17 @@ class AppPrefs(
             0,
             200,
             "%",
+        )
+
+        /** Docked keyboard height as a percentage of the theme height. */
+        val keyboardHeightScale = int(
+            R.string.keyboard_height,
+            KEYBOARD_HEIGHT_SCALE,
+            100,
+            80,
+            130,
+            "%",
+            5,
         )
 
         val useSoftCursor = switch(R.string.use_soft_cursor, USE_SOFT_CURSOR, true)

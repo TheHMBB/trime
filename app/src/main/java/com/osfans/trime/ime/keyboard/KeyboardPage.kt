@@ -11,11 +11,14 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
+import androidx.annotation.Keep
 import androidx.core.content.ContextCompat
 import com.osfans.trime.R
 import com.osfans.trime.core.RimeMessage
 import com.osfans.trime.core.SchemaItem
 import com.osfans.trime.daemon.RimeConnection
+import com.osfans.trime.data.prefs.AppPrefs
+import com.osfans.trime.data.prefs.PreferenceDelegate
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.model.TextKeyboard
 import com.osfans.trime.ime.broadcast.EnterKeyDisplayDelegate
@@ -158,6 +161,17 @@ class KeyboardPage(di: DI) :
      * width is recorded but the rebuild is left to the caller's final refresh.
      */
     private var layoutRefreshSuspended = false
+
+    /** Rebuilds the keyboard when the user drags the height slider, for live preview. */
+    @Keep
+    private val heightScaleListener = PreferenceDelegate.OnChangeListener<Int> { _, _ ->
+        if (::keyboardView.isInitialized) keyboardView.post { refreshKeyboards() }
+    }
+
+    init {
+        AppPrefs.defaultInstance().keyboard.keyboardHeightScale
+            .registerOnChangeListener(heightScaleListener)
+    }
 
     private val onKeyboardViewLayoutChangeListener =
         View.OnLayoutChangeListener { v, left, _, right, _, _, _, _, _ ->

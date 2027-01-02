@@ -380,7 +380,7 @@ class KeyView(
 
     private fun drawLabel(canvas: Canvas, label: String) {
         val textColor = key.getTextColor()
-        val textSize = sp(key.keyTextSize.takeIf { it > 0 } ?: if (label.length > 1 && !label.isIconFont) keyboardView.keyLongTextSize else keyboardView.keyTextSize)
+        val textSize = sp((key.keyTextSize.takeIf { it > 0 } ?: if (label.length > 1 && !label.isIconFont) keyboardView.keyLongTextSize else keyboardView.keyTextSize) * keyboard.textScale)
 
         if (label.isIconFont) {
             drawIcon(canvas, label, textSize.toInt(), textColor, key.keyTextOffsetX, key.keyTextOffsetY)
@@ -390,6 +390,15 @@ class KeyView(
                 this.textSize = textSize
                 typeface = theme.fonts.key
                 clearShadowLayer()
+            }
+            // Docked height scaling grows text without widening keys, so a
+            // long label can overflow sideways. Shrink it back just enough
+            // to fit, but never below its unscaled size.
+            val availableWidth = (width - paddingLeft - paddingRight).toFloat()
+            val measuredWidth = textPaint.measureText(label)
+            if (measuredWidth > availableWidth && availableWidth > 0) {
+                val fitted = textSize * availableWidth / measuredWidth
+                textPaint.textSize = fitted.coerceAtLeast(textSize / keyboard.textScale)
             }
 
             val centerX = (width - paddingLeft - paddingRight) / 2f + paddingLeft
@@ -454,7 +463,7 @@ class KeyView(
         if (!isTop && keyboardView.hideKeyHint) return
 
         val textColor = key.getSymbolColor()
-        val textSize = sp(key.symbolTextSize.takeIf { it > 0f } ?: keyboardView.symbolTextSize)
+        val textSize = sp((key.symbolTextSize.takeIf { it > 0f } ?: keyboardView.symbolTextSize) * keyboard.textScale)
         val offsetX = if (isTop) key.keySymbolOffsetX else key.keyHintOffsetX
         val offsetY = if (isTop) key.keySymbolOffsetY else key.keyHintOffsetY
 

@@ -100,6 +100,8 @@ class Keyboard(
     /** Key area height before the floating scale is applied. */
     val unscaledKeyboardHeight: Int get() = resolvedKeyboardHeight
 
+    private val heightScalePercent: Int by AppPrefs.defaultInstance().keyboard.keyboardHeightScale
+
     val keyboardHeight: Int =
         if (floating) {
             FloatingKeyboardGeometry.floatingKeyHeight(
@@ -107,8 +109,16 @@ class Keyboard(
                 scalePercent = floatingScalePercent,
             )
         } else {
-            resolvedKeyboardHeight
+            (resolvedKeyboardHeight * heightScalePercent / 100).coerceAtLeast(1)
         }
+
+    /**
+     * Key-face text scale, following the keyboard's own scale so labels keep
+     * their designed proportion to the keys: the height percentage when
+     * docked, the card scale when floating.
+     */
+    val textScale: Float =
+        (if (floating) floatingScalePercent else heightScalePercent) / 100f
 
     private val expandKeypressArea: Boolean by AppPrefs.defaultInstance().keyboard.expandKeypressArea
 

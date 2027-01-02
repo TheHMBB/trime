@@ -5,9 +5,15 @@
 
 package com.osfans.trime.ime.switches
 
+import android.app.AlertDialog
 import android.app.Dialog
+import android.view.Gravity
 import android.view.View
+import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.PopupMenu
+import android.widget.SeekBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import com.osfans.trime.R
@@ -25,6 +31,7 @@ import com.osfans.trime.ime.broadcast.InputBroadcastReceiver
 import com.osfans.trime.ime.core.TrimeInputMethodService
 import com.osfans.trime.ime.dialog.EnabledSchemaPickerDialog
 import com.osfans.trime.ime.page.InputBarSpec
+import com.osfans.trime.ime.page.InputNavigator
 import com.osfans.trime.ime.page.InputPage
 import com.osfans.trime.ime.page.InputRoute
 import com.osfans.trime.ui.main.settings.ColorPickerDialog
@@ -47,6 +54,7 @@ class SwitchOptionPage(di: DI) :
     private val service: TrimeInputMethodService by instance()
     private val rime: RimeConnection by instance()
     private val scope: ThemeScope by instance()
+    private val navigator: InputNavigator by instance()
     private val theme: Theme get() = scope.theme
 
     override val route: InputRoute
@@ -75,6 +83,11 @@ class SwitchOptionPage(di: DI) :
                 SwitchOptionEntry.Static.Type.UpdateConfig,
             ),
             SwitchOptionEntry.Static(
+                context.getString(R.string.keyboard_height),
+                R.drawable.ic_baseline_expand_more_24,
+                SwitchOptionEntry.Static.Type.KeyboardHeight,
+            ),
+            SwitchOptionEntry.Static(
                 context.getString(R.string.virtual_keyboard),
                 R.drawable.ic_baseline_keyboard_24,
                 SwitchOptionEntry.Static.Type.Keyboard,
@@ -83,6 +96,76 @@ class SwitchOptionPage(di: DI) :
     }
 
     var popupMenu: PopupMenu? = null
+
+    /**
+     * Height slider with live preview: returns to the keyboard first so the
+     * user watches it grow/shrink while dragging. The value is written on
+     * every step (the keyboard page rebuilds on the preference change);
+     * cancelling restores the value from before the dialog opened.
+     */
+    private fun showKeyboardHeightDialog() {
+        val pref = AppPrefs.defaultInstance().keyboard.keyboardHeightScale
+        val original = pref.getValue()
+        val valueLabel = TextView(context).apply {
+            gravity = Gravity.CENTER
+            textSize = 18f
+        }
+        val seekBar = SeekBar(context).apply {
+            min = 80
+            max = 130
+            progress = original
+        }
+        fun showValue(percent: Int) {
+            valueLabel.text = "$percent%"
+        }
+        showValue(original)
+        seekBar.setOnSeekBarChangeListener(
+            object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(
+                    bar: SeekBar,
+                    progress: Int,
+                    fromUser: Boolean,
+                ) {
+                    val stepped = (progress / 5) * 5
+                    showValue(stepped)
+                    if (pref.getValue() != stepped) pref.setValue(stepped)
+                }
+
+                override fun onStartTrackingTouch(bar: SeekBar) = Unit
+
+                override fun onStopTrackingTouch(bar: SeekBar) {
+                    bar.progress = pref.getValue()
+                }
+            },
+        )
+        val resetButton = Button(context).apply {
+            text = context.getString(R.string.reset)
+            setOnClickListener { seekBar.progress = 100 }
+        }
+        val layout = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            val pad = dp(24)
+            setPadding(pad, dp(8), pad, 0)
+            addView(valueLabel)
+            addView(seekBar)
+            addView(resetButton)
+        }
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(R.string.keyboard_height)
+            .setView(layout)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNegativeButton(android.R.string.cancel) { _, _ ->
+                pref.setValue(original)
+            }
+            .create()
+        navigator.back()
+        service.showDialog(dialog)
+        // Keep the keyboard fully visible behind the slider for the preview.
+        dialog.window?.apply {
+            setDimAmount(0f)
+            setGravity(Gravity.BOTTOM)
+        }
+    }
 
     private val saveOptions by lazy {
         RimeConfig.openConfig("default").use {
@@ -137,6 +220,8 @@ class SwitchOptionPage(di: DI) :
                         }
 
                         SwitchOptionEntry.Static.Type.Keyboard -> AppUtils.launchMainToKeyboard(context)
+
+                        SwitchOptionEntry.Static.Type.KeyboardHeight -> showKeyboardHeightDialog()
 
                         SwitchOptionEntry.Static.Type.ThemeList -> showDialog { r ->
                             ThemePickerDialog.build(
