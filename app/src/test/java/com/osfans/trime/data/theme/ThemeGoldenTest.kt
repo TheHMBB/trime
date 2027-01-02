@@ -55,13 +55,15 @@ class ThemeGoldenTest :
                     enterLabel.default shouldBe "Enter"
                 }
 
-                Then("all 53 preset keyboards are decoded") {
-                    theme.presetKeyboards.size shouldBe 53
+                Then("all 55 preset keyboards are decoded") {
+                    theme.presetKeyboards.size shouldBe 55
                     theme.presetKeyboards shouldContainKey "default"
                     theme.presetKeyboards shouldContainKey "letter"
                     theme.presetKeyboards shouldContainKey "number"
                     theme.presetKeyboards shouldContainKey "bqrw1"
                     theme.presetKeyboards shouldContainKey "rime_frost_t9"
+                    theme.presetKeyboards shouldContainKey "rime_frost_bigkey"
+                    theme.presetKeyboards shouldContainKey "bigkey_final"
                     theme.presetKeyboards shouldContainKey "english"
                     val english = theme.presetKeyboards.getValue("english")
                     english.asciiMode shouldBe 0

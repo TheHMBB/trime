@@ -1105,7 +1105,7 @@ class WubiDictUpdateWork(
         )
 
         private val WUBI_SCHEMA_IDS = setOf("wubi86", "wubi_trad")
-        private val PINYIN_SCHEMA_IDS = setOf("rime_frost", "rime_frost_t9")
+        private val PINYIN_SCHEMA_IDS = setOf("rime_frost", "rime_frost_t9", "rime_frost_bigkey")
 
         private val SCHEMA_ID_REGEX =
             Regex("""schema:\s*([A-Za-z0-9_.-]+)""")

@@ -1245,6 +1245,66 @@ preset_keyboards:
       - {click: '.', label: '。', width: 15}
       - {click: Mode_switch, width: 15}
 
+  rime_frost_bigkey:
+    name: 拼音大键位·声母
+    width: 20
+    popup_layout: reading
+    ascii_mode: 0
+    reset_ascii_mode: true
+    lock: true
+    keys:
+      - {key_text_size: 22, click: bk_b, long_click: bk_edit_b, label_symbol: "全选", symbol_text_size: 8}
+      - {key_text_size: 22, click: bk_p, long_click: bk_edit_p, label_symbol: "复制", symbol_text_size: 8}
+      - {key_text_size: 22, click: bk_m, long_click: bk_edit_m, label_symbol: "剪切", symbol_text_size: 8}
+      - {key_text_size: 22, click: bk_f}
+      - {key_text_size: 22, click: bk_d, popup: ["bk_sym_book", "bk_sym_paren", "bk_sym_bracket", "bk_sym_corner", "bk_sym_dquote", "bk_sym_squote", "bk_sym_dun", "bk_sym_semi", "bk_sym_colon", "bk_sym_quest", "bk_sym_excl", "bk_sym_ellipsis", "bk_sym_dash", "bk_sym_dot", "bk_sym_tilde"], label_symbol: "《》", symbol_text_size: 8}
+      - {key_text_size: 22, click: bk_k, long_click: bk_sym_hash, label_symbol: "#", symbol_text_size: 8}
+      - {key_text_size: 22, click: bk_g, long_click: bk_edit_g, label_symbol: "粘贴", symbol_text_size: 8}
+      - {key_text_size: 20, click: bk_l, long_click: bk_sym_colon, label_symbol: "：", symbol_text_size: 8}
+      - {key_text_size: 22, click: bk_n, long_click: bk_sym_excl, label_symbol: "！", symbol_text_size: 8}
+      - {key_text_size: 22, click: bk_t, long_click: bk_sym_quest, label_symbol: "？", symbol_text_size: 8}
+      - {key_text_size: 20, click: bk_h, long_click: bk_at, label_symbol: "@", symbol_text_size: 8}
+      - {key_text_size: 20, click: bk_j, long_click: bk_lp_j, label_symbol: "ji", symbol_text_size: 8}
+      - {key_text_size: 22, click: bk_q, long_click: bk_lp_q, label_symbol: "qi", symbol_text_size: 8}
+      - {key_text_size: 22, click: bk_x, long_click: bk_lp_x, label_symbol: "xi", symbol_text_size: 8}
+      - {click: bk_zero, label: '∅零声母', key_text_size: '16'}
+      - {key_text_size: 22, click: bk_r, long_click: bk_lp_r, label_symbol: "ri", symbol_text_size: 8}
+      - {click: bk_sh, long_click: bk_lp_sh, label_symbol: "shi", symbol_text_size: 8}
+      - {click: bk_ch, long_click: bk_lp_ch, label_symbol: "chi", symbol_text_size: 8}
+      - {click: bk_zh, long_click: bk_lp_zh, label_symbol: "zhi", symbol_text_size: 8}
+      - {click: bk_backspace}
+      - {key_text_size: 22, click: bk_z, long_click: bk_lp_z, label_symbol: "zi", symbol_text_size: 8}
+      - {key_text_size: 22, click: bk_c, long_click: bk_lp_c, label_symbol: "ci", symbol_text_size: 8}
+      - {key_text_size: 22, click: bk_s, long_click: bk_lp_s, label_symbol: "si", symbol_text_size: 8}
+      - {key_text_size: 22, click: bk_y, long_click: bk_lp_y, label_symbol: "yi", symbol_text_size: 8}
+      - {key_text_size: 22, click: bk_w, long_click: bk_lp_w, label_symbol: "wu", symbol_text_size: 8}
+      - {click: Keyboard_number, long_click: Menu, label_symbol: '菜单', width: 15, symbol_text_size: 8}
+      - {click: ',', label: '，', width: 15, long_click: bk_symbol, label_symbol: '符号', symbol_text_size: 8}
+      - {click: space, long_click: bk_mode_switch, width: 40}
+      - {key_text_size: 22, click: bk_reinput, label: '重输', width: 15}
+      - {click: Return, composing: Return1, width: 15}
+
+  bigkey_final:
+    name: 拼音大键位·韵母组
+    width: 33.33
+    popup_layout: reading
+    ascii_mode: 0
+    reset_ascii_mode: true
+    keys:
+      - {click: bk_fa, popup: ["bk_x_ao", "bk_x_an", "bk_x_ai", "bk_x_a", "bk_x_ang"], label_symbol: "ao an ai ang", symbol_text_size: 8}
+      - {click: bk_fo, popup: ["bk_x_ou", "bk_x_ong", "bk_x_o"], label_symbol: "ou ong", symbol_text_size: 8}
+      - {click: bk_fe, popup: ["bk_x_e", "bk_x_en", "bk_x_eng", "bk_x_ei", "bk_x_er"], label_symbol: "en eng ei er", symbol_text_size: 8}
+      - {click: bk_fi, popup: ["bk_x_i", "bk_x_ian", "bk_x_ing", "bk_x_in", "bk_x_iao", "bk_x_iang", "bk_x_ie", "bk_x_iu", "bk_x_ia", "bk_x_iong"], label_symbol: "ian ing in iao iang ie iu", symbol_text_size: 8}
+      - {click: bk_fu, popup: ["bk_x_u", "bk_x_uo", "bk_x_ü", "bk_x_ui", "bk_x_uan", "bk_x_ue", "bk_x_ua", "bk_x_un", "bk_x_uang", "bk_x_uai"], label_symbol: "uo ü ui uan ue", symbol_text_size: 8}
+      - {click: bk_back_init}
+      - {click: delimiter, composing: delimiter, width: 50}
+      - {click: bk_backspace, width: 50}
+      - {click: Keyboard_number, long_click: Menu, label_symbol: '菜单', width: 15, symbol_text_size: 8}
+      - {click: ',', label: '，', width: 15, long_click: bk_symbol, label_symbol: '符号', symbol_text_size: 8}
+      - {click: space, long_click: bk_mode_switch, width: 40}
+      - {click: bk_reinput, label: '重输', width: 15}
+      - {click: Return, composing: Return1, width: 15}
+
   english:
     name: 英文26键
     __include: /preset_keyboards/default
@@ -4119,6 +4179,107 @@ preset_keys:
   share_text: {label: 分享文本, send: Control+Alt+s} #>=Android 6.0
   redo: {label: 重做, functional: false, send: Control+Shift+z} #>=Android 6.0
   undo: {label: 撤銷, functional: false, send: Control+z} #>=Android 6.0
+  bk_b: {label: b, text: b, select: bigkey_final, functional: false}
+  bk_p: {label: p, text: p, select: bigkey_final, functional: false}
+  bk_m: {label: m, text: m, select: bigkey_final, functional: false}
+  bk_f: {label: f, text: f, select: bigkey_final, functional: false}
+  bk_d: {label: d, text: d, select: bigkey_final, functional: false}
+  bk_k: {label: k, text: k, select: bigkey_final, functional: false}
+  bk_g: {label: g, text: g, select: bigkey_final, functional: false}
+  bk_l: {label: l, text: l, select: bigkey_final, functional: false}
+  bk_n: {label: n, text: n, select: bigkey_final, functional: false}
+  bk_t: {label: t, text: t, select: bigkey_final, functional: false}
+  bk_h: {label: h, text: h, select: bigkey_final, functional: false}
+  bk_j: {label: j, text: j, select: bigkey_final, functional: false}
+  bk_q: {label: q, text: q, select: bigkey_final, functional: false}
+  bk_x: {label: x, text: x, select: bigkey_final, functional: false}
+  bk_r: {label: r, text: r, select: bigkey_final, functional: false}
+  bk_sh: {label: sh, text: sh, select: bigkey_final, functional: false}
+  bk_ch: {label: ch, text: ch, select: bigkey_final, functional: false}
+  bk_zh: {label: zh, text: zh, select: bigkey_final, functional: false}
+  bk_z: {label: z, text: z, select: bigkey_final, functional: false}
+  bk_c: {label: c, text: c, select: bigkey_final, functional: false}
+  bk_s: {label: s, text: s, select: bigkey_final, functional: false}
+  bk_y: {label: y, text: y, select: bigkey_final, functional: false}
+  bk_w: {label: w, text: w, select: bigkey_final, functional: false}
+  bk_zero: {label: '∅', functional: false, send: Eisu_toggle, select: bigkey_final}
+  bk_back_init: {label: 声母, functional: false, send: Eisu_toggle, select: rime_frost_bigkey}
+  bk_fa: {label: 'a', text: a, select: rime_frost_bigkey, functional: false}
+  bk_fo: {label: 'o', text: o, select: rime_frost_bigkey, functional: false}
+  bk_fe: {label: 'e', text: e, select: rime_frost_bigkey, functional: false}
+  bk_fi: {label: 'i', text: i, select: rime_frost_bigkey, functional: false}
+  bk_fu: {label: 'u', text: u, select: rime_frost_bigkey, functional: false}
+  bk_x_ao: {label: ao, text: "ao'", select: rime_frost_bigkey, functional: false}
+  bk_x_an: {label: an, text: "an'", select: rime_frost_bigkey, functional: false}
+  bk_x_ai: {label: ai, text: "ai'", select: rime_frost_bigkey, functional: false}
+  bk_x_a: {label: a, text: "a'", select: rime_frost_bigkey, functional: false}
+  bk_x_ang: {label: ang, text: "ang'", select: rime_frost_bigkey, functional: false}
+  bk_x_ou: {label: ou, text: "ou'", select: rime_frost_bigkey, functional: false}
+  bk_x_ong: {label: ong, text: "ong'", select: rime_frost_bigkey, functional: false}
+  bk_x_o: {label: o, text: "o'", select: rime_frost_bigkey, functional: false}
+  bk_x_e: {label: e, text: "e'", select: rime_frost_bigkey, functional: false}
+  bk_x_en: {label: en, text: "en'", select: rime_frost_bigkey, functional: false}
+  bk_x_eng: {label: eng, text: "eng'", select: rime_frost_bigkey, functional: false}
+  bk_x_ei: {label: ei, text: "ei'", select: rime_frost_bigkey, functional: false}
+  bk_x_er: {label: er, text: "er'", select: rime_frost_bigkey, functional: false}
+  bk_x_i: {label: i, text: "i'", select: rime_frost_bigkey, functional: false}
+  bk_x_ian: {label: ian, text: "ian'", select: rime_frost_bigkey, functional: false}
+  bk_x_ing: {label: ing, text: "ing'", select: rime_frost_bigkey, functional: false}
+  bk_x_in: {label: in, text: "in'", select: rime_frost_bigkey, functional: false}
+  bk_x_iao: {label: iao, text: "iao'", select: rime_frost_bigkey, functional: false}
+  bk_x_iang: {label: iang, text: "iang'", select: rime_frost_bigkey, functional: false}
+  bk_x_ie: {label: ie, text: "ie'", select: rime_frost_bigkey, functional: false}
+  bk_x_iu: {label: iu, text: "iu'", select: rime_frost_bigkey, functional: false}
+  bk_x_ia: {label: ia, text: "ia'", select: rime_frost_bigkey, functional: false}
+  bk_x_iong: {label: iong, text: "iong'", select: rime_frost_bigkey, functional: false}
+  bk_x_u: {label: u, text: "u'", select: rime_frost_bigkey, functional: false}
+  bk_x_uo: {label: uo, text: "uo'", select: rime_frost_bigkey, functional: false}
+  bk_x_ü: {label: ü, text: "v'", select: rime_frost_bigkey, functional: false}
+  bk_x_ui: {label: ui, text: "ui'", select: rime_frost_bigkey, functional: false}
+  bk_x_uan: {label: uan, text: "uan'", select: rime_frost_bigkey, functional: false}
+  bk_x_ue: {label: ue, text: "ue'", select: rime_frost_bigkey, functional: false}
+  bk_x_ua: {label: ua, text: "ua'", select: rime_frost_bigkey, functional: false}
+  bk_x_un: {label: un, text: "un'", select: rime_frost_bigkey, functional: false}
+  bk_x_uang: {label: uang, text: "uang'", select: rime_frost_bigkey, functional: false}
+  bk_x_uai: {label: uai, text: "uai'", select: rime_frost_bigkey, functional: false}
+  bk_lp_zh: {label: zhi, text: "zhi'", select: rime_frost_bigkey, functional: false}
+  bk_lp_ch: {label: chi, text: "chi'", select: rime_frost_bigkey, functional: false}
+  bk_lp_sh: {label: shi, text: "shi'", select: rime_frost_bigkey, functional: false}
+  bk_lp_r: {label: ri, text: "ri'", select: rime_frost_bigkey, functional: false}
+  bk_lp_z: {label: zi, text: "zi'", select: rime_frost_bigkey, functional: false}
+  bk_lp_c: {label: ci, text: "ci'", select: rime_frost_bigkey, functional: false}
+  bk_lp_s: {label: si, text: "si'", select: rime_frost_bigkey, functional: false}
+  bk_lp_j: {label: ji, text: "ji'", select: rime_frost_bigkey, functional: false}
+  bk_lp_q: {label: qi, text: "qi'", select: rime_frost_bigkey, functional: false}
+  bk_lp_x: {label: xi, text: "xi'", select: rime_frost_bigkey, functional: false}
+  bk_lp_y: {label: yi, text: "yi'", select: rime_frost_bigkey, functional: false}
+  bk_lp_w: {label: wu, text: "wu'", select: rime_frost_bigkey, functional: false}
+  bk_edit_b: {label: 全选, send: FUNCTION, command: bigkey_edit, option: a}
+  bk_edit_p: {label: 复制, send: FUNCTION, command: bigkey_edit, option: c}
+  bk_edit_m: {label: 剪切, send: FUNCTION, command: bigkey_edit, option: x}
+  bk_edit_g: {label: 粘贴, send: FUNCTION, command: bigkey_edit, option: v}
+  bk_sym_dollar: {label: '$', send: FUNCTION, command: commit, option: '$'}
+  bk_sym_hash: {label: '#', send: FUNCTION, command: commit, option: '#'}
+  bk_sym_book: {label: '《》', text: '《》{Left}', functional: false}
+  bk_sym_paren: {label: '（）', text: '（）{Left}', functional: false}
+  bk_sym_bracket: {label: '【】', text: '【】{Left}', functional: false}
+  bk_sym_corner: {label: '「」', text: '「」{Left}', functional: false}
+  bk_sym_dquote: {label: '“”', text: '“”{Left}', functional: false}
+  bk_sym_squote: {label: '‘’', text: '‘’{Left}', functional: false}
+  bk_sym_dun: {label: '、', send: FUNCTION, command: commit, option: '、'}
+  bk_sym_semi: {label: '；', send: FUNCTION, command: commit, option: '；'}
+  bk_sym_colon: {label: '：', send: FUNCTION, command: commit, option: '：'}
+  bk_sym_quest: {label: '？', send: FUNCTION, command: commit, option: '？'}
+  bk_sym_excl: {label: '！', send: FUNCTION, command: commit, option: '！'}
+  bk_sym_ellipsis: {label: '……', send: FUNCTION, command: commit, option: '……'}
+  bk_sym_dash: {label: '——', send: FUNCTION, command: commit, option: '——'}
+  bk_sym_dot: {label: '·', send: FUNCTION, command: commit, option: '·'}
+  bk_sym_tilde: {label: '～', send: FUNCTION, command: commit, option: '～'}
+  bk_mode_switch: {toggle: ascii_mode, functional: false, send: SWITCH_CHARSET, states: [中文, En]}
+  bk_at: {label: '@', send: FUNCTION, command: bigkey_at}
+  bk_symbol: {label: 符号, send: FUNCTION, command: liquid_keyboard, option: 中文}
+  bk_reinput: {label: 重输, send: FUNCTION, command: bigkey_reinput}
+  bk_backspace: {label: 退格, preview: '⇦', repeatable: true, functional: false, slide_delete: true, send: FUNCTION, command: bigkey_backspace, swipe_up: '{Control+a}{BackSpace}', swipe_down: '{Control+z}{Control+a}{End}'}
   delimiter: {label: 分词, send: FUNCTION, command: confirm_delimiter}
   x1: {text: '{Home}{Right}{Right}', label: 单字, functional: false}
   x2: {text: '{Home}{Right}{Right}{Right}{Right}', label: 二字, functional: false}
