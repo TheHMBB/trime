@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [3.3.14-bai4-beta5] - 2027-01-02
 
 ### 🚀 Features
 
