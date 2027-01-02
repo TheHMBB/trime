@@ -711,6 +711,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     ) {
         composingText = ""
         Timber.d("onStartInput: restarting=$restarting")
+        if (!restarting) ClipboardSearchSession.abandon(applyFilter = false)
         editorGeneration++
         val capabilities = EditorCapabilities.fromEditorInfo(attribute)
         val isNullType = capabilities.isNullInputType
@@ -794,6 +795,9 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         Timber.d("onFinishInputView: finishingInput=$finishingInput")
+        // Hiding the keyboard ends any clipboard search, so it cannot
+        // capture typing in the next editor or app.
+        ClipboardSearchSession.abandon(applyFilter = false)
         editorGeneration++
         decorLocationUpdated = false
         inputView?.onInputViewHidden()

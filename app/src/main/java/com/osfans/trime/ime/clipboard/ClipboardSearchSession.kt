@@ -5,6 +5,8 @@
 
 package com.osfans.trime.ime.clipboard
 
+import com.osfans.trime.ime.page.InputRoute
+
 /**
  * One clipboard search in progress. While [active], the keyboard page is
  * shown and everything the user commits is captured into [query] instead of
@@ -45,6 +47,13 @@ object ClipboardSearchSession {
 
     /** Set by the clipboard page; invoked when the user cancels. */
     var onCancel: ((tab: Int) -> Unit)? = null
+
+    /**
+     * Set by the clipboard page; invoked when the session ends by navigating
+     * back to the clipboard page, so the filter applies without the page
+     * having to navigate anywhere itself.
+     */
+    var onApplyFilter: ((tab: Int, query: String) -> Unit)? = null
 
     private data class Snapshot(val query: String, val cursor: Int)
 
@@ -275,6 +284,33 @@ object ClipboardSearchSession {
         reset()
         onChanged?.invoke()
         onCancel?.invoke(tab)
+    }
+
+    /**
+     * Ends the session because the user left the keyboard page without
+     * finishing or cancelling explicitly. Returning to the clipboard page
+     * applies the filter; leaving anywhere else (emoji, switches, hiding
+     * the keyboard, switching apps) cancels, so a session can never linger
+     * and capture typing meant for the host editor. The expanded candidates
+     * page is part of typing the query, so it keeps the session.
+     */
+    fun abandonForRoute(route: InputRoute) {
+        if (!active) return
+        when (route) {
+            InputRoute.Keyboard, InputRoute.Candidates -> Unit
+            is InputRoute.Clipboard -> abandon(applyFilter = true)
+            else -> abandon(applyFilter = false)
+        }
+    }
+
+    /** Ends the session silently; no navigation callbacks fire. */
+    fun abandon(applyFilter: Boolean) {
+        if (!active) return
+        active = false
+        val finalQuery = query
+        reset()
+        onChanged?.invoke()
+        if (applyFilter) onApplyFilter?.invoke(tab, finalQuery)
     }
 
     private const val MAX_UNDO = 100

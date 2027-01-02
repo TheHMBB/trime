@@ -33,6 +33,7 @@ import com.osfans.trime.ime.broadcast.InputBroadcastReceiver
 import com.osfans.trime.ime.broadcast.InputBroadcaster
 import com.osfans.trime.ime.candidates.compact.CompactCandidateDelegate
 import com.osfans.trime.ime.candidates.popup.PopupCandidatesMode
+import com.osfans.trime.ime.clipboard.ClipboardSearchSession
 import com.osfans.trime.ime.composition.PreeditDelegate
 import com.osfans.trime.ime.keyboard.CommonKeyboardActionListener
 import com.osfans.trime.ime.keyboard.FloatingKeyboardDelegate
@@ -263,6 +264,11 @@ class InputView(
         receivers.filterNot { it is InputPage }
             .forEach { broadcaster.addReceiver(it) }
 
+        // A clipboard search only lives on the keyboard page; leaving it
+        // ends the session (applying the filter back on the clipboard page).
+        navigator.onRouteChanged = { route ->
+            ClipboardSearchSession.abandonForRoute(route)
+        }
         pageHost.onPageChanged = { page ->
             inputBar.bindPage(page)
             floatingKeyboard.onPageChanged(page)

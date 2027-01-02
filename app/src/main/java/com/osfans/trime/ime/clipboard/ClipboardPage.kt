@@ -258,6 +258,9 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
         ClipboardSearchSession.onCancel = { tab ->
             navigator.open(InputRoute.Clipboard(tab))
         }
+        ClipboardSearchSession.onApplyFilter = { tab, query ->
+            if (tab == 0) clipboardQuery.value = query else favoriteQuery.value = query
+        }
     }
 
     private fun pasteItem(item: ClipboardItem) {

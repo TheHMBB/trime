@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 package com.osfans.trime.ime.clipboard
 
+import com.osfans.trime.ime.page.InputRoute
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 
@@ -127,5 +128,39 @@ class ClipboardSearchSessionTest :
             ClipboardSearchSession.active shouldBe false
             ClipboardSearchSession.query shouldBe ""
             ClipboardSearchSession.undo() shouldBe false
+        }
+
+        "leaving to the clipboard page applies the filter" {
+            var applied: Pair<Int, String>? = null
+            ClipboardSearchSession.onApplyFilter = { tab, query -> applied = tab to query }
+            ClipboardSearchSession.append("bank")
+            ClipboardSearchSession.abandonForRoute(InputRoute.Clipboard(0))
+            applied shouldBe (0 to "bank")
+            ClipboardSearchSession.active shouldBe false
+            ClipboardSearchSession.query shouldBe ""
+        }
+
+        "leaving anywhere else cancels without applying" {
+            var applied: Pair<Int, String>? = null
+            ClipboardSearchSession.onApplyFilter = { tab, query -> applied = tab to query }
+            ClipboardSearchSession.append("bank")
+            ClipboardSearchSession.abandonForRoute(InputRoute.Liquid)
+            applied shouldBe null
+            ClipboardSearchSession.active shouldBe false
+
+            ClipboardSearchSession.start(1)
+            ClipboardSearchSession.append("card")
+            ClipboardSearchSession.abandon(applyFilter = false)
+            applied shouldBe null
+            ClipboardSearchSession.active shouldBe false
+        }
+
+        "keyboard and expanded candidates keep the session" {
+            ClipboardSearchSession.append("bank")
+            ClipboardSearchSession.abandonForRoute(InputRoute.Keyboard)
+            ClipboardSearchSession.active shouldBe true
+            ClipboardSearchSession.abandonForRoute(InputRoute.Candidates)
+            ClipboardSearchSession.active shouldBe true
+            ClipboardSearchSession.query shouldBe "bank"
         }
     })

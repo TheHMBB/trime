@@ -31,6 +31,9 @@ class InputNavigator(override val di: DI) : DIAware {
     val currentRoute: InputRoute
         get() = backStack.current
 
+    /** Invoked with the new current route after every successful navigation. */
+    var onRouteChanged: ((InputRoute) -> Unit)? = null
+
     fun start() {
         showRoute(currentRoute)
     }
@@ -40,6 +43,7 @@ class InputNavigator(override val di: DI) : DIAware {
         if (route == currentRoute) return
         if (showRoute(route) == null) return
         backStack.push(route).forEach(::disposeRoute)
+        onRouteChanged?.invoke(currentRoute)
     }
 
     /** Swaps the current route without keeping it in the back stack. */
@@ -47,6 +51,7 @@ class InputNavigator(override val di: DI) : DIAware {
         if (route == currentRoute) return
         if (showRoute(route) == null) return
         backStack.replace(route)?.let(::disposeRoute)
+        onRouteChanged?.invoke(currentRoute)
     }
 
     /**
@@ -63,6 +68,7 @@ class InputNavigator(override val di: DI) : DIAware {
             return false
         }
         disposeRoute(removed)
+        onRouteChanged?.invoke(currentRoute)
         return true
     }
 
@@ -70,6 +76,7 @@ class InputNavigator(override val di: DI) : DIAware {
     fun resetTo(route: InputRoute = InputRoute.Keyboard) {
         if (showRoute(route) == null) return
         backStack.reset(route).forEach(::disposeRoute)
+        onRouteChanged?.invoke(currentRoute)
     }
 
     fun isCurrent(route: InputRoute): Boolean = currentRoute == route
