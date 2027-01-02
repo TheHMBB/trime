@@ -1115,7 +1115,7 @@ preset_keyboards:
       - {click: k, long_click: bk_sym_hash, label_symbol: "#", symbol_text_size: 8, width: 12.5, key_back_color: bh2, key_text_color: th2}
       - {click: l, long_click: bk_sym_colon, label_symbol: "：", symbol_text_size: 8, width: 12.5, key_back_color: bh2, key_text_color: th2}
 
-      - {click: delimiter, composing: delimiter, label: "分词", width: 12.5, key_back_color: bbs, key_text_color: tbs}
+      - {click: Shift_L, composing: delimiter, label: "分词", width: 12.5, key_back_color: bbs, key_text_color: tbs}
       - {click: z, label: "z", long_click: '`', label_symbol: "`", symbol_text_size: 8, width: 12.5, key_back_color: bh3, key_text_color: th3}
       - {click: wb_xc, popup: ["wb_x", "wb_c"], width: 12.5, key_back_color: bh3, key_text_color: th3}
       - {click: wb_vb, popup: ["wb_v", "wb_b"], width: 12.5, key_back_color: bh3, key_text_color: th3}
