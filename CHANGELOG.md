@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 
 ### 🐛 Bug Fixes
 
+- *(theme)* Remove the unused 風二十二键 (fbj/fbjzj) chord keyboards from the Tongwenfeng theme: no bundled schema can decode them, and their entry points on the letter layout trapped big-key En mode (long-press space jumped into the chord layout instead of switching back to Chinese); letter space long-press and the 中 key now toggle Chinese/En
 - *(keyboard)* Virtual edit keys (big-key long-press select-all/copy/cut/paste, theme Control+c presets) no longer depend on the physical-keyboard Ctrl hook preferences, which are off by default and made copy silently do nothing; Ctrl+Shift+Z now redoes instead of undoing
 - *(clipboard)* The search box now behaves like a real input field: blinking cursor, select-all highlight and composing underline, and the edit keys act on the query instead of the host editor — backspace swipe up clears the whole query, swipe down undoes and restores it, and copy/cut/paste, cursor keys and word jumps work in the search box
 - *(keyboard)* A lock keyboard remembered under one schema no longer pulls the user back after switching schemas: visiting the big-key pinyin layout and then switching to Wubi (or 26-key, nine-key, English) kept landing back on the big-key layout on focus changes and returns from secondary pages
