@@ -275,7 +275,7 @@ class KeyView(
         if (popupKeys.isEmpty()) return
 
         popup.listener.onPopupAction(
-            PopupAction.ShowKeyboardAction(keyIndex, popupKeys, popupBounds()),
+            PopupAction.ShowKeyboardAction(keyIndex, popupKeys, popupBounds(), keyboard.popupLayout),
         )
     }
 

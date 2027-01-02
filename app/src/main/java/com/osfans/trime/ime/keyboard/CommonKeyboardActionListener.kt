@@ -397,12 +397,17 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                     "v" -> KeyEvent.KEYCODE_V
                     "c" -> KeyEvent.KEYCODE_C
                     "x" -> KeyEvent.KEYCODE_X
-                    "z" -> KeyEvent.KEYCODE_Z
+                    "z", "redo" -> KeyEvent.KEYCODE_Z
                     else -> return
+                }
+                val meta = if (arg == "redo") {
+                    KeyEvent.META_CTRL_ON or KeyEvent.META_SHIFT_ON
+                } else {
+                    KeyEvent.META_CTRL_ON
                 }
                 rime.launchOnReady { api ->
                     if (!api.statusCached.isComposing) {
-                        onKey(keyCode, KeyEvent.META_CTRL_ON)
+                        onKey(keyCode, meta)
                     }
                 }
             }

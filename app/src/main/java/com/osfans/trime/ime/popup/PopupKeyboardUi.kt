@@ -17,6 +17,7 @@ import com.mikepenz.iconics.IconicsDrawable
 import com.mikepenz.iconics.utils.sizeDp
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
+import com.osfans.trime.data.theme.model.GeneralStyle
 import com.osfans.trime.ime.core.AutoScaleTextView
 import com.osfans.trime.ime.keyboard.KeyboardPage
 import com.osfans.trime.ime.keyboard.isIconFont
@@ -62,9 +63,16 @@ class PopupKeyboardUi(
     private val popupHeight: Int,
     private val keys: List<String>,
     private val labels: List<String>,
+    layout: GeneralStyle.PopupLayout = GeneralStyle.PopupLayout.CENTER,
 ) : PopupContainerUi(ctx, scope, outerBounds, triggerBounds, onDismissSelf) {
 
     val theme: Theme get() = scope.theme
+
+    // Reading layout (style popup_layout: reading): items display in config
+    // order top-to-bottom, left-to-right, and the first item is focused by
+    // default. Used by the big-key final menus, whose config order is
+    // frequency order, so the most frequent final is pre-selected.
+    private val readingLayout = layout == GeneralStyle.PopupLayout.READING
 
     inner class PopupKeyUi(val text: String) : Ui {
         override val ctx: Context = this@PopupKeyboardUi.ctx
@@ -133,8 +141,14 @@ class PopupKeyboardUi(
         rowCount = ceil(keyCount / 5).toInt()
         columnCount = ceil(keyCount / rowCount).toInt()
 
-        focusRow = 0
-        focusColumn = calcInitialFocusedColumn(columnCount, keyWidth, outerBounds, triggerBounds)
+        if (readingLayout) {
+            // Internal row 0 is the bottom visual row; first item sits top-left.
+            focusRow = rowCount - 1
+            focusColumn = 0
+        } else {
+            focusRow = 0
+            focusColumn = calcInitialFocusedColumn(columnCount, keyWidth, outerBounds, triggerBounds)
+        }
     }
 
     /**
@@ -166,7 +180,16 @@ class PopupKeyboardUi(
      * Applying only `1.` parts of both X and Y offset, the origin should transform from `o` to `p`.
      * `2.` parts of both offset transform it from `p` to `c`.
      */
-    override val offsetX = ((triggerBounds.width() - keyWidth) / 2) - (keyWidth * focusColumn)
+    override val offsetX: Int
+        get() {
+            val desired = ((triggerBounds.width() - keyWidth) / 2) - (keyWidth * focusColumn)
+            if (!readingLayout) return desired
+            // Keep the whole menu inside the outer bounds; with focus at the
+            // top-left the menu extends right from the trigger otherwise.
+            val maxLeft = maxOf(outerBounds.left, outerBounds.right - columnCount * keyWidth)
+            val left = (triggerBounds.left + desired).coerceIn(outerBounds.left, maxLeft)
+            return left - triggerBounds.left
+        }
 
     // Lift the menu one popup-key height above its original position so the
     // finger does not occlude it; selection is relative, see onChangeFocus.
@@ -189,8 +212,15 @@ class PopupKeyboardUi(
      * ```
      * in which `0` indicates default focus
      */
-    private val keyOrders = Array(rowCount) { row ->
-        IntArray(columnCount) { col -> row * columnCount + columnOrder[col] }
+    private val keyOrders = if (readingLayout) {
+        // Visual top row holds the first items; internal row 0 is bottom.
+        Array(rowCount) { row ->
+            IntArray(columnCount) { col -> (rowCount - 1 - row) * columnCount + col }
+        }
+    } else {
+        Array(rowCount) { row ->
+            IntArray(columnCount) { col -> row * columnCount + columnOrder[col] }
+        }
     }
 
     private var focusedIndex = keyOrders[focusRow][focusColumn]

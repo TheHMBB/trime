@@ -73,6 +73,7 @@ class Keyboard(
 
     private val labelTransform = selfConfig?.labelTransform ?: TextKeyboard.LabelTransform.NONE
     val isLock = selfConfig?.lock ?: false // 切換程序時記憶鍵盤
+    val popupLayout = selfConfig?.popupLayout ?: theme.style.popupLayout
     val asciiKeyboard: String? = selfConfig?.asciiKeyboard // 英文鍵盤
 
     /**

@@ -57,6 +57,7 @@ data class GeneralStyle(
     val popupWidth: Int = 0,
     val popupHeight: Int = 0,
     val popupKeyHeight: Int = 0,
+    val popupLayout: PopupLayout = PopupLayout.CENTER,
     val popupFont: MaybeStringList = MaybeStringList.Empty,
     val popupTextSize: Float = 0f,
     val resetAsciiModeOnFocusChange: Boolean = false,
@@ -74,6 +75,15 @@ data class GeneralStyle(
         RIGHT,
         TOP,
         OVERLAY,
+    }
+
+    enum class PopupLayout {
+        // Default focus at bottom-center, items fill center-out by distance.
+        CENTER,
+
+        // Items fill top-to-bottom, left-to-right in config order;
+        // default focus is the first item (top-left).
+        READING,
     }
 
     @Serializable
@@ -144,6 +154,7 @@ data class GeneralStyle(
                 "popup_font",
                 "popup_height",
                 "popup_key_height",
+                "popup_layout",
                 "popup_text_size",
                 "popup_width",
                 "reset_ascii_mode_on_focus_change",

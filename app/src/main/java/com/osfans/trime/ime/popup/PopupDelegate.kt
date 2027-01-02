@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import androidx.lifecycle.lifecycleScope
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
+import com.osfans.trime.data.theme.model.GeneralStyle
 import com.osfans.trime.ime.core.TrimeInputMethodService
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -147,13 +148,13 @@ class PopupDelegate(override val di: DI) : DIAware {
         showingEntryUi[viewId]?.setText(content)
     }
 
-    private fun showKeyboard(viewId: Int, keys: List<String>, bounds: Rect) {
+    private fun showKeyboard(viewId: Int, keys: List<String>, bounds: Rect, layout: GeneralStyle.PopupLayout) {
         // clear popup preview text         OR create empty popup preview
         showingEntryUi[viewId]?.setText("") ?: showPopup(viewId, "", bounds)
-        reallyShowKeyboard(viewId, keys, bounds)
+        reallyShowKeyboard(viewId, keys, bounds, layout)
     }
 
-    private fun reallyShowKeyboard(viewId: Int, keys: List<String>, bounds: Rect) {
+    private fun reallyShowKeyboard(viewId: Int, keys: List<String>, bounds: Rect, layout: GeneralStyle.PopupLayout) {
         val labels = keys
         val keyboardUi = PopupKeyboardUi(
             context,
@@ -168,6 +169,7 @@ class PopupDelegate(override val di: DI) : DIAware {
             popupHeight + popupBottomMargin,
             keys,
             labels,
+            layout,
         )
         showPopupContainer(viewId, keyboardUi)
     }
@@ -284,7 +286,7 @@ class PopupDelegate(override val di: DI) : DIAware {
                 is PopupAction.DismissAction -> dismissPopup(viewId)
                 is PopupAction.PreviewAction -> showPopup(viewId, content, bounds)
                 is PopupAction.PreviewUpdateAction -> updatePopup(viewId, content)
-                is PopupAction.ShowKeyboardAction -> showKeyboard(viewId, keys, bounds)
+                is PopupAction.ShowKeyboardAction -> showKeyboard(viewId, keys, bounds, layout)
                 is PopupAction.TriggerAction -> outAction = triggerFocused(viewId)
             }
         }

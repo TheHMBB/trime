@@ -6,6 +6,7 @@
 package com.osfans.trime.ime.popup
 
 import android.graphics.Rect
+import com.osfans.trime.data.theme.model.GeneralStyle
 
 sealed class PopupAction {
 
@@ -30,6 +31,7 @@ sealed class PopupAction {
         override val viewId: Int,
         val keys: List<String>,
         val bounds: Rect,
+        val layout: GeneralStyle.PopupLayout = GeneralStyle.PopupLayout.CENTER,
     ) : PopupAction()
 
     data class ChangeFocusAction(

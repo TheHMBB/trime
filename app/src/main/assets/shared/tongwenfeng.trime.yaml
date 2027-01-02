@@ -1070,8 +1070,21 @@ tool_bar:
       option_styles: ["ic@moon_full", "ic@moon_new"]
     action: Zenkaku_Hankaku
 
+  # 重做
+  redo_button: &redo_button
+    foreground:
+      style: "ic@redo"
+      font_size: 18
+    action: redo
+  # 撤销
+  undo_button: &undo_button
+    foreground:
+      style: "ic@undo"
+      font_size: 18
+    action: undo
+
   # 右侧按钮列表（从右向左排列）
-  buttons: [ *hide_button, *emoji_button, *clipboard_button, *edit_button, *ascii_mode_button, *full_shape_button ]
+  buttons: [ *hide_button, *emoji_button, *clipboard_button, *edit_button, *ascii_mode_button, *full_shape_button, *redo_button, *undo_button ]
 
 #键盘布局
 preset_keyboards:

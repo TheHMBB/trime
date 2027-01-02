@@ -25,6 +25,8 @@ data class TextKeyboard(
     val asciiMode: Int = 1,
     val resetAsciiMode: Boolean = false,
     val labelTransform: LabelTransform = LabelTransform.NONE,
+    // Per-keyboard popup menu layout; null inherits style popup_layout.
+    val popupLayout: GeneralStyle.PopupLayout? = null,
     val lock: Boolean = false,
     val asciiKeyboard: String = "",
     val landscapeKeyboard: String = "",
