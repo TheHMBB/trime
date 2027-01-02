@@ -62,6 +62,12 @@ class ClipboardEntityUi(
             clipToOutline = true
         }
 
+    val check =
+        imageView {
+            visibility = View.GONE
+            imageDrawable = drawable(R.drawable.ic_baseline_check_circle_24)
+        }
+
     val pin =
         imageView {
             imageDrawable =
@@ -90,6 +96,13 @@ class ClipboardEntityUi(
                 textView,
                 lParams(matchParent, wrapContent) {
                     centerVertically()
+                },
+            )
+            add(
+                check,
+                lParams(dp(20), dp(20)) {
+                    topOfParent(dp(4))
+                    endOfParent(dp(4))
                 },
             )
             add(
@@ -133,6 +146,17 @@ class ClipboardEntityUi(
         thumb.visibility = View.VISIBLE
         ThumbnailLoader.load(thumb, uri, 512)
         pin.visibility = if (pinned) View.VISIBLE else View.GONE
+    }
+
+    /** Selection-mode marker: solid accent when picked, faint otherwise. */
+    fun setSelectionState(selecting: Boolean, selected: Boolean) {
+        check.visibility = if (selecting) View.VISIBLE else View.GONE
+        if (selecting) {
+            check.drawable?.apply {
+                setTint(scope.colors.candidateTextColor)
+                alpha = if (selected) 255 else 64
+            }
+        }
     }
 
     /** Restyles the row after a scheme switch. */

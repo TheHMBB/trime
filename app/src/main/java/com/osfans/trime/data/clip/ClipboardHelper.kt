@@ -184,17 +184,21 @@ object ClipboardHelper :
         updateItemCount()
     }
 
-    suspend fun deleteAll(skipUnpinned: Boolean = true) {
-        val names = if (skipUnpinned) {
-            dao.getAllUnpinned().map { imageFileName(it) }
-        } else {
-            (dao.getAllUnpinned() + dao.getAllPinned()).map { imageFileName(it) }
-        }
-        if (skipUnpinned) {
-            dao.deleteAllUnpinned()
-        } else {
-            dao.deleteAll()
-        }
+    suspend fun allIds() = dao.allIds()
+
+    /** Batch delete; pinned entries go too, the user picked them explicitly. */
+    suspend fun delete(ids: Collection<Int>) {
+        if (ids.isEmpty()) return
+        val names = dao.getAll(ids.toList()).map { imageFileName(it) }
+        dao.delete(ids.toList())
+        ClipImages.deleteUnreferenced(appContext, database, names)
+        updateItemCount()
+    }
+
+    /** Deletes every entry, pinned included; favorites are a separate table. */
+    suspend fun deleteAll() {
+        val names = (dao.getAllUnpinned() + dao.getAllPinned()).map { imageFileName(it) }
+        dao.deleteAll()
         ClipImages.deleteUnreferenced(appContext, database, names)
         updateItemCount()
     }

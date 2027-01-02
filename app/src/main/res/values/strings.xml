@@ -133,6 +133,10 @@
     <string name="collect">Add to favorites</string>
     <string name="clip_edit_text_hint">Edit text here</string>
     <string name="ask_to_delete_all">Delete all?</string>
+    <string name="clipboard_selected_count">Selected %1$d</string>
+    <string name="clipboard_multi_select">Multi-select</string>
+    <string name="clipboard_select_all">Select all</string>
+    <string name="ask_to_delete_selected">Delete %1$d selected items?</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
     <string name="licenses_of_third_party_libraries">Third-party library licenses</string>

@@ -37,6 +37,15 @@ interface ClipboardDao {
     @Query("DELETE FROM ${ClipboardEntity.TABLE_NAME} WHERE id=:id")
     suspend fun delete(id: Int)
 
+    @Query("DELETE FROM ${ClipboardEntity.TABLE_NAME} WHERE id IN (:ids)")
+    suspend fun delete(ids: List<Int>)
+
+    @Query("SELECT id FROM ${ClipboardEntity.TABLE_NAME}")
+    suspend fun allIds(): List<Int>
+
+    @Query("SELECT * FROM ${ClipboardEntity.TABLE_NAME} WHERE id IN (:ids)")
+    suspend fun getAll(ids: List<Int>): List<ClipboardEntity>
+
     @Query("DELETE FROM ${ClipboardEntity.TABLE_NAME}")
     suspend fun deleteAll()
 

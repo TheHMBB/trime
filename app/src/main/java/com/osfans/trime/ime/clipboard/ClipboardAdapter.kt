@@ -72,6 +72,33 @@ abstract class ClipboardAdapter(
 
     private var popupMenu: PopupMenu? = null
 
+    var selecting = false
+        private set
+    val selectedIds = mutableSetOf<Int>()
+    var onSelectionChanged: ((Int) -> Unit)? = null
+
+    fun setSelecting(value: Boolean) {
+        if (selecting == value) return
+        selecting = value
+        if (!value) selectedIds.clear()
+        dismissPopupMenu()
+        notifyDataSetChanged()
+        onSelectionChanged?.invoke(selectedIds.size)
+    }
+
+    fun selectAll(ids: Collection<Int>) {
+        selectedIds.clear()
+        selectedIds.addAll(ids)
+        notifyDataSetChanged()
+        onSelectionChanged?.invoke(selectedIds.size)
+    }
+
+    private fun toggleSelected(id: Int) {
+        if (!selectedIds.remove(id)) selectedIds.add(id)
+        notifyDataSetChanged()
+        onSelectionChanged?.invoke(selectedIds.size)
+    }
+
     class ViewHolder(
         val ui: ClipboardEntityUi,
     ) : RecyclerView.ViewHolder(ui.root)
@@ -93,10 +120,15 @@ abstract class ClipboardAdapter(
             } else {
                 setEntity(excerptText(item.text, item.mask && maskSensitive), item.pinned)
             }
+            setSelectionState(selecting, item.id in selectedIds)
             root.setOnClickListener {
-                onPaste(item)
+                if (selecting) toggleSelected(item.id) else onPaste(item)
             }
             root.setOnLongClickListener {
+                if (selecting) {
+                    toggleSelected(item.id)
+                    return@setOnLongClickListener true
+                }
                 val popup = PopupMenu(ctx, it)
                 val menu = popup.menu
                 val iconTint = ctx.styledColor(android.R.attr.colorControlNormal)

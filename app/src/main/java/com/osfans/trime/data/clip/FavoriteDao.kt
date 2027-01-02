@@ -31,6 +31,15 @@ interface FavoriteDao {
     @Query("DELETE FROM ${FavoriteEntity.TABLE_NAME} WHERE id=:id")
     suspend fun delete(id: Int)
 
+    @Query("DELETE FROM ${FavoriteEntity.TABLE_NAME} WHERE id IN (:ids)")
+    suspend fun delete(ids: List<Int>)
+
+    @Query("SELECT id FROM ${FavoriteEntity.TABLE_NAME}")
+    suspend fun allIds(): List<Int>
+
+    @Query("SELECT * FROM ${FavoriteEntity.TABLE_NAME} WHERE id IN (:ids)")
+    suspend fun getAll(ids: List<Int>): List<FavoriteEntity>
+
     @Query("DELETE FROM ${FavoriteEntity.TABLE_NAME}")
     suspend fun deleteAll()
 

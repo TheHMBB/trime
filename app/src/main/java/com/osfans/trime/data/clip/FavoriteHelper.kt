@@ -46,6 +46,17 @@ object FavoriteHelper : CoroutineScope by CoroutineScope(SupervisorJob() + Dispa
         }
     }
 
+    suspend fun allIds() = dao.allIds()
+
+    suspend fun delete(ids: Collection<Int>) {
+        if (ids.isEmpty()) return
+        val names = dao.getAll(ids.toList())
+            .filter { it.isImage }
+            .map { ClipImages.fileName(it.text) }
+        dao.delete(ids.toList())
+        ClipImages.deleteUnreferenced(appContext, database, names)
+    }
+
     suspend fun deleteAll() {
         val names = dao.getAll()
             .filter { it.isImage }

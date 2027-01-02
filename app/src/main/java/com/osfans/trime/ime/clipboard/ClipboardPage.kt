@@ -171,18 +171,51 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
                 configureTab(tabUi, position)
             }
             deleteAllButton.setOnClickListener {
-                val currentItem = viewPager.currentItem
-                when (currentItem) {
-                    0 -> promptDeleteAll {
-                        ClipboardHelper.deleteAll(ClipboardHelper.haveUnpinned())
+                // Each tab deletes only its own table; the other is untouched.
+                when (viewPager.currentItem) {
+                    0 -> promptDeleteAll { ClipboardHelper.deleteAll() }
+                    else -> promptDeleteAll { FavoriteHelper.deleteAll() }
+                }
+            }
+            selectButton.setOnClickListener { currentAdapter().setSelecting(true) }
+            cancelSelectButton.setOnClickListener { currentAdapter().setSelecting(false) }
+            selectAllButton.setOnClickListener {
+                val adapter = currentAdapter()
+                service.lifecycleScope.launch {
+                    val ids = if (viewPager.currentItem == 0) {
+                        ClipboardHelper.allIds()
+                    } else {
+                        FavoriteHelper.allIds()
                     }
-
-                    else -> promptDeleteAll {
-                        FavoriteHelper.deleteAll()
+                    adapter.selectAll(ids)
+                }
+            }
+            deleteSelectedButton.setOnClickListener {
+                val adapter = currentAdapter()
+                val ids = adapter.selectedIds.toList()
+                if (ids.isEmpty()) return@setOnClickListener
+                promptDeleteSelected(ids.size) {
+                    if (viewPager.currentItem == 0) {
+                        ClipboardHelper.delete(ids)
+                    } else {
+                        FavoriteHelper.delete(ids)
                     }
+                    adapter.setSelecting(false)
                 }
             }
         }
+        viewPager.registerOnPageChangeCallback(
+            object : androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
+                override fun onPageSelected(position: Int) {
+                    // Selection belongs to one tab; switching leaves it behind.
+                    clipboardEntitiesAdapter.setSelecting(false)
+                    favoriteEntitiesAdapter.setSelecting(false)
+                    syncSelectionTitle()
+                }
+            },
+        )
+        clipboardEntitiesAdapter.onSelectionChanged = { syncSelectionTitle() }
+        favoriteEntitiesAdapter.onSelectionChanged = { syncSelectionTitle() }
     }
 
     private fun pasteItem(item: ClipboardItem) {
@@ -240,6 +273,28 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
         service.startActivity(chooser)
     }
 
+    private fun currentAdapter(): ClipboardAdapter = if (clipboardLayout.viewPager.currentItem == 0) {
+        clipboardEntitiesAdapter
+    } else {
+        favoriteEntitiesAdapter
+    }
+
+    private fun syncSelectionTitle() {
+        val adapter = currentAdapter()
+        clipboardLayout.titleUi.setSelecting(adapter.selecting, adapter.selectedIds.size)
+    }
+
+    private fun promptDeleteSelected(count: Int, action: suspend () -> Unit) {
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(R.string.delete)
+            .setMessage(context.getString(R.string.ask_to_delete_selected, count))
+            .setPositiveButton(R.string.ok) { _, _ ->
+                service.lifecycleScope.launch { action() }
+            }.setNegativeButton(R.string.cancel, null)
+            .create()
+        service.showDialog(dialog)
+    }
+
     private fun promptDeleteAll(action: suspend () -> Unit) {
         val dialog = AlertDialog.Builder(context)
             .setTitle(R.string.delete_all)
@@ -294,6 +349,8 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
     }
 
     override fun onHidden() {
+        clipboardEntitiesAdapter.setSelecting(false)
+        favoriteEntitiesAdapter.setSelecting(false)
         clipboardEntitiesAdapter.dismissPopupMenu()
         favoriteEntitiesAdapter.dismissPopupMenu()
         clipboardEntitiesSubmitJob?.cancel()
@@ -302,7 +359,7 @@ class ClipboardPage(di: DI, private val initialTab: Int = 0) : InputPage(di) {
 
     override fun refreshColors() {
         if (!everShown) return
-        clipboardLayout.titleUi.deleteAllButton.refreshColors()
+        clipboardLayout.titleUi.refreshColors()
         clipboardLayout.titleUi.tabLayout.reconfigureTabs { tabUi, position ->
             configureTab(tabUi, position)
         }

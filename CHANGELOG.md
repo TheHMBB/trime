@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### 🚀 Features
+
+- *(clipboard)* Multi-select batch deletion in both the clipboard and favorites tabs: enter selection from the title bar, tap to pick entries (pinned included), select all, and delete with a count confirmation; delete-all now removes pinned entries too and each tab only ever touches its own table
+
 ## [3.3.14-bai4-beta4] - 2027-01-02
 
 ### 🚀 Features
