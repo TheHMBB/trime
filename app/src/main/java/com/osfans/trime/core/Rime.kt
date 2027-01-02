@@ -375,6 +375,12 @@ class Rime :
     override suspend fun confirmDelimiter(): Boolean = withInputSession(false) {
         val apostrophe = '\''.code
         val rawInput = getRimeRawInput()
+        // 分词 with nothing composing is a no-op: sending the apostrophe
+        // would commit a literal ′ (big-key layouts have a dedicated
+        // delimiter key that must only delimit).
+        if (rawInput.isEmpty() && !getRimeResponse(pagingMode).status.isAsciiMode) {
+            return@withInputSession true
+        }
         val response = getRimeResponse(pagingMode)
         val candidates = response.candidates
         val highlighted = candidates.highlighted
