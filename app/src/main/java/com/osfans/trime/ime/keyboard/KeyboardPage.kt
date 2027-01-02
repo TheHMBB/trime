@@ -130,6 +130,9 @@ class KeyboardPage(di: DI) :
     private var currentKeyboardBaseId = ""
     private var lastKeyboardId = ""
     private var lastLockKeyboardId = ""
+
+    /** Schema that was active when [lastLockKeyboardId] was remembered. */
+    private var lastLockSchemaId = ""
     private val keyboardToggle = KeyboardToggleTracker()
 
     /**
@@ -282,7 +285,10 @@ class KeyboardPage(di: DI) :
 
         keyboard.also {
             runBlocking { _currentKeyboardHeight.emit(it.keyboardHeight) }
-            if (it.isLock) lastLockKeyboardId = baseId
+            if (it.isLock) {
+                lastLockKeyboardId = baseId
+                lastLockSchemaId = rime.run { statusCached }.schemaId
+            }
             dispatchCapsState(it::setShifted)
 
             // Only a real keyboard switch may reset ASCII mode, and only for
@@ -362,24 +368,38 @@ class KeyboardPage(di: DI) :
 
                 ".last" -> lastKeyboardId
 
-                ".last_lock" -> lastLockKeyboardId
+                ".last_lock" -> lockReturnKeyboard()
 
                 ".ascii" -> {
                     var ascii = activeKeyboard?.asciiKeyboard
                     if (ascii.isNullOrEmpty()) {
-                        ascii = lastLockKeyboardId
+                        ascii = lockReturnKeyboard()
                     }
                     if (presetKeyboardIds.contains(ascii)) ascii else currentKeyboardBaseId
                 }
 
                 else -> {
                     id.ifEmpty {
-                        if (activeKeyboard?.isLock == true) currentKeyboardBaseId else lastLockKeyboardId
+                        if (activeKeyboard?.isLock == true) currentKeyboardBaseId else lockReturnKeyboard()
                     }
                 }
             }
         return dot.ifEmpty { smartMatchKeyboard() }
     }
+
+    /**
+     * The remembered lock keyboard, but only while the schema it was
+     * remembered under is still active. A schema layout with `lock: true`
+     * (the big-key pinyin keyboard) must not pull the user back after they
+     * switch to another schema: focus changes and returns from secondary
+     * pages resolve through here, and without the schema check a Wubi user
+     * who once visited the big-key layout kept landing back on it.
+     */
+    private fun lockReturnKeyboard(): String = lockReturnKeyboard(
+        lastLockKeyboardId,
+        lastLockSchemaId,
+        rime.run { statusCached }.schemaId,
+    )
 
     /** Applies the landscape variant only to the docked keyboard. */
     private fun resolveKeyboardId(baseId: String): String {
@@ -641,6 +661,11 @@ class KeyboardPage(di: DI) :
     }
 
     override fun onRimeSchemaUpdated(schema: SchemaItem) {
+        // The lock memory belongs to the previous schema; the new schema's
+        // own keyboard (attached by the switch below) re-establishes it if
+        // that layout is a lock keyboard.
+        lastLockKeyboardId = ""
+        lastLockSchemaId = ""
         switchKeyboard(".default")
     }
 
@@ -674,6 +699,21 @@ class KeyboardPage(di: DI) :
     override fun onHidden() {
         currentKeyboardView?.onDetach()
     }
+}
+
+/**
+ * Whether a remembered lock keyboard may be returned to: only under the
+ * schema that was active when it was remembered. Returns "" otherwise, so
+ * the caller falls back to the current schema's own keyboard.
+ */
+internal fun lockReturnKeyboard(
+    lastLockKeyboardId: String,
+    lastLockSchemaId: String,
+    currentSchemaId: String,
+): String = if (lastLockKeyboardId.isNotEmpty() && lastLockSchemaId == currentSchemaId) {
+    lastLockKeyboardId
+} else {
+    ""
 }
 
 /**
