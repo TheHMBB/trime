@@ -134,6 +134,7 @@
     <string name="ask_to_delete_all">删除全部？</string>
     <string name="clipboard_selected_count">已选 %1$d 项</string>
     <string name="clipboard_multi_select">多选</string>
+    <string name="clipboard_select">选择</string>
     <string name="clipboard_search">搜索</string>
     <string name="clipboard_search_hint">搜索剪贴板</string>
     <string name="clipboard_search_clear">清空搜索</string>

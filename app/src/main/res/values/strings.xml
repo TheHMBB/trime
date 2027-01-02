@@ -135,6 +135,7 @@
     <string name="ask_to_delete_all">Delete all?</string>
     <string name="clipboard_selected_count">Selected %1$d</string>
     <string name="clipboard_multi_select">Multi-select</string>
+    <string name="clipboard_select">Select</string>
     <string name="clipboard_search">Search</string>
     <string name="clipboard_search_hint">Search clips</string>
     <string name="clipboard_search_clear">Clear search</string>

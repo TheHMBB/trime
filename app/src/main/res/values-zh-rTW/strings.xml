@@ -135,6 +135,7 @@
     <string name="ask_to_delete_all">刪除全部？</string>
     <string name="clipboard_selected_count">已選 %1$d 項</string>
     <string name="clipboard_multi_select">多選</string>
+    <string name="clipboard_select">選擇</string>
     <string name="clipboard_search">搜尋</string>
     <string name="clipboard_search_hint">搜尋剪貼簿</string>
     <string name="clipboard_search_clear">清空搜尋</string>

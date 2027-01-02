@@ -86,6 +86,16 @@ abstract class ClipboardAdapter(
         onSelectionChanged?.invoke(selectedIds.size)
     }
 
+    /** Enters selection mode with [id] already picked (long-press menu). */
+    fun startSelecting(id: Int) {
+        selecting = true
+        selectedIds.clear()
+        selectedIds.add(id)
+        dismissPopupMenu()
+        notifyDataSetChanged()
+        onSelectionChanged?.invoke(selectedIds.size)
+    }
+
     fun selectAll(ids: Collection<Int>) {
         selectedIds.clear()
         selectedIds.addAll(ids)
@@ -163,6 +173,13 @@ abstract class ClipboardAdapter(
                             onPin(item.id)
                         }
                     }
+                }
+                menu.item(
+                    R.string.clipboard_select,
+                    R.drawable.ic_baseline_check_circle_24,
+                    iconTint,
+                ) {
+                    startSelecting(item.id)
                 }
                 menu.item(R.string.delete, R.drawable.ic_baseline_delete_24, iconTint) {
                     onDelete(item.id)

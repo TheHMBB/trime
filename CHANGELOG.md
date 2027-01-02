@@ -7,7 +7,7 @@ All notable changes to this project will be documented in this file.
 ### 🚀 Features
 
 - *(clipboard)* Search within the current tab: typing is captured into a search bar on the keyboard page (Chinese composition included) instead of reaching the host editor, results filter the tab the search started from, sensitive entries stay searchable and masked, and the active filter shows in the title bar with tap-to-clear
-- *(clipboard)* Multi-select batch deletion in both the clipboard and favorites tabs: enter selection from the title bar, tap to pick entries (pinned included), select all, and delete with a count confirmation; delete-all now removes pinned entries too and each tab only ever touches its own table
+- *(clipboard)* Multi-select batch deletion in both the clipboard and favorites tabs: enter selection from the title bar or the long-press menu (which pre-picks that entry), tap to pick entries (pinned included), select all, and delete with a count confirmation; delete-all now removes pinned entries too and each tab only ever touches its own table
 
 ### 🐛 Bug Fixes
 
