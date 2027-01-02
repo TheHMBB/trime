@@ -260,6 +260,17 @@ internal object FloatingKeyboardGeometry {
         return (snapToNearest(absolute, anchors, threshold) - basePosition).toFloat()
     }
 
+    /**
+     * Linear interpolation between [start] and [end] for the floating card's
+     * mode transition. [fraction] is clamped, so an overshooting interpolator
+     * cannot push the card past either resting rectangle.
+     */
+    fun lerp(
+        start: Float,
+        end: Float,
+        fraction: Float,
+    ): Float = start + (end - start) * fraction.coerceIn(0f, 1f)
+
     /** The anchor closest to [position], or [position] itself if none is near. */
     fun snapToNearest(
         position: Int,

@@ -5,12 +5,16 @@
 
 package com.osfans.trime.ime.keyboard
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Outline
 import android.graphics.Point
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.util.TypedValue
@@ -20,7 +24,10 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import android.view.ViewTreeObserver
 import android.view.WindowInsets
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
@@ -256,6 +263,28 @@ class FloatingKeyboardDelegate(override val di: DI) : DIAware {
 
     private var floatingCollapsed = false
 
+    /**
+     * A docked/floating mode switch that is waiting for the first layout in
+     * the new mode, plus the rectangle the card occupied before the switch.
+     * The transform is applied in a pre-draw callback, so the card is never
+     * drawn at its new resting position before the transition starts.
+     */
+    private var pendingModeTransition: PendingModeTransition? = null
+    private var modeTransitionAnimator: ValueAnimator? = null
+    private var modeTransitionPreDrawListener: ViewTreeObserver.OnPreDrawListener? = null
+
+    /** The rectangles the running transition travels between, for touch bounds. */
+    private var modeTransitionStartRect: RectF? = null
+    private var modeTransitionEndRect: RectF? = null
+
+    private val modeTransitionRunning: Boolean
+        get() = pendingModeTransition != null || modeTransitionAnimator != null
+
+    private class PendingModeTransition(
+        val startRect: RectF,
+        val toFloating: Boolean,
+    )
+
     private var floatingDragging = false
 
     private var keyboardRefreshPosted = false
@@ -338,12 +367,44 @@ class FloatingKeyboardDelegate(override val di: DI) : DIAware {
         val keyboardView = keyboardView ?: return false
         if (!floatingActive || keyboardView.width <= 0 || keyboardView.height <= 0) return false
         keyboardView.getLocationInWindow(floatingKeyboardBoundsLocation)
+        // During a mode transition the card is scaled, so its visual size is
+        // not its layout size. The whole path stays touchable, otherwise the
+        // part of the card that has already moved up would let touches fall
+        // through to the app underneath.
         out.set(
             floatingKeyboardBoundsLocation[0],
             floatingKeyboardBoundsLocation[1],
-            floatingKeyboardBoundsLocation[0] + keyboardView.width,
-            floatingKeyboardBoundsLocation[1] + keyboardView.height,
+            floatingKeyboardBoundsLocation[0] +
+                (keyboardView.width * keyboardView.scaleX).roundToInt(),
+            floatingKeyboardBoundsLocation[1] +
+                (keyboardView.height * keyboardView.scaleY).roundToInt(),
         )
+        val transitionStart = modeTransitionStartRect
+        val transitionEnd = modeTransitionEndRect
+        if (transitionStart != null && transitionEnd != null) {
+            val offsetX =
+                floatingKeyboardBoundsLocation[0] -
+                    (keyboardView.left + keyboardView.translationX)
+            val offsetY =
+                floatingKeyboardBoundsLocation[1] -
+                    (keyboardView.top + keyboardView.translationY)
+            out.union(
+                Rect(
+                    (transitionStart.left + offsetX).roundToInt(),
+                    (transitionStart.top + offsetY).roundToInt(),
+                    (transitionStart.right + offsetX).roundToInt(),
+                    (transitionStart.bottom + offsetY).roundToInt(),
+                ),
+            )
+            out.union(
+                Rect(
+                    (transitionEnd.left + offsetX).roundToInt(),
+                    (transitionEnd.top + offsetY).roundToInt(),
+                    (transitionEnd.right + offsetX).roundToInt(),
+                    (transitionEnd.bottom + offsetY).roundToInt(),
+                ),
+            )
+        }
         // The popup layer is full-screen and can extend past the card. Those
         // parts still belong to the IME window and must stay touchable.
         if (popup.getVisibleBounds(floatingPopupBounds)) {
@@ -444,6 +505,8 @@ class FloatingKeyboardDelegate(override val di: DI) : DIAware {
      * manual dock still lasts for the current visible session.
      */
     fun onInputViewHidden() {
+        cancelModeTransition()
+        settleModeTransition()
         landscapeDockOverride = false
         pendingModeReevaluation = true
         hideHeightLimitHint()
@@ -652,6 +715,7 @@ class FloatingKeyboardDelegate(override val di: DI) : DIAware {
     /** Shrinks a card that no longer fits after a layout change or rotation. */
     private fun clampFloatingScaleToScreen() {
         if (!floatingActive || floatingCollapsed || floatingDragging || resizeChanged) return
+        if (modeTransitionRunning) return
         if (keyboardPage.floatingScalePercent <= floatingMaxScalePercent()) return
         applyFloatingGeometry()
     }
@@ -710,6 +774,8 @@ class FloatingKeyboardDelegate(override val di: DI) : DIAware {
         }
         keyboardView.translationX = 0f
         keyboardView.translationY = 0f
+        keyboardView.scaleX = 1f
+        keyboardView.scaleY = 1f
         keyboardView.elevation = 0f
         popup.root.translationZ = 0f
         keyboardView.clipToOutline = false
@@ -798,27 +864,20 @@ class FloatingKeyboardDelegate(override val di: DI) : DIAware {
 
     private fun normalizedFraction(value: Float): Float = value.takeIf { it in 0f..1f } ?: FloatingKeyboardPrefs.UNSET_FRACTION
 
-    private fun positionFloatingCard() {
-        val host = host ?: return
-        val keyboardView = keyboardView ?: return
-        if (!floatingActive) return
-        val cardWidth = keyboardView.width
-        val cardHeight = keyboardView.height
-        if (cardWidth <= 0 || cardHeight <= 0) return
+    /**
+     * The translation that puts the card at its saved (or default) position
+     * for the given card size, without applying it.
+     */
+    private fun targetFloatingTranslation(
+        cardWidth: Int,
+        cardHeight: Int,
+    ): Pair<Float, Float> {
+        val host = host ?: return 0f to 0f
+        val keyboardView = keyboardView ?: return 0f to 0f
         val baseX = keyboardView.left
         val baseY = keyboardView.top
-        if (floatingDragging) {
-            // The layout may change while the card is being dragged (for example when
-            // the keyboard height is updated). Keep the finger-anchored position and
-            // only clamp it, instead of restoring the previously saved position.
-            keyboardView.translationX = clampFloatingX(keyboardView.translationX, cardWidth, baseX)
-            keyboardView.translationY = clampFloatingY(keyboardView.translationY, cardHeight, baseY)
-            updateDragHandlePosition()
-            updatePreeditTranslation()
-            return
-        }
         val (savedX, savedY) = savedFloatingPosition()
-        keyboardView.translationX =
+        val translationX =
             if (savedX == FloatingKeyboardPrefs.UNSET_FRACTION) {
                 floatingDefaultTranslationX(cardWidth)
             } else {
@@ -837,7 +896,7 @@ class FloatingKeyboardDelegate(override val di: DI) : DIAware {
                     baseX = baseX,
                 )
             }
-        keyboardView.translationY =
+        val translationY =
             if (savedY == FloatingKeyboardPrefs.UNSET_FRACTION) {
                 floatingDefaultTranslationY(cardHeight)
             } else {
@@ -856,6 +915,36 @@ class FloatingKeyboardDelegate(override val di: DI) : DIAware {
                     baseY = baseY,
                 )
             }
+        return translationX to translationY
+    }
+
+    private fun positionFloatingCard() {
+        val keyboardView = keyboardView ?: return
+        if (!floatingActive) return
+        // The transition owns the transform until it settles; a layout change
+        // in between (the keyboard is rebuilt at the new scale) must not snap
+        // the card to its resting position.
+        if (modeTransitionRunning) return
+        val cardWidth = keyboardView.width
+        val cardHeight = keyboardView.height
+        if (cardWidth <= 0 || cardHeight <= 0) return
+        if (floatingDragging) {
+            // The layout may change while the card is being dragged (for example when
+            // the keyboard height is updated). Keep the finger-anchored position and
+            // only clamp it, instead of restoring the previously saved position.
+            keyboardView.translationX =
+                clampFloatingX(keyboardView.translationX, cardWidth, keyboardView.left)
+            keyboardView.translationY =
+                clampFloatingY(keyboardView.translationY, cardHeight, keyboardView.top)
+            updateDragHandlePosition()
+            updatePreeditTranslation()
+            return
+        }
+        val (translationX, translationY) = targetFloatingTranslation(cardWidth, cardHeight)
+        keyboardView.translationX = translationX
+        keyboardView.translationY = translationY
+        keyboardView.scaleX = 1f
+        keyboardView.scaleY = 1f
         updateDragHandlePosition()
         updatePreeditTranslation()
     }
@@ -908,6 +997,8 @@ class FloatingKeyboardDelegate(override val di: DI) : DIAware {
         val host = host ?: return false
         val keyboardView = keyboardView ?: return false
         if (!floatingActive) return false
+        // The card is still travelling to its resting position.
+        if (modeTransitionRunning) return true
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 floatingDragging = true
@@ -964,6 +1055,7 @@ class FloatingKeyboardDelegate(override val di: DI) : DIAware {
         val host = host ?: return false
         val keyboardView = keyboardView ?: return false
         if (!floatingActive || floatingCollapsed) return false
+        if (modeTransitionRunning) return true
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 resizeStartRawX = event.rawX
@@ -1146,7 +1238,10 @@ class FloatingKeyboardDelegate(override val di: DI) : DIAware {
         prefs.floatingKeyboard.portraitFloat.getValue()
     }
 
-    private fun applyEffectiveFloatingMode(reevaluateKeyboard: Boolean = false) {
+    private fun applyEffectiveFloatingMode(
+        reevaluateKeyboard: Boolean = false,
+        animate: Boolean = false,
+    ) {
         val shouldFloat = shouldUseFloatingMode()
         if (shouldFloat == floatingActive) {
             // The mode did not change, but a docked keyboard can still need
@@ -1154,6 +1249,12 @@ class FloatingKeyboardDelegate(override val di: DI) : DIAware {
             if (reevaluateKeyboard) scheduleKeyboardRefresh(reevaluateKeyboard = true)
             return
         }
+        // Capture where the card is on screen before the layout switches, so
+        // the transition can start from there. Rotation and the first layout
+        // pass animate = false: the old rectangle is not meaningful there.
+        val startRect =
+            if (animate && ValueAnimator.areAnimatorsEnabled()) captureVisualRect() else null
+        cancelModeTransition()
         floatingActive = shouldFloat
         keyboardPage.isFloating = shouldFloat
         if (!shouldFloat) {
@@ -1167,6 +1268,11 @@ class FloatingKeyboardDelegate(override val di: DI) : DIAware {
         // The landscape variant also depends on the new floating mode.
         scheduleKeyboardRefresh(reevaluateKeyboard = true)
         service.requestInputViewInsetsUpdate()
+        if (startRect != null) {
+            scheduleModeTransition(startRect, shouldFloat)
+        } else {
+            settleModeTransition()
+        }
     }
 
     /**
@@ -1180,7 +1286,7 @@ class FloatingKeyboardDelegate(override val di: DI) : DIAware {
         if (prefs.floatingKeyboard.portraitFloat.getValue()) {
             landscapeDockOverride = false
         }
-        applyEffectiveFloatingMode(reevaluateKeyboard = true)
+        applyEffectiveFloatingMode(reevaluateKeyboard = true, animate = true)
     }
 
     /**
@@ -1194,10 +1300,10 @@ class FloatingKeyboardDelegate(override val di: DI) : DIAware {
         if (host == null || keyboardView == null) return
         if (isLandscapeWindow()) {
             landscapeDockOverride = !floating
-            applyEffectiveFloatingMode(reevaluateKeyboard = true)
+            applyEffectiveFloatingMode(reevaluateKeyboard = true, animate = true)
         } else {
             prefs.floatingKeyboard.portraitFloat.setValue(floating)
-            applyEffectiveFloatingMode(reevaluateKeyboard = true)
+            applyEffectiveFloatingMode(reevaluateKeyboard = true, animate = true)
         }
     }
 
@@ -1248,8 +1354,203 @@ class FloatingKeyboardDelegate(override val di: DI) : DIAware {
         }
     }
 
+    /**
+     * The rectangle the card currently occupies on screen, in host
+     * coordinates, including any transition transform already applied.
+     */
+    private fun captureVisualRect(): RectF? {
+        // A switch that has not been drawn yet still shows the card at the
+        // rectangle it started from.
+        pendingModeTransition?.let { return RectF(it.startRect) }
+        val keyboardView = keyboardView ?: return null
+        if (keyboardView.width <= 0 || keyboardView.height <= 0) return null
+        val left =
+            keyboardView.left + keyboardView.translationX +
+                keyboardView.pivotX * (1f - keyboardView.scaleX)
+        val top =
+            keyboardView.top + keyboardView.translationY +
+                keyboardView.pivotY * (1f - keyboardView.scaleY)
+        return RectF(
+            left,
+            top,
+            left + keyboardView.width * keyboardView.scaleX,
+            top + keyboardView.height * keyboardView.scaleY,
+        )
+    }
+
+    /**
+     * Waits for the first layout in the new mode, then morphs the card from
+     * [startRect] to its new resting rectangle. Applying the starting
+     * transform in a pre-draw callback means the card is never drawn at the
+     * new position first, which is what made it shake and teleport.
+     */
+    private fun scheduleModeTransition(
+        startRect: RectF,
+        toFloating: Boolean,
+    ) {
+        val keyboardView = keyboardView ?: return
+        pendingModeTransition = PendingModeTransition(startRect, toFloating)
+        modeTransitionStartRect = startRect
+        modeTransitionEndRect = null
+        val listener =
+            ViewTreeObserver.OnPreDrawListener {
+                modeTransitionPreDrawListener?.let {
+                    keyboardView.viewTreeObserver.removeOnPreDrawListener(it)
+                }
+                modeTransitionPreDrawListener = null
+                val pending = pendingModeTransition
+                pendingModeTransition = null
+                if (pending != null) {
+                    startModeTransition(pending.startRect, pending.toFloating)
+                }
+                true
+            }
+        modeTransitionPreDrawListener = listener
+        val observer = keyboardView.viewTreeObserver
+        if (observer.isAlive) {
+            observer.addOnPreDrawListener(listener)
+        } else {
+            pendingModeTransition = null
+            modeTransitionPreDrawListener = null
+            modeTransitionStartRect = null
+            settleModeTransition()
+        }
+    }
+
+    private fun startModeTransition(
+        startRect: RectF,
+        toFloating: Boolean,
+    ) {
+        val keyboardView = keyboardView ?: return
+        if (keyboardView.width <= 0 || keyboardView.height <= 0) {
+            modeTransitionStartRect = null
+            settleModeTransition()
+            return
+        }
+        val endRect = currentEndRect(toFloating)
+        modeTransitionStartRect = startRect
+        modeTransitionEndRect = endRect
+        val threshold = context.dp(FLOATING_TRANSITION_MIN_DISTANCE_DP).toFloat()
+        val close =
+            kotlin.math.abs(startRect.left - endRect.left) < threshold &&
+                kotlin.math.abs(startRect.top - endRect.top) < threshold &&
+                kotlin.math.abs(startRect.width() - endRect.width()) < threshold &&
+                kotlin.math.abs(startRect.height() - endRect.height()) < threshold
+        if (close) {
+            modeTransitionStartRect = null
+            modeTransitionEndRect = null
+            settleModeTransition()
+            return
+        }
+        keyboardView.pivotX = 0f
+        keyboardView.pivotY = 0f
+        applyModeTransitionFrame(startRect, endRect, 0f)
+        val animator = ValueAnimator.ofFloat(0f, 1f)
+        animator.duration =
+            if (toFloating) FLOATING_TRANSITION_EXPAND_MS else FLOATING_TRANSITION_DOCK_MS
+        animator.interpolator =
+            if (toFloating) DecelerateInterpolator() else AccelerateDecelerateInterpolator()
+        animator.addUpdateListener {
+            // The end rectangle is recomputed every frame: the keyboard is
+            // rebuilt at the new scale during the transition, which changes
+            // the card height, and interpolating against the current size
+            // keeps the visual rectangle on one smooth path.
+            val currentEnd = currentEndRect(toFloating)
+            modeTransitionEndRect = currentEnd
+            applyModeTransitionFrame(startRect, currentEnd, it.animatedValue as Float)
+        }
+        animator.addListener(
+            object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    // A cancelled transition was already replaced or settled
+                    // by whoever cancelled it.
+                    if (modeTransitionAnimator === animator) {
+                        modeTransitionAnimator = null
+                        modeTransitionStartRect = null
+                        modeTransitionEndRect = null
+                        settleModeTransition()
+                    }
+                }
+            },
+        )
+        modeTransitionAnimator = animator
+        animator.start()
+    }
+
+    /** The resting rectangle in the mode being switched to, in host coordinates. */
+    private fun currentEndRect(toFloating: Boolean): RectF {
+        val keyboardView = keyboardView ?: return RectF()
+        val (translationX, translationY) =
+            if (toFloating) {
+                targetFloatingTranslation(keyboardView.width, keyboardView.height)
+            } else {
+                0f to 0f
+            }
+        val left = keyboardView.left + translationX
+        val top = keyboardView.top + translationY
+        return RectF(left, top, left + keyboardView.width, top + keyboardView.height)
+    }
+
+    private fun applyModeTransitionFrame(
+        startRect: RectF,
+        endRect: RectF,
+        fraction: Float,
+    ) {
+        val keyboardView = keyboardView ?: return
+        if (keyboardView.width <= 0 || keyboardView.height <= 0) return
+        val left = FloatingKeyboardGeometry.lerp(startRect.left, endRect.left, fraction)
+        val top = FloatingKeyboardGeometry.lerp(startRect.top, endRect.top, fraction)
+        val right = FloatingKeyboardGeometry.lerp(startRect.right, endRect.right, fraction)
+        val bottom = FloatingKeyboardGeometry.lerp(startRect.bottom, endRect.bottom, fraction)
+        keyboardView.scaleX = ((right - left) / keyboardView.width).coerceAtLeast(0.01f)
+        keyboardView.scaleY = ((bottom - top) / keyboardView.height).coerceAtLeast(0.01f)
+        // The pivot is the top-left corner during the transition.
+        keyboardView.translationX = left - keyboardView.left
+        keyboardView.translationY = top - keyboardView.top
+        updateDragHandlePosition()
+        updatePreeditTranslation()
+    }
+
+    /** Ends any transition transform and puts the card at its resting place. */
+    private fun settleModeTransition() {
+        val keyboardView = keyboardView ?: return
+        keyboardView.scaleX = 1f
+        keyboardView.scaleY = 1f
+        keyboardView.pivotX = keyboardView.width / 2f
+        keyboardView.pivotY = keyboardView.height / 2f
+        if (floatingActive) {
+            positionFloatingCard()
+        } else {
+            keyboardView.translationX = 0f
+            keyboardView.translationY = 0f
+            updateDragHandlePosition()
+            updatePreeditTranslation()
+        }
+        service.requestInputViewInsetsUpdate()
+    }
+
+    /** Drops a pending or running transition without settling its transform. */
+    private fun cancelModeTransition() {
+        pendingModeTransition = null
+        modeTransitionPreDrawListener?.let { listener ->
+            val observer = keyboardView?.viewTreeObserver
+            if (observer?.isAlive == true) {
+                observer.removeOnPreDrawListener(listener)
+            }
+        }
+        modeTransitionPreDrawListener = null
+        modeTransitionAnimator?.let { animator ->
+            modeTransitionAnimator = null
+            animator.cancel()
+        }
+        modeTransitionStartRect = null
+        modeTransitionEndRect = null
+    }
+
     /** Releases gesture state when the input view is going away. */
     fun onDetachedFromWindow() {
+        cancelModeTransition()
+        settleModeTransition()
         floatingDragging = false
         resizeChanged = false
         resizeLastWidth = 0
@@ -1296,5 +1597,12 @@ class FloatingKeyboardDelegate(override val di: DI) : DIAware {
         private const val FLOATING_HINT_PADDING_VERTICAL_DP = 4
         private const val FLOATING_HINT_CORNER_RADIUS_DP = 8
         private const val FLOATING_HINT_TEXT_SIZE_SP = 12f
+
+        /** How long the card takes to morph between docked and floating. */
+        private const val FLOATING_TRANSITION_EXPAND_MS = 280L
+        private const val FLOATING_TRANSITION_DOCK_MS = 220L
+
+        /** Below this distance the morph is skipped and the card just settles. */
+        private const val FLOATING_TRANSITION_MIN_DISTANCE_DP = 8
     }
 }
