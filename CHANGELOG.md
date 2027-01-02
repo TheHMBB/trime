@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.3.14-bai4-beta4] - 2027-01-02
+
+### 🚀 Features
+
+- *(keyboard)* Bundle the big-key pinyin schema (拼音•大鍵位) in the seed and merge its two-stage initial/final-group keyboards into the Tongwenfeng theme; enabled by default for new installs after the nine-key schema, and topped up for existing users to enable manually
+- *(keyboard)* Animate the floating keyboard morphing between the docked rectangle and its saved position instead of teleporting, with no flash at the default position
+- *(keyboard)* Adjustable keyboard height (80%-130%) with a live-preview slider in the function page and virtual keyboard settings; key-face text scales with the keyboard so labels keep their proportion
+- *(popup)* Per-keyboard reading-order long-press menus (popup_layout: reading): items list in frequency order from the top-left with the first item highlighted
+- *(theme)* Undo/redo buttons in the Tongwenfeng toolbar and a redo edit action
+
 ## [3.3.14-bai4-beta3] - 2027-01-01
 
 ### 🚀 Features
