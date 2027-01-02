@@ -9,6 +9,10 @@ All notable changes to this project will be documented in this file.
 - *(clipboard)* Search within the current tab: typing is captured into a search bar on the keyboard page (Chinese composition included) instead of reaching the host editor, results filter the tab the search started from, sensitive entries stay searchable and masked, and the active filter shows in the title bar with tap-to-clear
 - *(clipboard)* Multi-select batch deletion in both the clipboard and favorites tabs: enter selection from the title bar, tap to pick entries (pinned included), select all, and delete with a count confirmation; delete-all now removes pinned entries too and each tab only ever touches its own table
 
+### 🐛 Bug Fixes
+
+- *(keyboard)* Virtual edit keys (big-key long-press select-all/copy/cut/paste, theme Control+c presets) no longer depend on the physical-keyboard Ctrl hook preferences, which are off by default and made copy silently do nothing; Ctrl+Shift+Z now redoes instead of undoing
+
 ## [3.3.14-bai4-beta4] - 2027-01-02
 
 ### 🚀 Features

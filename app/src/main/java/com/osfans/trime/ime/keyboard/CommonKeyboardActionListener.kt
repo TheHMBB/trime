@@ -542,8 +542,14 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                     metaState
                 }
                 val modifiers = KeyModifiers.fromMetaState(m).modifiers
+                // Explicit virtual edit keys (big-key long-press copy/cut/
+                // paste, theme Control+c presets, ...) must not depend on
+                // the physical-keyboard Ctrl hook preferences, which are
+                // off by default and made copy silently do nothing.
+                val forceEdit = (m and KeyEvent.META_CTRL_ON) != 0 &&
+                    keyEventCode in VIRTUAL_EDIT_KEYS
                 service.postRimeJob {
-                    if (service.hookKeyboard(keyEventCode, m)) {
+                    if (service.hookKeyboard(keyEventCode, m, forceEdit)) {
                         Timber.d("handleKey: hook")
                         return@postRimeJob
                     }
@@ -633,6 +639,17 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
     }
 
     companion object {
+        private val VIRTUAL_EDIT_KEYS = setOf(
+            KeyEvent.KEYCODE_A,
+            KeyEvent.KEYCODE_C,
+            KeyEvent.KEYCODE_V,
+            KeyEvent.KEYCODE_X,
+            KeyEvent.KEYCODE_Y,
+            KeyEvent.KEYCODE_Z,
+            KeyEvent.KEYCODE_DPAD_LEFT,
+            KeyEvent.KEYCODE_DPAD_RIGHT,
+        )
+
         /**
          * Regex for combined key events.
          * group(1) captures either:

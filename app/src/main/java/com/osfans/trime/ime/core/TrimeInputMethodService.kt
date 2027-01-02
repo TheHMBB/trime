@@ -1067,24 +1067,35 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
     fun hookKeyboard(
         code: Int,
         mask: Int,
+        force: Boolean = false,
     ): Boolean {
         val ic = currentInputConnection ?: return false
-        // 没按下 Ctrl 键
-        if (mask != KeyEvent.META_CTRL_ON) {
+        // 没按下 Ctrl 键 (redo arrives as Ctrl+Shift+Z)
+        if (mask != KeyEvent.META_CTRL_ON &&
+            mask != (KeyEvent.META_CTRL_ON or KeyEvent.META_SHIFT_ON)
+        ) {
             return false
         }
 
-        if (prefs.keyboard.hookCtrlZY.getValue()) {
+        if ((force || prefs.keyboard.hookCtrlZY.getValue())) {
             when (code) {
                 KeyEvent.KEYCODE_Y -> return ic.performContextMenuAction(android.R.id.redo)
-                KeyEvent.KEYCODE_Z -> return ic.performContextMenuAction(android.R.id.undo)
+
+                KeyEvent.KEYCODE_Z ->
+                    return ic.performContextMenuAction(
+                        if ((mask and KeyEvent.META_SHIFT_ON) != 0) {
+                            android.R.id.redo
+                        } else {
+                            android.R.id.undo
+                        },
+                    )
             }
         }
 
         when (code) {
             KeyEvent.KEYCODE_A -> {
                 // 全选
-                return if (prefs.keyboard.hookCtrlA.getValue()) {
+                return if ((force || prefs.keyboard.hookCtrlA.getValue())) {
                     ic.performContextMenuAction(android.R.id.selectAll)
                 } else {
                     false
@@ -1093,7 +1104,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
 
             KeyEvent.KEYCODE_X -> {
                 // 剪切
-                if (prefs.keyboard.hookCtrlCV.getValue()) {
+                if ((force || prefs.keyboard.hookCtrlCV.getValue())) {
                     val etr = ExtractedTextRequest()
                     etr.token = 0
                     val et = ic.getExtractedText(etr, 0)
@@ -1107,7 +1118,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
 
             KeyEvent.KEYCODE_C -> {
                 // 复制
-                if (prefs.keyboard.hookCtrlCV.getValue()) {
+                if ((force || prefs.keyboard.hookCtrlCV.getValue())) {
                     val etr = ExtractedTextRequest()
                     etr.token = 0
                     val et = ic.getExtractedText(etr, 0)
@@ -1128,7 +1139,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
 
             KeyEvent.KEYCODE_V -> {
                 // 粘贴
-                if (prefs.keyboard.hookCtrlCV.getValue()) {
+                if ((force || prefs.keyboard.hookCtrlCV.getValue())) {
                     val etr = ExtractedTextRequest()
                     etr.token = 0
                     val et = ic.getExtractedText(etr, 0)
@@ -1147,7 +1158,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
             }
 
             KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                if (prefs.keyboard.hookCtrlLR.getValue()) {
+                if ((force || prefs.keyboard.hookCtrlLR.getValue())) {
                     val etr = ExtractedTextRequest()
                     etr.token = 0
                     val et = ic.getExtractedText(etr, 0)
@@ -1160,7 +1171,7 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
             }
 
             KeyEvent.KEYCODE_DPAD_LEFT ->
-                if (prefs.keyboard.hookCtrlLR.getValue()) {
+                if ((force || prefs.keyboard.hookCtrlLR.getValue())) {
                     val etr = ExtractedTextRequest()
                     etr.token = 0
                     val et = ic.getExtractedText(etr, 0)
