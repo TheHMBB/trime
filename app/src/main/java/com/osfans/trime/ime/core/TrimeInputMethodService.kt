@@ -7,6 +7,7 @@ package com.osfans.trime.ime.core
 
 import android.annotation.SuppressLint
 import android.app.Dialog
+import android.content.ClipData
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
@@ -325,9 +326,8 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
                             else -> {
                                 val keyCode = it.value.keyCode
                                 if (ClipboardSearchSession.active &&
-                                    keyCode == KeyEvent.KEYCODE_DEL
+                                    handleSearchNavigationKey(keyCode, it.modifiers)
                                 ) {
-                                    ClipboardSearchSession.backspace()
                                     return@msg
                                 }
                                 val metaState =
@@ -1063,12 +1063,117 @@ open class TrimeInputMethodService : LifecycleInputMethodService() {
         return ic.performContextMenuAction(android.R.id.shareText)
     }
 
+    /**
+     * While a clipboard search captures typing, its search box is the editor:
+     * navigation and delete keys move the search cursor instead of the host
+     * editor's. Returns true when the key was consumed by the search.
+     */
+    private fun handleSearchNavigationKey(
+        keyCode: Int,
+        modifiers: KeyModifiers,
+    ): Boolean {
+        if (modifiers.ctrl || modifiers.alt || modifiers.meta) return true
+        when (keyCode) {
+            KeyEvent.KEYCODE_DEL -> ClipboardSearchSession.backspace()
+
+            KeyEvent.KEYCODE_FORWARD_DEL -> ClipboardSearchSession.forwardDelete()
+
+            KeyEvent.KEYCODE_MOVE_HOME, KeyEvent.KEYCODE_DPAD_UP ->
+                ClipboardSearchSession.moveHome()
+
+            KeyEvent.KEYCODE_MOVE_END, KeyEvent.KEYCODE_DPAD_DOWN ->
+                ClipboardSearchSession.moveEnd()
+
+            KeyEvent.KEYCODE_DPAD_LEFT -> ClipboardSearchSession.moveCursor(-1)
+
+            KeyEvent.KEYCODE_DPAD_RIGHT -> ClipboardSearchSession.moveCursor(1)
+
+            KeyEvent.KEYCODE_ESCAPE ->
+                if (ClipboardSearchSession.selectedAll) {
+                    ClipboardSearchSession.deselect()
+                } else {
+                    ClipboardSearchSession.cancel()
+                }
+
+            else -> return false
+        }
+        return true
+    }
+
+    /**
+     * Control edit keys while a clipboard search is active: select all,
+     * undo/redo, copy/cut/paste and word jumps all act on the search query.
+     * This is what makes the backspace swipe presets work in the search box
+     * (swipe up = Control+a + BackSpace, swipe down = Control+z + Control+a
+     * + End) and keeps them from selecting or undoing text in the host
+     * editor behind the search.
+     */
+    private fun handleSearchEditKey(
+        code: Int,
+        mask: Int,
+    ): Boolean {
+        val shift = (mask and KeyEvent.META_SHIFT_ON) != 0
+        when (code) {
+            KeyEvent.KEYCODE_A -> ClipboardSearchSession.selectAll()
+
+            KeyEvent.KEYCODE_Z ->
+                if (shift) {
+                    if (ClipboardSearchSession.redo()) clearCompositionSoon()
+                } else {
+                    if (ClipboardSearchSession.undo()) clearCompositionSoon()
+                }
+
+            KeyEvent.KEYCODE_Y -> if (ClipboardSearchSession.redo()) clearCompositionSoon()
+
+            KeyEvent.KEYCODE_C ->
+                ClipboardSearchSession.selectedText()?.let { text ->
+                    clipboardManager.setPrimaryClip(ClipData.newPlainText("clipboard search", text))
+                    ClipboardSearchSession.deselect()
+                }
+
+            KeyEvent.KEYCODE_X ->
+                ClipboardSearchSession.cut()?.let { text ->
+                    clipboardManager.setPrimaryClip(ClipData.newPlainText("clipboard search", text))
+                    clearCompositionSoon()
+                }
+
+            KeyEvent.KEYCODE_V -> {
+                val text = clipboardManager.primaryClip
+                    ?.getItemAt(0)
+                    ?.coerceToText(this)
+                    ?.toString()
+                    ?.replace(Regex("[\\r\\n]+"), " ")
+                    ?.take(500)
+                if (!text.isNullOrEmpty()) ClipboardSearchSession.append(text)
+            }
+
+            KeyEvent.KEYCODE_DPAD_LEFT -> ClipboardSearchSession.moveWord(forward = false)
+
+            KeyEvent.KEYCODE_DPAD_RIGHT -> ClipboardSearchSession.moveWord(forward = true)
+        }
+        // Swallow every Control combo while searching: none of them may
+        // reach the host editor behind the search box.
+        return true
+    }
+
+    private fun clearCompositionSoon() {
+        postRimeJob { clearComposition() }
+    }
+
     /** 編輯操作 */
     fun hookKeyboard(
         code: Int,
         mask: Int,
         force: Boolean = false,
     ): Boolean {
+        if (ClipboardSearchSession.active &&
+            (
+                mask == KeyEvent.META_CTRL_ON ||
+                    mask == (KeyEvent.META_CTRL_ON or KeyEvent.META_SHIFT_ON)
+                )
+        ) {
+            return handleSearchEditKey(code, mask)
+        }
         val ic = currentInputConnection ?: return false
         // 没按下 Ctrl 键 (redo arrives as Ctrl+Shift+Z)
         if (mask != KeyEvent.META_CTRL_ON &&

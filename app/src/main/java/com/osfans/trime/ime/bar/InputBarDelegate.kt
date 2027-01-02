@@ -277,8 +277,15 @@ class InputBarDelegate(override val di: DI) :
             ClipboardHelper.addOnUpdateListener(onClipboardUpdateListener)
             com.osfans.trime.ime.clipboard.ClipboardSearchSession.onChanged = {
                 service.lifecycleScope.launch {
-                    alwaysUi.searchUi.queryLabel.text =
-                        com.osfans.trime.ime.clipboard.ClipboardSearchSession.displayText
+                    val session = com.osfans.trime.ime.clipboard.ClipboardSearchSession
+                    alwaysUi.searchUi.setQuery(
+                        session.displayText,
+                        session.displayCursor,
+                        session.selectedAll,
+                        session.composingStart,
+                        session.composingEnd,
+                    )
+                    alwaysUi.searchUi.setBlinking(session.active)
                     evalAlwaysUiState()
                 }
             }

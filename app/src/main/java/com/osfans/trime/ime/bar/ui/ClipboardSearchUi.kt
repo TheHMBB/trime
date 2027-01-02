@@ -6,7 +6,15 @@
 package com.osfans.trime.ime.bar.ui
 
 import android.content.Context
+import android.graphics.Color
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.TextUtils
+import android.text.style.BackgroundColorSpan
+import android.text.style.ForegroundColorSpan
+import android.text.style.UnderlineSpan
+import android.view.Gravity
+import android.view.View
 import com.osfans.trime.R
 import com.osfans.trime.data.theme.ThemeScope
 import splitties.dimensions.dp
@@ -46,9 +54,9 @@ class ClipboardSearchUi(
         textView {
             isSingleLine = true
             ellipsize = TextUtils.TruncateAt.START
+            gravity = Gravity.CENTER_VERTICAL
+            includeFontPadding = false
             setTextColor(scope.colors.candidateTextColor)
-            hint = ctx.getString(R.string.clipboard_search_hint)
-            setHintTextColor(scope.colors.candidateTextColor)
         }
 
     val clearButton =
@@ -104,11 +112,152 @@ class ClipboardSearchUi(
             )
         }
 
+    // The query is rendered with a blinking cursor spliced in, a highlight
+    // over the whole text while it is selected, and an underline under the
+    // composing part — the search box should read as a real input field.
+    private var queryText = ""
+    private var cursorPos = 0
+    private var selectedAll = false
+    private var composingStart = 0
+    private var composingEnd = 0
+    private var cursorOn = true
+    private var blinking = false
+
+    private val blinkRunnable =
+        object : Runnable {
+            override fun run() {
+                if (!blinking) return
+                cursorOn = !cursorOn
+                render()
+                queryLabel.postDelayed(this, BLINK_MS)
+            }
+        }
+
+    init {
+        queryLabel.addOnAttachStateChangeListener(
+            object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) {
+                    if (blinking) restartBlink()
+                }
+
+                override fun onViewDetachedFromWindow(v: View) {
+                    queryLabel.removeCallbacks(blinkRunnable)
+                }
+            },
+        )
+        render()
+    }
+
+    fun setQuery(
+        text: String,
+        cursor: Int,
+        selectedAll: Boolean,
+        composingStart: Int,
+        composingEnd: Int,
+    ) {
+        queryText = text
+        cursorPos = cursor.coerceIn(0, text.length)
+        this.selectedAll = selectedAll
+        this.composingStart = composingStart.coerceIn(0, text.length)
+        this.composingEnd = composingEnd.coerceIn(this.composingStart, text.length)
+        // Any edit or cursor move shows the cursor solid again, like an editor.
+        if (blinking) restartBlink() else render()
+    }
+
+    fun setBlinking(on: Boolean) {
+        if (blinking == on) return
+        blinking = on
+        if (on) {
+            restartBlink()
+        } else {
+            queryLabel.removeCallbacks(blinkRunnable)
+            cursorOn = true
+            render()
+        }
+    }
+
+    private fun restartBlink() {
+        queryLabel.removeCallbacks(blinkRunnable)
+        cursorOn = true
+        render()
+        if (queryLabel.isAttachedToWindow) {
+            queryLabel.postDelayed(blinkRunnable, BLINK_MS)
+        }
+    }
+
+    private fun render() {
+        val colors = scope.colors
+        val builder = SpannableStringBuilder()
+        if (queryText.isEmpty()) {
+            builder.append(CURSOR)
+            builder.setSpan(
+                ForegroundColorSpan(if (cursorOn) colors.candidateTextColor else Color.TRANSPARENT),
+                0,
+                1,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+            val hintStart = builder.length
+            builder.append(ctx.getString(R.string.clipboard_search_hint))
+            builder.setSpan(
+                ForegroundColorSpan(
+                    Color.argb(
+                        140,
+                        Color.red(colors.candidateTextColor),
+                        Color.green(colors.candidateTextColor),
+                        Color.blue(colors.candidateTextColor),
+                    ),
+                ),
+                hintStart,
+                builder.length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+            queryLabel.text = builder
+            return
+        }
+        builder.append(queryText)
+        if (composingEnd > composingStart) {
+            builder.setSpan(
+                UnderlineSpan(),
+                composingStart,
+                composingEnd,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+        }
+        if (selectedAll) {
+            builder.setSpan(
+                BackgroundColorSpan(colors.hilitedCandidateBackColor),
+                0,
+                builder.length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+            builder.setSpan(
+                ForegroundColorSpan(colors.hilitedCandidateTextColor),
+                0,
+                builder.length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+        } else {
+            builder.insert(cursorPos, CURSOR)
+            builder.setSpan(
+                ForegroundColorSpan(if (cursorOn) colors.candidateTextColor else Color.TRANSPARENT),
+                cursorPos,
+                cursorPos + 1,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+        }
+        queryLabel.text = builder
+    }
+
     fun refreshColors() {
         cancelButton.imageDrawable?.setTint(scope.colors.candidateTextColor)
         queryLabel.setTextColor(scope.colors.candidateTextColor)
-        queryLabel.setHintTextColor(scope.colors.candidateTextColor)
         clearButton.imageDrawable?.setTint(scope.colors.candidateTextColor)
         doneButton.imageDrawable?.setTint(scope.colors.candidateTextColor)
+        render()
+    }
+
+    private companion object {
+        const val CURSOR = "▏"
+        const val BLINK_MS = 530L
     }
 }

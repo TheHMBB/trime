@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 ### 🐛 Bug Fixes
 
 - *(keyboard)* Virtual edit keys (big-key long-press select-all/copy/cut/paste, theme Control+c presets) no longer depend on the physical-keyboard Ctrl hook preferences, which are off by default and made copy silently do nothing; Ctrl+Shift+Z now redoes instead of undoing
+- *(clipboard)* The search box now behaves like a real input field: blinking cursor, select-all highlight and composing underline, and the edit keys act on the query instead of the host editor — backspace swipe up clears the whole query, swipe down undoes and restores it, and copy/cut/paste, cursor keys and word jumps work in the search box
 
 ## [3.3.14-bai4-beta4] - 2027-01-02
 

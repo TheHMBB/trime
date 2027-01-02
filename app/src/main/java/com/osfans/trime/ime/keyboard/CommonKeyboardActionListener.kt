@@ -22,6 +22,7 @@ import com.osfans.trime.data.theme.ColorManager
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeManager
 import com.osfans.trime.data.theme.model.LiquidKeyboard
+import com.osfans.trime.ime.clipboard.ClipboardSearchSession
 import com.osfans.trime.ime.core.TrimeInputMethodService
 import com.osfans.trime.ime.dialog.EnabledSchemaPickerDialog
 import com.osfans.trime.ime.feedback.InputFeedbackManager
@@ -549,6 +550,17 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                 val forceEdit = (m and KeyEvent.META_CTRL_ON) != 0 &&
                     keyEventCode in VIRTUAL_EDIT_KEYS
                 service.postRimeJob {
+                    // Backspace with the search query fully selected (the
+                    // swipe-up preset) clears the search box, composing
+                    // included, instead of nibbling the composition.
+                    if (ClipboardSearchSession.active &&
+                        ClipboardSearchSession.selectedAll &&
+                        keyEventCode == KeyEvent.KEYCODE_DEL
+                    ) {
+                        ClipboardSearchSession.backspace()
+                        clearComposition()
+                        return@postRimeJob
+                    }
                     if (service.hookKeyboard(keyEventCode, m, forceEdit)) {
                         Timber.d("handleKey: hook")
                         return@postRimeJob
