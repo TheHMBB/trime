@@ -1088,6 +1088,45 @@ tool_bar:
 
 #键盘布局
 preset_keyboards:
+  wubi_bigkey:
+    author: "Muse prototype"
+    name: 五笔大键位19键
+    width: 12.5
+    popup_layout: reading
+    ascii_mode: 0
+    reset_ascii_mode: true
+    lock: true
+    keys:
+      - {click: q, long_click: '！', label_symbol: "！", symbol_text_size: 8, width: 12.5, key_back_color: bh1, key_text_color: th1}
+      - {click: w, long_click: '：', label_symbol: "：", symbol_text_size: 8, width: 12.5, key_back_color: bh1, key_text_color: th1}
+      - {click: wb_er, popup: ["wb_e", "wb_r"], width: 12.5, key_back_color: bh1, key_text_color: th1}
+      - {click: t, long_click: bk_sym_quest, label_symbol: "？", symbol_text_size: 8, width: 12.5, key_back_color: bh1, key_text_color: th1}
+      - {click: y, long_click: bk_edit_b, label_symbol: "全选", symbol_text_size: 8, width: 12.5, key_back_color: bh1, key_text_color: th1}
+      - {click: u, long_click: bk_edit_p, label_symbol: "复制", symbol_text_size: 8, width: 12.5, key_back_color: bh1, key_text_color: th1}
+      - {click: i, long_click: bk_edit_m, label_symbol: "剪切", symbol_text_size: 8, width: 12.5, key_back_color: bh1, key_text_color: th1}
+      - {click: wb_op, popup: ["wb_o", "wb_p"], width: 12.5, key_back_color: bh1, key_text_color: th1}
+
+      - {click: wb_as, popup: ["wb_a", "wb_s"], width: 12.5, key_back_color: bh2, key_text_color: th2}
+      - {click: d, popup: ["bk_sym_book", "bk_sym_paren", "bk_sym_bracket", "bk_sym_corner", "bk_sym_dquote", "bk_sym_squote", "bk_sym_dun", "bk_sym_semi", "bk_sym_colon", "bk_sym_quest", "bk_sym_excl", "bk_sym_ellipsis", "bk_sym_dash", "bk_sym_dot", "bk_sym_tilde"], label_symbol: "《》", symbol_text_size: 8, width: 12.5, key_back_color: bh2, key_text_color: th2}
+      - {click: f, long_click: '$', label_symbol: "$", symbol_text_size: 8, width: 12.5, key_back_color: bh2, key_text_color: th2}
+      - {click: g, long_click: '%', swipe_down: "date_time", label_symbol: "%", symbol_text_size: 8, width: 12.5, key_back_color: bh2, key_text_color: th2}
+      - {click: h, long_click: bk_at, label_symbol: "@", symbol_text_size: 8, width: 12.5, key_back_color: bh2, key_text_color: th2}
+      - {click: j, long_click: bk_edit_g, label_symbol: "粘贴", symbol_text_size: 8, width: 12.5, key_back_color: bh2, key_text_color: th2}
+      - {click: k, long_click: bk_sym_hash, label_symbol: "#", symbol_text_size: 8, width: 12.5, key_back_color: bh2, key_text_color: th2}
+      - {click: l, long_click: bk_sym_colon, label_symbol: "：", symbol_text_size: 8, width: 12.5, key_back_color: bh2, key_text_color: th2}
+
+      - {click: z, label: "z", long_click: '`', label_symbol: "`", symbol_text_size: 8, width: 12.5, key_back_color: bh3, key_text_color: th3}
+      - {click: wb_xc, popup: ["wb_x", "wb_c"], width: 12.5, key_back_color: bh3, key_text_color: th3}
+      - {click: wb_vb, popup: ["wb_v", "wb_b"], width: 12.5, key_back_color: bh3, key_text_color: th3}
+      - {click: wb_nm, popup: ["wb_n", "wb_m"], width: 12.5, key_back_color: bh3, key_text_color: th3}
+      - {click: Escape, label: "重输", width: 25, key_back_color: bbs, key_text_color: tbs}
+      - {click: BackSpace2, label: "退格", width: 25, key_back_color: bbs, key_text_color: tbs, swipe_up: '{Control+a}{BackSpace}', swipe_down: '{Control+z}{Control+a}{End}'}
+
+      - {click: Keyboard_number, label: "123", long_click: Menu, label_symbol: "菜单", symbol_text_size: 8, width: 15, key_back_color: bgn, key_text_color: tgn}
+      - {click: ',', label: "，", long_click: bk_symbol, label_symbol: "符号", symbol_text_size: 8, width: 15, key_back_color: bh4, key_text_color: th4}
+      - {click: space, long_click: bk_mode_switch, width: 40, key_back_color: bkg, key_text_color: tkg}
+      - {click: Return, label: "回车", width: 30, key_back_color: benter, key_text_color: tenter}
+
   default:
     author: "暖暖"
     name: 26键默认布局
@@ -4131,6 +4170,24 @@ preset_keyboards:
 
 
 preset_keys:
+  wb_er: {label: 'e/r', text: E, functional: false}
+  wb_e: {label: e, text: e, functional: false}
+  wb_r: {label: r, text: r, functional: false}
+  wb_op: {label: 'o/p', text: O, functional: false}
+  wb_o: {label: o, text: o, functional: false}
+  wb_p: {label: p, text: p, functional: false}
+  wb_as: {label: 'a/s', text: A, functional: false}
+  wb_a: {label: a, text: a, functional: false}
+  wb_s: {label: s, text: s, functional: false}
+  wb_xc: {label: 'x/c', text: X, functional: false}
+  wb_x: {label: x, text: x, functional: false}
+  wb_c: {label: c, text: c, functional: false}
+  wb_vb: {label: 'v/b', text: V, functional: false}
+  wb_v: {label: v, text: v, functional: false}
+  wb_b: {label: b, text: b, functional: false}
+  wb_nm: {label: 'n/m', text: N, functional: false}
+  wb_n: {label: n, text: n, functional: false}
+  wb_m: {label: m, text: m, functional: false}
   # 安卓
   BRIGHTNESS_DOWN: {label: 亮度-, send: BRIGHTNESS_DOWN}
   BRIGHTNESS_UP: {label: 亮度+, send: BRIGHTNESS_UP}

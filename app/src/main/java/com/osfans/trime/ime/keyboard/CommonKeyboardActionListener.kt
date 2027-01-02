@@ -49,6 +49,8 @@ import splitties.systemservices.clipboardManager
 import splitties.systemservices.inputMethodManager
 import timber.log.Timber
 
+private val BIGKEY_SCHEMA_IDS = setOf("rime_frost_bigkey", "wubi_bigkey")
+
 class CommonKeyboardActionListener(override val di: DI) : DIAware {
 
     private val context: ContextThemeWrapper by instance()
@@ -191,10 +193,14 @@ class CommonKeyboardActionListener(override val di: DI) : DIAware {
                         // letters); back to Chinese returns to the initial
                         // segment. Other schemas keep their layout.
                         if (option == "ascii_mode" &&
-                            api.statusCached.schemaId == "rime_frost_bigkey"
+                            api.statusCached.schemaId in BIGKEY_SCHEMA_IDS
                         ) {
                             keyboardPage.switchKeyboard(
-                                if (!isEnabled) "letter" else "rime_frost_bigkey",
+                                if (!isEnabled) {
+                                    "letter"
+                                } else {
+                                    api.statusCached.schemaId
+                                },
                             )
                         }
                         if (option == "ascii_mode" && isComposing) {

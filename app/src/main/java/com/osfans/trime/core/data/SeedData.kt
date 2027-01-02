@@ -38,6 +38,7 @@ object SeedData {
     private val TOP_UP_FILES = listOf(
         "rime_frost_t9.schema.yaml",
         "rime_frost_bigkey.schema.yaml",
+        "wubi_bigkey.schema.yaml",
         "melt_eng_t9.schema.yaml",
         "melt_eng_algebra_common.yaml",
         "custom_phrase_t9.txt",
